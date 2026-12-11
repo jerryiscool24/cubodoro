@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The one file in `lib/` allowed to read the system time.
-const _clockFile = 'lib/data/services/clock.dart';
+const _clockFile = 'lib/data/services/system_clock.dart';
 
 /// Matches calls and tear-offs such as `DateTime.now()` or `DateTime.now`.
 final _systemTimeRead = RegExp(r'DateTime\s*\.\s*now\b');

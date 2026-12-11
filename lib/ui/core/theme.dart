@@ -14,17 +14,32 @@ abstract final class AppTheme {
   /// Background behind the cube in the dark theme.
   static const Color darkBackground = Color(0xFF101114);
 
-  /// Warm red used for the last minute of a countdown ring.
-  static const Color warningRed = Color(0xFFE53935);
+  /// Spring snap to the nearest face after a drag is released.
+  static const Duration snapDuration = Duration(milliseconds: 450);
 
-  /// Warm orange used for the last minute of a countdown ring.
-  static const Color warningOrange = Color(0xFFFB8C00);
+  /// Squash-and-stretch when the cube lands on a face.
+  static const Duration landDuration = Duration(milliseconds: 160);
 
-  /// Smallest tap target on any interactive widget, in logical pixels.
-  static const double minTapTarget = 48;
+  /// How long the ring takes to light up before a timer starts.
+  static const Duration armDelay = Duration(milliseconds: 1500);
 
-  /// Standard spacing between elements, in logical pixels.
-  static const double spacing = 16;
+  /// One gentle pulse of the ring's leading segment during a countdown.
+  static const Duration countdownPulse = Duration(milliseconds: 1200);
+
+  /// One digit pulse during the last 60 seconds of a countdown.
+  static const Duration lastMinutePulse = Duration(seconds: 1);
+
+  /// Ring burst and cube hop when a timer finishes.
+  static const Duration finishDuration = Duration(milliseconds: 600);
+
+  /// A face flipping over to its settings, and flipping back on save.
+  static const Duration editFaceFlipDuration = Duration(milliseconds: 350);
+
+  /// A simple eased flip when Reduce Motion is on.
+  static const Duration reducedMotionFlipDuration = Duration(milliseconds: 250);
+
+  /// How long a face must be pressed to open its editor or app settings.
+  static const Duration longPressDuration = Duration(milliseconds: 500);
 
   /// Light theme for the whole app.
   static ThemeData get light => _build(Brightness.light, lightBackground);

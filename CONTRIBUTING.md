@@ -37,10 +37,13 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
 ## Tests
 
 - Read the time only through the injected `Clock` (`lib/data/services/clock.dart`). A test in
-  `test/architecture/` fails if `DateTime.now` appears anywhere else in `lib/`. Tests control time
-  with `FakeClock`; shared helpers live in `test/helpers/` (import `helpers.dart`).
+  `test/architecture/` fails if `DateTime.now` appears anywhere in `lib/` other than the real
+  implementation, `lib/data/services/system_clock.dart`. Another fails if anything under
+  `lib/domain/` imports Flutter. Tests control time with `FakeClock`; shared helpers live in
+  `test/helpers/` (import `helpers.dart`).
 - Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. Generate or
-  update goldens on Linux, for example with Docker from the repo root:
+  update goldens on Linux, for example in an x86-64 container (matching the ubuntu CI runner) with
+  the pinned Flutter version, from the repo root:
 
   ```sh
   docker run --rm --platform linux/amd64 -v "$PWD":/app -w /app \

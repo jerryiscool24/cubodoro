@@ -11,7 +11,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpApp(clock: FakeClock(DateTime(2026, 12, 12, 9)));
+    await tester.pumpApp(clock: FakeClock(testNow));
 
     await expectLater(
       find.byType(CubeView),
