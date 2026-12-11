@@ -34,6 +34,20 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   Conventional Commit.
 - Requirement changes are made by editing `docs/PRD.md` in a pull request.
 
+## Tests
+
+- Read the time only through the injected `Clock` (`lib/data/services/clock.dart`). A test in
+  `test/architecture/` fails if `DateTime.now` appears anywhere else in `lib/`. Tests control time
+  with `FakeClock`; shared helpers live in `test/helpers/` (import `helpers.dart`).
+- Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. Generate or
+  update goldens on Linux, for example with Docker from the repo root:
+
+  ```sh
+  docker run --rm --platform linux/amd64 -v "$PWD":/app -w /app \
+    ghcr.io/cirruslabs/flutter:3.50.2 \
+    sh -c 'flutter pub get && flutter test --update-goldens'
+  ```
+
 ## Releases
 
 Bump `version:` in `pubspec.yaml` (semantic versioning, `1.0.0+1`), add a `CHANGELOG.md` entry,
