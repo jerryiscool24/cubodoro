@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Cubodoro",
+  "@appTitle": {
+    "description": "The app name, shown as the cube screen title and in the OS task switcher."
+  }
+}
