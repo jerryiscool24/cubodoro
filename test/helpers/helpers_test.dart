@@ -8,7 +8,7 @@ import 'helpers.dart';
 
 void main() {
   testWidgets('pumpApp wires the given clock into the app', (tester) async {
-    final clock = FakeClock(DateTime(2026, 12, 12, 9));
+    final clock = FakeClock(testNow);
 
     await tester.pumpApp(clock: clock);
 
@@ -18,9 +18,9 @@ void main() {
 
   test('MockClock can be stubbed and verified', () {
     final clock = MockClock();
-    when(clock.now).thenReturn(DateTime(2026, 12, 12, 9));
+    when(clock.now).thenReturn(testNow);
 
-    expect(clock.now(), DateTime(2026, 12, 12, 9));
+    expect(clock.now(), testNow);
     verify(clock.now).called(1);
   });
 }

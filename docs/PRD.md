@@ -170,6 +170,7 @@ The view model is the hub: it is the only layer the cube widgets talk to, and th
 
 | Package | Purpose |
 | --- | --- |
+| material\_ui | Material widgets; Flutter 3.47+ deprecates `package:flutter/material.dart` in favour of it |
 | provider | Dependency injection |
 | shared\_preferences | Faces, settings, daily counts |
 | flutter\_local\_notifications + timezone | Finish alert while backgrounded |
@@ -191,12 +192,14 @@ lib/
     services/alert_service.dart       # chime + haptics
     services/prefs_service.dart
     services/clock.dart
+    services/system_clock.dart
   domain/
     models/face.dart
     models/session.dart
     models/settings.dart
     cube/cube_orientation.dart        # pure math
   ui/
+    core/cubodoro_app.dart          # root widget
     core/theme.dart
     core/painters/seven_segment_painter.dart
     core/painters/segment_ring_painter.dart
@@ -279,12 +282,8 @@ Logic is proven by fast unit tests, the cube and faces by widget and golden test
 
 **Definition of done (every pull request)**
 
-- [ ] `flutter analyze` clean, `dart format` applied
-- [ ] Tests added or updated, all passing
-- [ ] No new hard-coded strings, colours or timings
-- [ ] Reduce Motion and screen reader checked for UI changes
-- [ ] Tested on at least one real device for gesture or animation changes
-- [ ] Screenshot or screen recording attached for visible changes
+Every pull request completes the definition-of-done checklist in
+[`.github/pull_request_template.md`](../.github/pull_request_template.md), which is its single source.
 
 ## Git workflow, CI and release
 

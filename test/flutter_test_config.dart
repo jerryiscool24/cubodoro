@@ -11,15 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// goldens are only compared (and only written) on Linux. Elsewhere every
 /// golden comparison is skipped with a notice.
 ///
-/// To create or update goldens from macOS, run the tests in an x86-64 Linux
-/// container (matching the ubuntu CI runner) with the pinned Flutter
-/// version, from the repo root:
-///
-/// ```sh
-/// docker run --rm --platform linux/amd64 -v "$PWD":/app -w /app \
-///   ghcr.io/cirruslabs/flutter:3.50.2 \
-///   sh -c 'flutter pub get && flutter test --update-goldens'
-/// ```
+/// To create or update goldens from macOS or Windows, see "Tests" in
+/// CONTRIBUTING.md.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!Platform.isLinux) {
     goldenFileComparator = const _SkipGoldensComparator();
@@ -43,7 +36,7 @@ final class _SkipGoldensComparator implements GoldenFileComparator {
   @override
   Future<void> update(Uri golden, Uint8List imageBytes) {
     throw UnsupportedError(
-      'Goldens must be generated on Linux; see test/flutter_test_config.dart.',
+      'Goldens must be generated on Linux; see "Tests" in CONTRIBUTING.md.',
     );
   }
 
