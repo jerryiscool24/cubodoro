@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
+import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/cube/int_vector3.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/ui/core/theme.dart';
@@ -16,6 +19,20 @@ final class CubeGeometry {
   /// Creates the geometry for one frame.
   new({required this.orientation, required this.size, Matrix4? turn})
     : turn = turn ?? Matrix4.identity();
+
+  /// The turn of a drag (or snap) [progress] of a quarter-turn toward
+  /// [direction], as a [turn]: at 1 the cube shows the face that
+  /// `orientation.flip(direction)` lands on. The front face moves with the
+  /// finger.
+  static Matrix4 dragTurn(FlipDirection direction, double progress) {
+    final angle = progress * math.pi / 2;
+    return switch (direction) {
+      FlipDirection.right => Matrix4.rotationY(angle),
+      FlipDirection.left => Matrix4.rotationY(-angle),
+      FlipDirection.up => Matrix4.rotationX(-angle),
+      FlipDirection.down => Matrix4.rotationX(angle),
+    };
+  }
 
   /// Faces turned less than this far toward the viewer count as edge-on and
   /// are not drawn.
@@ -38,6 +55,11 @@ final class CubeGeometry {
         turn.entry(2, 1) * normal.y +
         turn.entry(2, 2) * normal.z;
   }
+
+  /// How much to darken [slot] for its angle: 0 when it faces the viewer
+  /// straight on, rising to [AppTheme.cubeEdgeShade] as it turns edge-on.
+  double shadeOf(FaceSlot slot) =>
+      (1 - facing(slot).clamp(0.0, 1.0)) * AppTheme.cubeEdgeShade;
 
   /// The faces turned toward the viewer, farthest first, so painting them in
   /// order draws nearer faces over farther ones. Back faces are skipped.
