@@ -120,5 +120,40 @@
   "editorSaveFailed": "Couldn't save. Try again.",
   "@editorSaveFailed": {
     "description": "Shown in the face editor when storing the edits failed."
+  },
+  "openSettingsAction": "Open settings",
+  "@openSettingsAction": {
+    "description": "Screen-reader hint for long-pressing the Clock face, which opens the settings sheet."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Heading of the settings sheet opened by long-pressing the Clock face."
+  },
+  "settingsAutoCycle": "Auto cycle",
+  "@settingsAutoCycle": {
+    "description": "Title of the settings switch that rolls the cube to a break face when a focus session finishes."
+  },
+  "settingsAutoCycleDetail": "Roll to a break when a focus session ends",
+  "@settingsAutoCycleDetail": {
+    "description": "Explanation under the auto cycle switch in settings."
+  },
+  "settingsDailyGoal": "Daily goal",
+  "@settingsDailyGoal": {
+    "description": "Heading of the settings row for how many focus rounds the user aims for each day."
+  },
+  "settingsDailyGoalRounds": "{goal} {goal, plural, =1{round} other{rounds}}",
+  "@settingsDailyGoalRounds": {
+    "description": "The daily goal as shown in settings, in focus rounds.",
+    "placeholders": {
+      "goal": {"type": "int"}
+    }
+  },
+  "settingsFewerRounds": "Fewer rounds",
+  "@settingsFewerRounds": {
+    "description": "Tooltip of the settings button that lowers the daily goal by one round."
+  },
+  "settingsMoreRounds": "More rounds",
+  "@settingsMoreRounds": {
+    "description": "Tooltip of the settings button that raises the daily goal by one round."
   }
 }

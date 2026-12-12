@@ -137,10 +137,6 @@ class CubeViewModel extends ChangeNotifier {
     return today ? _rounds : 0;
   }
 
-  /// How many focus rounds the user aims for each day.
-  // TODO(jerryiscool24): read the daily goal from SettingsRepository, #22.
-  int get dailyGoal => 8;
-
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _landed.stream;
 
@@ -261,8 +257,10 @@ class CubeViewModel extends ChangeNotifier {
   /// The cube was long-pressed: opens the active face's editor if
   /// [canEdit], leaving the face idle while it is edited (an arm is
   /// cancelled, a finished session cleared). Does nothing otherwise, as on
-  /// the Clock face.
+  /// the Clock face, where it asks for the settings sheet instead
+  /// ([settingsRequested]).
   void longPress() {
+    if (canOpenSettings) return _settingsRequested.add(null);
     if (!canEdit) return;
     _rearmAfterEdit = _timer.state is TimerArming;
     _timer.arm(null);
@@ -397,6 +395,7 @@ class CubeViewModel extends ChangeNotifier {
     _controller.dispose();
     _timer.dispose();
     unawaited(_landed.close());
+    unawaited(_settingsRequested.close());
     super.dispose();
   }
 
@@ -433,8 +432,10 @@ class CubeViewModel extends ChangeNotifier {
 
   Future<void> _loadSettings() async {
     final autoCycle = await _settingsRepository.loadAutoCycle();
+    final dailyGoal = await _settingsRepository.loadDailyGoal();
     if (_disposed) return;
     _autoCycle = autoCycle;
+    _dailyGoal = dailyGoal;
     notifyListeners();
   }
 
@@ -485,6 +486,41 @@ class CubeViewModel extends ChangeNotifier {
       if (_disposed || !acceptsInput || _drag != null) return;
       await _snap(direction, from: 0, to: 1, arms: i == flips.length - 1);
     }
+  }
+
+  // Settings (#22): a long-press on the Clock face opens the settings sheet.
+
+  final _settingsRequested = StreamController<void>.broadcast();
+
+  /// Fires each time a long-press asks for the settings sheet.
+  Stream<void> get settingsRequested => _settingsRequested.stream;
+
+  /// Whether a long-press would ask for the settings sheet: the Clock face
+  /// is in front and the cube is at rest.
+  bool get canOpenSettings =>
+      acceptsInput &&
+      _drag == null &&
+      _editing == null &&
+      activeFace == FaceSlot.clock;
+
+  int _dailyGoal = SettingsRepository.defaultDailyGoal;
+
+  /// How many focus rounds the user aims for each day.
+  int get dailyGoal => _dailyGoal;
+
+  /// Sets the daily goal, from [SettingsRepository.minDailyGoal] to
+  /// [SettingsRepository.maxDailyGoal]; it applies at once and is stored.
+  /// Throws an [ArgumentError] for a goal out of range, changing nothing.
+  Future<void> setDailyGoal(int goal) {
+    RangeError.checkValueInInterval(
+      goal,
+      SettingsRepository.minDailyGoal,
+      SettingsRepository.maxDailyGoal,
+      'goal',
+    );
+    _dailyGoal = goal;
+    notifyListeners();
+    return _settingsRepository.saveDailyGoal(goal);
   }
 }
 
