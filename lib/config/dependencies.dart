@@ -31,6 +31,7 @@ List<SingleChildWidget> buildProviders({
       create: (context) => CubeViewModel(
         facesRepository: context.read<FacesRepository>(),
         haptics: context.read<Haptics>(),
+        clock: context.read<Clock>(),
       ),
     ),
   ];

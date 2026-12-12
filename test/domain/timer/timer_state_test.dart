@@ -34,10 +34,7 @@ void main() {
     });
 
     test('starts a session at the time it completes', () {
-      expect(
-        arming.start(),
-        Session.start(face, at: start.add(_ms(1500))),
-      );
+      expect(arming.start(), Session.start(face, at: start.add(_ms(1500))));
     });
   });
 

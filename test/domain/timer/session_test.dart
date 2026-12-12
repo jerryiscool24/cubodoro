@@ -32,10 +32,7 @@ void main() {
     });
 
     test('is over at 9:25 and not a moment before', () {
-      expect(
-        session.isOverAt(DateTime(2026, 12, 12, 9, 24, 59, 999)),
-        isFalse,
-      );
+      expect(session.isOverAt(DateTime(2026, 12, 12, 9, 24, 59, 999)), isFalse);
       expect(session.isOverAt(DateTime(2026, 12, 12, 9, 25)), isTrue);
     });
   });

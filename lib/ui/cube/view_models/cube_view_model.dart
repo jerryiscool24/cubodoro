@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:flutter/animation.dart';
@@ -24,25 +26,43 @@ import 'package:flutter/scheduler.dart';
 /// to the next face or back to rest, then, on landing, squashes the cube
 /// ([squashScale]) and ticks the [Haptics]. Input is ignored until both
 /// finish ([acceptsInput]). How it all moves comes from [CubeMotion].
+///
+/// Landing on a duration face arms it ([timer]); after
+/// [TimerArming.duration] on the [Clock] its session runs, and it finishes
+/// at the session's end. Flipping away during the arm cancels it. While a
+/// face arms or runs, a ticker reads the [Clock] each frame to move the
+/// timer on and update [ringLit] and [remaining]; it never counts time
+/// itself.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces.
   new({
     required this._facesRepository,
     required this._haptics,
+    required this._clock,
     this._motion = CubeMotion.standard,
   }) {
     _controller = AnimationController.unbounded(vsync: const _Vsync())
       ..addListener(_onTick);
+    _timerTicker = const _Vsync().createTicker((_) => _syncTimer());
     unawaited(_loadFaces());
   }
 
   final FacesRepository _facesRepository;
   final Haptics _haptics;
+  final Clock _clock;
   final CubeMotion _motion;
   final _landed = StreamController<FaceSlot>.broadcast();
 
   /// Drives the snap (turn progress) and then the squash (0 to 1).
   late final AnimationController _controller;
+
+  /// Runs while a face arms or runs, to move [timer] on with the [Clock]
+  /// and repaint the ring. Stopped otherwise, so an idle cube costs nothing.
+  late final Ticker _timerTicker;
+
+  TimerState _timer = const TimerIdle();
+  final _ringLit = ValueNotifier<double>(0);
+  final _remaining = ValueNotifier<Duration>(Duration.zero);
 
   CubeOrientation _orientation = CubeOrientation.initial;
   Map<FaceSlot, Face> _faces = Face.bySlot(Face.defaults);
@@ -68,6 +88,22 @@ class CubeViewModel extends ChangeNotifier {
   /// Clockwise quarter-turns that make [slot]'s content read upright.
   int uprightQuarterTurns(FaceSlot slot) =>
       _orientation.uprightQuarterTurns(slot);
+
+  /// Where the timer is: idle, arming a face, or running, paused or
+  /// finished a session. Listeners are notified when it changes state, not
+  /// on every frame.
+  TimerState get timer => _timer;
+
+  /// How much of the ring around the timed face ([TimerState.face]) is lit,
+  /// 0 to 1: it fills over the arm, then drains as the session runs.
+  /// Changes every frame while arming or running; give it to a painter as
+  /// its repaint listenable so nothing else rebuilds.
+  ValueListenable<double> get ringLit => _ringLit;
+
+  /// The time to show on the timed face, in whole seconds rounded up: the
+  /// face's full length while arming, then the session's time left.
+  /// Changes once a second while running.
+  ValueListenable<Duration> get remaining => _remaining;
 
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _landed.stream;
@@ -213,7 +249,80 @@ class CubeViewModel extends ChangeNotifier {
     notifyListeners();
     _landed.add(activeFace);
     unawaited(_haptics.lightTick());
+    _armActiveFace();
   }
+
+  /// Arms the face the cube just landed on, cancelling any arm on the face
+  /// it left; landing on the Clock face just cancels.
+  void _armActiveFace() {
+    switch (_timer) {
+      case TimerRunning() || TimerPaused():
+        // Stopping a session by flipping away arrives with #16.
+        return;
+      case TimerIdle() || TimerArming() || TimerFinished():
+        final face = faceIn(activeFace);
+        _setTimer(
+          face == null
+              ? const TimerIdle()
+              : TimerArming(face: face, since: _clock.now()),
+        );
+    }
+  }
+
+  /// Moves [timer] on to wherever the [Clock] says it is now: an arm that
+  /// has run its course starts its session, and a session past its end
+  /// finishes. Then brings [ringLit] and [remaining] up to date.
+  void _syncTimer() {
+    final now = _clock.now();
+    var next = _timer;
+    if (next is TimerArming && next.isCompleteAt(now)) {
+      next = TimerRunning(next.start());
+    }
+    if (next is TimerRunning && next.session.isOverAt(now)) {
+      next = TimerFinished(next.session);
+    }
+    if (next != _timer) {
+      _setTimer(next, now: now);
+    } else {
+      _showTimer(now);
+    }
+  }
+
+  void _setTimer(TimerState state, {DateTime? now}) {
+    _timer = state;
+    _showTimer(now ?? _clock.now());
+    final live = state is TimerArming || state is TimerRunning;
+    if (live && !_timerTicker.isActive) {
+      _timerTicker.start();
+    } else if (!live && _timerTicker.isActive) {
+      _timerTicker.stop();
+    }
+    notifyListeners();
+  }
+
+  /// Updates [ringLit] and [remaining] for [timer] at [now].
+  void _showTimer(DateTime now) {
+    final (lit, shown) = switch (_timer) {
+      TimerIdle() => (0.0, Duration.zero),
+      final TimerArming arming => (
+        arming.progressAt(now),
+        Duration(minutes: arming.face.minutes),
+      ),
+      TimerRunning(:final session) || TimerPaused(:final session) => (
+        session.remainingAt(now).inMicroseconds / session.total.inMicroseconds,
+        _wholeSecondsUp(session.remainingAt(now)),
+      ),
+      TimerFinished() => (0.0, Duration.zero),
+    };
+    _ringLit.value = lit.clamp(0.0, 1.0);
+    _remaining.value = shown;
+  }
+
+  /// [time] rounded up to a whole second, so a session shows its full
+  /// length at the start and 00:00 only once it is over.
+  static Duration _wholeSecondsUp(Duration time) => Duration(
+    seconds: (time.inMicroseconds / Duration.microsecondsPerSecond).ceil(),
+  );
 
   void _setTurn(CubeTurn turn) {
     if (turn == _turn) return;
@@ -225,6 +334,9 @@ class CubeViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _controller.dispose();
+    _timerTicker.dispose();
+    _ringLit.dispose();
+    _remaining.dispose();
     unawaited(_landed.close());
     super.dispose();
   }

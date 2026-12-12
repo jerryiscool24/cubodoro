@@ -39,7 +39,7 @@ void main() {
 
   Future<void> release(WidgetTester tester, TestGesture gesture) async {
     await gesture.up();
-    await tester.pumpAndSettle();
+    await tester.pumpUntilCubeRests();
   }
 
   /// Counts rebuilds of the faces already on screen while [body] runs.
@@ -91,7 +91,7 @@ void main() {
     });
 
     expect(rebuilds, 0);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilCubeRests();
   });
 
   testWidgets('dragging the cube does not repaint any face', (tester) async {

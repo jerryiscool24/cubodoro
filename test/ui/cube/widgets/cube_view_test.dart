@@ -17,7 +17,7 @@ const List<String> _allLabels = [_clock, '5', '15', '25', '45', '60'];
 void main() {
   Future<void> swipe(WidgetTester tester, Offset by) async {
     await tester.drag(find.byType(CubeView), by);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilCubeRests();
   }
 
   /// Fails unless [label] is the only face label on screen.
@@ -142,7 +142,7 @@ void main() {
         reason: 'keeps tracking the finger',
       );
       await gesture.up();
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
     });
 
     testWidgets('turns from 12 px even when a long-press competes', (
@@ -163,7 +163,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
       final before = tester.getCenter(find.text(_clock));
 
       final gesture = await tester.startGesture(
@@ -174,7 +174,7 @@ void main() {
 
       expect(tester.getCenter(find.text(_clock)).dx, greaterThan(before.dx));
       await gesture.up();
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
     });
 
     testWidgets('a slow drag past 30% of a quarter-turn flips', (tester) async {
@@ -185,7 +185,7 @@ void main() {
         const Offset(140, 0),
         const Duration(seconds: 2),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace('15');
     });
@@ -198,7 +198,7 @@ void main() {
         const Offset(0, -90),
         const Duration(seconds: 2),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace(_clock);
     });
@@ -207,7 +207,7 @@ void main() {
       await tester.pumpApp(clock: FakeClock(testNow));
 
       await tester.fling(find.byType(CubeView), const Offset(0, -40), 1500);
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace('25');
     });
@@ -240,7 +240,7 @@ void main() {
           shortest = math.min(shortest, tester.getRect(label).height);
         }
       }
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
       final rest = tester.getRect(find.text('25')).height;
 
       expect(shortest, lessThan(rest * 0.97));
@@ -252,7 +252,7 @@ void main() {
       await tester.drag(find.byType(CubeView), const Offset(0, -120));
       await tester.pump(const Duration(milliseconds: 50));
       await tester.drag(find.byType(CubeView), const Offset(-120, 0));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace('25');
     });
