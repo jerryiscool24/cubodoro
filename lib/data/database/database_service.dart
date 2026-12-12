@@ -10,6 +10,13 @@ import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Every table's rows as JSON values, keyed by table name (`faces`,
+/// `plans`, `tasks`, `sessions`, `settings`).
+///
+/// Each row maps its column names (as in the schema, camelCase) to JSON
+/// values: dates are ISO 8601 strings in UTC, enums their name.
+typedef TableRows = Map<String, List<Map<String, Object?>>>;
+
 /// The app's one local database: every table, behind plain Dart methods.
 ///
 /// Built once in the composition root and handed to the repositories, which
@@ -142,6 +149,41 @@ class DatabaseService {
     return await query.map((row) => row.read(count)).getSingle() ?? 0;
   }
 
+  /// Every row of every table, each table in primary-key order.
+  Future<TableRows> exportTables() async {
+    final db = await _db;
+    Future<List<Map<String, Object?>>> rows<T extends HasResultSet>(
+      SimpleSelectStatement<T, DataClass> query,
+    ) async => [
+      for (final row in await query.get())
+        row.toJson(serializer: _backupSerializer),
+    ];
+
+    // One transaction, so the tables agree with each other.
+    return await db.transaction(
+      () async => {
+        'faces': await rows(
+          db.select(db.faces)..orderBy([(t) => OrderingTerm(expression: t.id)]),
+        ),
+        'plans': await rows(
+          db.select(db.plans)
+            ..orderBy([(t) => OrderingTerm(expression: t.date)]),
+        ),
+        'tasks': await rows(
+          db.select(db.tasks)..orderBy([(t) => OrderingTerm(expression: t.id)]),
+        ),
+        'sessions': await rows(
+          db.select(db.sessions)
+            ..orderBy([(t) => OrderingTerm(expression: t.id)]),
+        ),
+        'settings': await rows(
+          db.select(db.settings)
+            ..orderBy([(t) => OrderingTerm(expression: t.key)]),
+        ),
+      },
+    );
+  }
+
   /// Closes the database. Nothing can be read or written afterwards.
   Future<void> close() async {
     _closed = true;
@@ -209,3 +251,30 @@ SessionRecord? _sessionRecordOf(SessionRecordRow row) {
     outcome: row.outcome,
   );
 }
+
+/// How rows become JSON in a backup: drift's defaults, except dates, which
+/// are ISO 8601 strings in UTC rather than epoch milliseconds.
+const _backupSerializer = _BackupSerializer();
+
+class _BackupSerializer extends ValueSerializer {
+  const new();
+
+  static const _defaults = ValueSerializer.defaults();
+
+  @override
+  Object? toJson<T>(T value) => switch (value) {
+    final DateTime time => time.toUtc().toIso8601String(),
+    _ => _defaults.toJson<T>(value),
+  };
+
+  @override
+  T fromJson<T>(dynamic json) {
+    if (_typeOf<T>() == DateTime || _typeOf<T>() == _typeOf<DateTime?>()) {
+      return (json == null ? null : DateTime.parse(json as String).toUtc())
+          as T;
+    }
+    return _defaults.fromJson<T>(json);
+  }
+}
+
+Type _typeOf<T>() => T;

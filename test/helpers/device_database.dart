@@ -22,6 +22,13 @@ DatabaseService deviceDatabase(SharedPreferencesAsync prefs) {
   return _open[prefs] = _DeviceDatabase(storage, prefs);
 }
 
+/// The SQLite storage behind [deviceDatabase] for [prefs], opening the
+/// database (and creating its tables) first, so `seedTables` can fill it.
+Future<Database> deviceStorage(SharedPreferencesAsync prefs) async {
+  await deviceDatabase(prefs).faces();
+  return _storage[prefs]!;
+}
+
 class _DeviceDatabase extends DatabaseService {
   new(Database storage, SharedPreferencesAsync prefs)
     : super(

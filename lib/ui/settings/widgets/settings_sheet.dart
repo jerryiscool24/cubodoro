@@ -1,6 +1,7 @@
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -43,6 +44,7 @@ class SettingsSheet extends StatelessWidget {
             ),
             const _AutoCycleTile(),
             const _DailyGoalTile(),
+            const _DataSection(),
           ],
         ),
       ),
@@ -65,6 +67,56 @@ class _AutoCycleTile extends StatelessWidget {
       value: autoCycle,
       onChanged: context.read<CubeViewModel>().setAutoCycle,
     );
+  }
+}
+
+/// Export, and the note that the data lives only on this device.
+class _DataSection extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTheme.sheetPadding,
+            AppTheme.sheetPadding,
+            AppTheme.sheetPadding,
+            0,
+          ),
+          child: Text(strings.settingsData, style: textTheme.titleMedium),
+        ),
+        ListTile(
+          leading: const Icon(Icons.ios_share),
+          title: Text(strings.settingsExport),
+          subtitle: Text(strings.settingsExportDetail),
+          onTap: () => _export(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.sheetPadding,
+          ),
+          child: Text(strings.settingsDataOnDevice, style: textTheme.bodySmall),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _export(BuildContext context) async {
+    final failed = AppLocalizations.of(context).settingsExportFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    final exported = await context.read<BackupViewModel>().export(
+      origin: origin,
+    );
+    if (!exported) messenger.showSnackBar(SnackBar(content: Text(failed)));
   }
 }
 

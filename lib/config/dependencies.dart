@@ -1,17 +1,21 @@
 import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/repositories/backup_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/system_alerts.dart';
 import 'package:cubodoro/data/services/system_clock.dart';
+import 'package:cubodoro/data/services/system_file_share_service.dart';
 import 'package:cubodoro/data/services/system_haptics.dart';
 import 'package:cubodoro/data/services/system_notifications.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
+import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,8 +28,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// [clock] defaults to the system clock, [haptics] to the device's haptic
 /// feedback, [prefs] to the device's key-value storage, [notifications] to
-/// the device's local notifications and [alerts] to its speaker and
-/// vibration; tests pass fakes. [database] defaults to the database file on
+/// the device's local notifications, [alerts] to its speaker and
+/// vibration and [fileShare] to its share sheet; tests pass fakes.
+/// [database] defaults to the database file on
 /// the device, which migrates the Phase 1 values in the preferences on its
 /// first use; tests pass an in-memory one. The database is closed with the
 /// app.
@@ -36,6 +41,7 @@ List<SingleChildWidget> buildProviders({
   DatabaseService? database,
   Notifications? notifications,
   Alerts? alerts,
+  FileShareService? fileShare,
 }) {
   return [
     Provider<Clock>.value(value: clock),
@@ -57,6 +63,9 @@ List<SingleChildWidget> buildProviders({
           SystemNotifications(prefs: context.read<SharedPreferencesAsync>()),
     ),
     Provider<Alerts>(create: (_) => alerts ?? SystemAlerts()),
+    Provider<FileShareService>(
+      create: (_) => fileShare ?? SystemFileShareService(),
+    ),
     Provider<FacesRepository>(
       create: (context) =>
           FacesRepository(database: context.read<DatabaseService>()),
@@ -69,6 +78,18 @@ List<SingleChildWidget> buildProviders({
       create: (context) => SessionRepository(
         database: context.read<DatabaseService>(),
         clock: context.read<Clock>(),
+      ),
+    ),
+    Provider<BackupRepository>(
+      create: (context) => BackupRepository(
+        database: context.read<DatabaseService>(),
+        clock: context.read<Clock>(),
+      ),
+    ),
+    Provider<BackupViewModel>(
+      create: (context) => BackupViewModel(
+        backupRepository: context.read<BackupRepository>(),
+        fileShare: context.read<FileShareService>(),
       ),
     ),
     Provider<CreateFaceEditor>(
