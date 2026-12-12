@@ -296,6 +296,14 @@
   "@flipRightAction": {
     "description": "Screen-reader action that turns the cube as a swipe right would, rolling the front face away to the right."
   },
+  "planButton": "Plan",
+  "@planButton": {
+    "description": "Button on the Clock face that reopens Today's intention, so the user can change the day's plan."
+  },
+  "planButtonLabel": "Plan today's tasks",
+  "@planButtonLabel": {
+    "description": "Screen-reader label of the Plan button on the Clock face, which reopens Today's intention."
+  },
   "intentionTitle": "Today's intention",
   "@intentionTitle": {
     "description": "Heading of the screen where the user plans up to three tasks for the day, shown on the first launch of each day."
