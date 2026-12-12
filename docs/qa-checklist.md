@@ -109,8 +109,10 @@ permission prompts appear. Tip: edit nothing; use the 5-minute face to keep runs
 _Checks added as animations land (M1 onwards)._
 
 - [ ] With Reduce Motion on (iOS) / Remove animations on (Android): no overshoot, squash or hop
-- [ ] Flips are simple eased turns (about 250 ms)
+- [ ] Flips are simple eased turns (about 250 ms), swiped and auto-rolled alike
 - [ ] No pulsing digits or segments
+- [ ] Long-pressing a duration face fades its editor in, with no flip; saving fades back
+- [ ] Turning the setting on or off while the app is open takes effect on the next flip
 
 ## Screen reader
 
