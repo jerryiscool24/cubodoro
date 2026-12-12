@@ -138,6 +138,8 @@ void main() {
 
       expect(viewModel.timer, TimerFinished(session));
       expect(viewModel.remaining.value, Duration.zero);
+      // Once the finish's hop is over, nothing ticks.
+      await tester.pumpUntilCubeRests(viewModel);
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.binding.hasScheduledFrame, isFalse);
     });

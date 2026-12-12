@@ -161,10 +161,13 @@ void main() {
       expect(viewModel.ringLit.value, 0);
     });
 
-    testTimer('stops ticking once finished', (tester) async {
+    testTimer('stops ticking once finished and its hop is over', (
+      tester,
+    ) async {
       await startFiveMinutes(tester);
       await elapse(tester, const Duration(minutes: 5));
 
+      await tester.pumpUntilCubeRests(viewModel);
       await tester.pump();
 
       expect(tester.binding.hasScheduledFrame, isFalse);
@@ -193,6 +196,7 @@ void main() {
     await startFiveMinutes(tester);
     await elapse(tester, const Duration(minutes: 5));
     final finishedAt = clock.now();
+    await tester.pumpUntilCubeRests(viewModel);
 
     await flip(tester, FlipDirection.right); // Clock face.
     expect(viewModel.timer, const TimerIdle());

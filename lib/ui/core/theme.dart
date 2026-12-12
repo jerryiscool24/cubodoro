@@ -129,7 +129,7 @@ abstract final class AppTheme {
   static const Duration lastMinutePulse = Duration(seconds: 1);
 
   /// Ring burst and cube hop when a timer finishes.
-  static const Duration finishDuration = Duration(milliseconds: 600);
+  static Duration get finishDuration => cubeMotion.finishDuration;
 
   /// A face flipping over to its settings, and flipping back on save.
   static const Duration editFaceFlipDuration = Duration(milliseconds: 350);
