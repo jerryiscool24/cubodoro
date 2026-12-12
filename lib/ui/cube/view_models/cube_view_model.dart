@@ -10,6 +10,7 @@ import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
+import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
@@ -509,24 +510,26 @@ class CubeViewModel extends ChangeNotifier {
       _editing == null &&
       activeFace == FaceSlot.clock;
 
-  int _dailyGoal = SettingsRepository.defaultDailyGoal;
+  int _dailyGoal = DailyGoal.standard;
 
   /// How many focus rounds the user aims for each day.
   int get dailyGoal => _dailyGoal;
 
-  /// Sets the daily goal, from [SettingsRepository.minDailyGoal] to
-  /// [SettingsRepository.maxDailyGoal]; it applies at once and is stored.
-  /// Throws an [ArgumentError] for a goal out of range, changing nothing.
+  /// Whether [dailyGoal] can go a round lower: it is above [DailyGoal.min].
+  bool get canLowerDailyGoal => _dailyGoal > DailyGoal.min;
+
+  /// Whether [dailyGoal] can go a round higher: it is below [DailyGoal.max].
+  bool get canRaiseDailyGoal => _dailyGoal < DailyGoal.max;
+
+  /// Sets the daily goal, from [DailyGoal.min] to [DailyGoal.max]; it
+  /// applies at once and is stored. Throws an [ArgumentError] for a goal
+  /// out of range, changing nothing.
   Future<void> setDailyGoal(int goal) {
-    RangeError.checkValueInInterval(
-      goal,
-      SettingsRepository.minDailyGoal,
-      SettingsRepository.maxDailyGoal,
-      'goal',
-    );
+    // Throws for a goal out of range before anything changes.
+    final saving = _settingsRepository.saveDailyGoal(goal);
     _dailyGoal = goal;
     notifyListeners();
-    return _settingsRepository.saveDailyGoal(goal);
+    return saving;
   }
 }
 

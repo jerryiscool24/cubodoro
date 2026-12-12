@@ -1,4 +1,3 @@
-import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,9 +73,14 @@ class _DailyGoalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final viewModel = context.read<CubeViewModel>();
-    final goal = context.select<CubeViewModel, int>(
-      (viewModel) => viewModel.dailyGoal,
-    );
+    final (goal, canLower, canRaise) = context
+        .select<CubeViewModel, (int, bool, bool)>(
+          (viewModel) => (
+            viewModel.dailyGoal,
+            viewModel.canLowerDailyGoal,
+            viewModel.canRaiseDailyGoal,
+          ),
+        );
     return ListTile(
       title: Text(strings.settingsDailyGoal),
       subtitle: Text(strings.settingsDailyGoalRounds(goal)),
@@ -85,16 +89,12 @@ class _DailyGoalTile extends StatelessWidget {
         children: [
           IconButton(
             tooltip: strings.settingsFewerRounds,
-            onPressed: goal > SettingsRepository.minDailyGoal
-                ? () => viewModel.setDailyGoal(goal - 1)
-                : null,
+            onPressed: canLower ? () => viewModel.setDailyGoal(goal - 1) : null,
             icon: const Icon(Icons.remove),
           ),
           IconButton(
             tooltip: strings.settingsMoreRounds,
-            onPressed: goal < SettingsRepository.maxDailyGoal
-                ? () => viewModel.setDailyGoal(goal + 1)
-                : null,
+            onPressed: canRaise ? () => viewModel.setDailyGoal(goal + 1) : null,
             icon: const Icon(Icons.add),
           ),
         ],

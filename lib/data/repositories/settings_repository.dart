@@ -1,3 +1,4 @@
+import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,40 +36,31 @@ class SettingsRepository {
   /// The storage key holding the daily goal.
   static const dailyGoalKey = 'dailyGoal';
 
-  /// The daily goal until the user sets one.
-  static const defaultDailyGoal = 8;
-
-  /// The smallest daily goal the user can set.
-  static const minDailyGoal = 1;
-
-  /// The largest daily goal the user can set: two full rows of dots.
-  static const maxDailyGoal = 16;
-
   /// How many focus rounds the user aims for each day.
   ///
-  /// [defaultDailyGoal] until set. A stored goal outside [minDailyGoal] to
-  /// [maxDailyGoal], or unreadable storage, falls back to the default.
+  /// [DailyGoal.standard] until set. A stored goal outside [DailyGoal.min]
+  /// to [DailyGoal.max], or unreadable storage, falls back to it.
   Future<int> loadDailyGoal() async {
     try {
       final goal = await _prefs.getInt(dailyGoalKey);
-      if (goal == null || goal < minDailyGoal || goal > maxDailyGoal) {
-        return defaultDailyGoal;
-      }
-      return goal;
+      return goal != null && DailyGoal.allows(goal) ? goal : DailyGoal.standard;
     } on Object catch (error) {
       debugPrint(
         'SettingsRepository: falling back to the default goal ($error)',
       );
-      return defaultDailyGoal;
+      return DailyGoal.standard;
     }
   }
 
   /// Stores the daily goal.
   ///
-  /// Throws an [ArgumentError] for a [goal] outside [minDailyGoal] to
-  /// [maxDailyGoal], storing nothing.
+  /// Throws an [ArgumentError] for a [goal] outside [DailyGoal.min] to
+  /// [DailyGoal.max], storing nothing. It throws at once, before returning
+  /// a future, so a caller can rely on it to refuse a goal before acting
+  /// on it.
   Future<void> saveDailyGoal(int goal) {
-    RangeError.checkValueInInterval(goal, minDailyGoal, maxDailyGoal, 'goal');
+    // Not async: the range error must reach the caller synchronously.
+    RangeError.checkValueInInterval(goal, DailyGoal.min, DailyGoal.max, 'goal');
     return _prefs.setInt(dailyGoalKey, goal);
   }
 }
