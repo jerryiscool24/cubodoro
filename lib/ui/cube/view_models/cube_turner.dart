@@ -26,7 +26,7 @@ class CubeTurner extends ChangeNotifier {
   /// Creates a turner at rest in [CubeOrientation.initial].
   new({
     required this._haptics,
-    required this._motion,
+    required this.motion,
     required this._onLand,
     required this._onReturn,
   }) {
@@ -35,7 +35,6 @@ class CubeTurner extends ChangeNotifier {
   }
 
   final Haptics _haptics;
-  final CubeMotion _motion;
 
   /// Called with the face in front each time the cube lands.
   final void Function(FaceSlot) _onLand;
@@ -59,6 +58,9 @@ class CubeTurner extends ChangeNotifier {
   final _hopProgress = ValueNotifier<double>(1);
   bool _disposed = false;
 
+  /// How the cube moves: snaps, squashes and hops from now on use it.
+  CubeMotion motion;
+
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
 
@@ -78,7 +80,7 @@ class CubeTurner extends ChangeNotifier {
   /// lands it squashes along the flip and stretches across it.
   ({double x, double y}) get squashScale {
     if (_phase != _Phase.squashing) return (x: 1, y: 1);
-    final amount = math.sin(_controller.value * math.pi) * _motion.squash;
+    final amount = math.sin(_controller.value * math.pi) * motion.squash;
     return _landedAxis == FlipAxis.horizontal
         ? (x: 1 - amount, y: 1 + amount)
         : (x: 1 + amount, y: 1 - amount);
@@ -87,7 +89,7 @@ class CubeTurner extends ChangeNotifier {
   /// How far the cube is lifted off its rest, as a fraction of its edge: 0
   /// at rest, rising to [CubeMotion.hop] and back down during a [hop].
   double get hopHeight => _phase == _Phase.hopping
-      ? math.sin(_controller.value * math.pi) * _motion.hop
+      ? math.sin(_controller.value * math.pi) * motion.hop
       : 0;
 
   /// How far through the last [hop] the cube is, 0 to 1: 1 once it is
@@ -107,7 +109,7 @@ class CubeTurner extends ChangeNotifier {
     _hopProgress.value = 0;
     try {
       _controller.value = 0;
-      await _controller.animateTo(1, duration: _motion.finishDuration).orCancel;
+      await _controller.animateTo(1, duration: motion.finishDuration).orCancel;
     } on TickerCanceled {
       return;
     } finally {
@@ -201,7 +203,7 @@ class CubeTurner extends ChangeNotifier {
     try {
       _controller.value = from;
       await _controller
-          .animateWith(_motion.snap(from: from, to: to, velocity: velocity))
+          .animateWith(motion.snap(from: from, to: to, velocity: velocity))
           .orCancel;
       if (to == 0) return _onReturn();
       _orientation = _orientation.flip(direction);
@@ -210,7 +212,7 @@ class CubeTurner extends ChangeNotifier {
       _land(direction.axis);
       _phase = _Phase.squashing;
       _controller.value = 0;
-      await _controller.animateTo(1, duration: _motion.squashDuration).orCancel;
+      await _controller.animateTo(1, duration: motion.squashDuration).orCancel;
     } on TickerCanceled {
       return;
     } finally {

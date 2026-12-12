@@ -1,3 +1,4 @@
+import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 
@@ -24,6 +25,7 @@ final class CubeMotion {
     required this.squash,
     required this.finishDuration,
     required this.hop,
+    this.easedSnap,
   });
 
   /// The PRD's snap: a spring (stiffness 300, damping ratio 0.6) that
@@ -40,6 +42,24 @@ final class CubeMotion {
     squash: 0.04,
     finishDuration: Duration(milliseconds: 600),
     hop: 0.06,
+  );
+
+  /// For Reduce Motion: every snap is a simple 250 ms ease in and out with
+  /// no overshoot, the landed cube neither squashes nor stretches, and a
+  /// finish does not hop it. The finish still takes as long, so the ring
+  /// refills before any auto-roll.
+  static const reduced = CubeMotion(
+    stiffness: 300,
+    dampingRatio: 1,
+    settleDistance: 0.01,
+    settleSpeed: 0.2,
+    maxSnapSpeed: 6,
+    snapDuration: Duration(milliseconds: 250),
+    squashDuration: Duration.zero,
+    squash: 0,
+    finishDuration: Duration(milliseconds: 600),
+    hop: 0,
+    easedSnap: Curves.easeInOut,
   );
 
   /// The snap spring's stiffness, for a mass of 1.
@@ -80,12 +100,30 @@ final class CubeMotion {
   /// edge: 0 for no hop.
   final double hop;
 
+  /// If given, every snap follows this curve over [snapDuration] instead of
+  /// the spring, ignoring the release speed: no overshoot.
+  final Curve? easedSnap;
+
   /// The snap from [from] to [to] (fractions of a quarter-turn), starting at
   /// [velocity] quarter-turns per second.
   Simulation snap({
     required double from,
     required double to,
     double velocity = 0,
+  }) => switch (easedSnap) {
+    final curve? => _EasedSimulation(
+      from: from,
+      to: to,
+      curve: curve,
+      seconds: snapDuration.inMicroseconds / Duration.microsecondsPerSecond,
+    ),
+    null => _spring(from: from, to: to, velocity: velocity),
+  };
+
+  Simulation _spring({
+    required double from,
+    required double to,
+    required double velocity,
   }) => SpringSimulation(
     SpringDescription.withDampingRatio(
       mass: 1,
@@ -97,4 +135,33 @@ final class CubeMotion {
     velocity.clamp(-maxSnapSpeed, maxSnapSpeed),
     tolerance: Tolerance(distance: settleDistance, velocity: settleSpeed),
   );
+}
+
+/// From [from] to [to] along [curve] in [seconds], then still.
+final class _EasedSimulation extends Simulation {
+  new({
+    required this.from,
+    required this.to,
+    required this.curve,
+    required this.seconds,
+  });
+
+  final double from;
+  final double to;
+  final Curve curve;
+  final double seconds;
+
+  double _t(double time) => (time / seconds).clamp(0.0, 1.0);
+
+  @override
+  double x(double time) => from + (to - from) * curve.transform(_t(time));
+
+  @override
+  double dx(double time) {
+    const h = 1e-4;
+    return (x(time + h) - x(time - h)) / (2 * h);
+  }
+
+  @override
+  bool isDone(double time) => time >= seconds;
 }

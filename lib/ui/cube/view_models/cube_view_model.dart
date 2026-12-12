@@ -99,6 +99,12 @@ class CubeViewModel extends ChangeNotifier {
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _turner.orientation;
 
+  /// How the cube moves ([CubeMotion]): [CubeMotion.reduced] when the
+  /// device asks for reduced motion. Flips, auto-rolls and finishes from
+  /// now on use it.
+  CubeMotion get motion => _turner.motion;
+  set motion(CubeMotion motion) => _turner.motion = motion;
+
   /// The face toward the viewer: the selected face.
   FaceSlot get activeFace => orientation.activeFace;
 
