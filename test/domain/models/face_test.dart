@@ -114,9 +114,7 @@ void main() {
     });
 
     test('the Clock face cannot be a duration face', () {
-      expect(third.copyWith(slot: FaceSlot.clock).problems, {
-        FaceProblem.slot,
-      });
+      expect(third.copyWith(slot: FaceSlot.clock).problems, {FaceProblem.slot});
     });
 
     test('lists every problem at once', () {

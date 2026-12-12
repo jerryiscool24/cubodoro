@@ -51,10 +51,8 @@ class FacesRepository {
     final problems = face.problems;
     if (problems.isNotEmpty) return FaceRejected(problems);
     try {
-      final faces = [
-        for (final current in await loadFaces())
-          current.slot == face.slot ? face : current,
-      ];
+      // A face replaces the one in its slot, keeping its place.
+      final faces = Face.bySlot([...await loadFaces(), face]).values;
       await _prefs.setString(
         storageKey,
         jsonEncode([for (final face in faces) _encode(face)]),

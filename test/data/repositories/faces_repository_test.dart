@@ -84,8 +84,9 @@ void main() {
       final restarted = FacesRepository(prefs: storage);
       final faces = await restarted.loadFaces();
       expect(faces, [
-        for (final face in Face.defaults)
-          face.slot == FaceSlot.third ? deepWork : face,
+        ...Face.defaults.take(2),
+        deepWork,
+        ...Face.defaults.skip(3),
       ]);
     });
 
@@ -113,7 +114,7 @@ void main() {
       );
     });
 
-    test('rejects an invalid face with its problems, storing nothing', () async {
+    test('rejects an invalid face with its problems, storing none', () async {
       final invalid = Face.defaults[2].copyWith(
         minutes: 121,
         label: 'x' * (Face.maxLabelLength + 1),
@@ -148,9 +149,8 @@ void main() {
 
     test('reports a storage failure instead of throwing', () async {
       when(() => prefs.getString('faces')).thenAnswer((_) async => null);
-      when(
-        () => prefs.setString(any(), any()),
-      ).thenThrow(PlatformException(code: 'io'));
+      when(() => prefs.setString(any(), any()))
+          .thenThrow(PlatformException(code: 'io'));
 
       expect(await repository.saveFace(deepWork), isA<FaceSaveFailed>());
     });
