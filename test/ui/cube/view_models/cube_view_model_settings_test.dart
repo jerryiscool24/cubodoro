@@ -1,5 +1,5 @@
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +21,10 @@ void main() {
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
       settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
-      dailyStatsRepository: DailyStatsRepository(prefs: prefs, clock: clock),
+      sessionRepository: SessionRepository(
+        database: deviceDatabase(prefs),
+        clock: clock,
+      ),
     );
   }
 

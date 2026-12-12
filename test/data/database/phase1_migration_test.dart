@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -119,6 +122,84 @@ void main() {
       expect(app.goal, 8);
     },
   );
+
+  group("today's count", () {
+    /// How Phase 1 stored 3 rounds on 12 December 2026: JSON under
+    /// `dailyStats`.
+    const threeToday = '{"date":"2026-12-12","rounds":3}';
+
+    /// The rounds the app counts on [day] after launching over [prefs].
+    Future<int> roundsOn(DateTime day, MockSharedPreferencesAsync prefs) async {
+      final app = await launch(prefs);
+      return await SessionRepository(
+        database: app.database,
+        clock: FakeClock(day),
+      ).completedFocusRoundsToday();
+    }
+
+    test('is kept for a user who updates mid-day', () async {
+      expect(
+        await roundsOn(testNow, memoryPrefs({'dailyStats': threeToday})),
+        3,
+      );
+    });
+
+    test('becomes completed focus records of 0 planned seconds', () async {
+      final app = await launch(memoryPrefs({'dailyStats': threeToday}));
+
+      final records = await SessionRepository(
+        database: app.database,
+        clock: FakeClock(testNow),
+      ).recordsOn(testNow);
+      expect(records, hasLength(3));
+      for (final record in records) {
+        expect(record.outcome, SessionOutcome.completed);
+        expect(record.planned, Duration.zero);
+        expect(record.slot, FaceSlot.third, reason: 'the first focus face');
+      }
+    });
+
+    test('stays on the day Phase 1 counted it', () async {
+      final prefs = memoryPrefs({'dailyStats': threeToday});
+
+      expect(await roundsOn(DateTime(2026, 12, 13, 9), prefs), 0);
+    });
+
+    test('counts on the first focus face the user has', () async {
+      const thirdIsBreak =
+          '[{"slot":"third","minutes":10,"label":"Rest",'
+          '"ringColor":4293673082,"kind":"breakTime"}]';
+      final prefs = memoryPrefs({
+        'faces': thirdIsBreak,
+        'dailyStats': threeToday,
+      });
+
+      expect(await roundsOn(testNow, prefs), 3);
+    });
+
+    test('is backed up raw', () async {
+      final prefs = memoryPrefs({'dailyStats': threeToday});
+
+      await launch(prefs);
+
+      final backup = await prefs.getString(Phase1Backup.key);
+      expect(jsonDecode(backup!), {'dailyStats': threeToday});
+    });
+
+    test('is migrated only once', () async {
+      final prefs = memoryPrefs({'dailyStats': threeToday});
+      await (await launch(prefs)).database.close();
+
+      expect(await roundsOn(testNow, prefs), 3);
+    });
+
+    test('a corrupt count migrates no rounds', () async {
+      expect(
+        await roundsOn(testNow, memoryPrefs({'dailyStats': '{not json'})),
+        0,
+      );
+    });
+  });
 
   group('when migrating fails', () {
     test('loads the defaults, then migrates on the next launch', () async {

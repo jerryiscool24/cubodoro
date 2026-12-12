@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui' show AppLifecycleState, Offset;
 
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
@@ -14,6 +14,8 @@ import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/session_outcome.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
@@ -38,8 +40,9 @@ import 'package:flutter/foundation.dart';
 ///   [finishProgress]); input is ignored while it moves ([acceptsInput]);
 /// - a [TimerController] times the face landed on ([timer], [ringLit],
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
-/// - a [DailyProgress] counts each focus session that runs to its end as
-///   one of today's rounds ([roundsToday]) against the [dailyGoal];
+/// - a [DailyProgress] logs every session that ends, completed or
+///   stopped, and counts each focus session that runs to its end as one of
+///   today's rounds ([roundsToday]) against the [dailyGoal];
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over.
 class CubeViewModel extends ChangeNotifier {
@@ -51,7 +54,7 @@ class CubeViewModel extends ChangeNotifier {
     required Notifications notifications,
     required Alerts alerts,
     required SettingsRepository settingsRepository,
-    required DailyStatsRepository dailyStatsRepository,
+    required SessionRepository sessionRepository,
     CubeMotion motion = CubeMotion.standard,
   }) : _timer = TimerController(
          clock: clock,
@@ -59,14 +62,15 @@ class CubeViewModel extends ChangeNotifier {
          alerts: alerts,
        ),
        _progress = DailyProgress(
-         dailyStatsRepository: dailyStatsRepository,
+         sessionRepository: sessionRepository,
          settingsRepository: settingsRepository,
          clock: clock,
        ),
        _autoCycle = AutoCycle(
          settingsRepository: settingsRepository,
          clock: clock,
-       ) {
+       ),
+       _clock = clock {
     _faces = CubeFaces(facesRepository: facesRepository, timer: _timer);
     _turner = CubeTurner(
       haptics: haptics,
@@ -76,6 +80,7 @@ class CubeViewModel extends ChangeNotifier {
     )..addListener(notifyListeners);
     _faces.addListener(notifyListeners);
     _timer.addListener(_onTimerChanged);
+    _stoppedLogging = _timer.stopped.listen(_onStopped);
     _progress.addListener(notifyListeners);
     _autoCycle.addListener(notifyListeners);
   }
@@ -85,6 +90,8 @@ class CubeViewModel extends ChangeNotifier {
   final TimerController _timer;
   final DailyProgress _progress;
   final AutoCycle _autoCycle;
+  final Clock _clock;
+  late final StreamSubscription<Session> _stoppedLogging;
   final _settingsRequested = StreamController<void>.broadcast();
 
   /// The last finished session seen, so each is acted on once.
@@ -207,13 +214,34 @@ class CubeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Hops the cube while the ring bursts and refills. A focus session
-  /// also counts as one of today's rounds and, with auto cycle on, rolls
-  /// the cube to the break face it picks once the hop is over.
+  /// Logs [session] as stopped when the timer stopped it.
+  void _onStopped(Session session) => unawaited(
+    _progress.record(
+      SessionRecord.of(
+        session,
+        outcome: SessionOutcome.stopped,
+        endedAt: _clock.now(),
+      ),
+    ),
+  );
+
+  /// Logs the session as completed and hops the cube while the ring bursts
+  /// and refills. A focus session, which so counts as one of today's
+  /// rounds, also rolls the cube with auto cycle on to the break face it
+  /// picks once the hop is over.
   Future<void> _onFinished(TimerFinished finish) async {
+    final session = finish.session;
+    unawaited(
+      _progress.record(
+        SessionRecord.of(
+          session,
+          outcome: SessionOutcome.completed,
+          endedAt: session.endsAt,
+        ),
+      ),
+    );
     FaceSlot? breakFace;
     if (finish.face.kind == FaceKind.focus) {
-      unawaited(_progress.recordFocusRound());
       breakFace = _autoCycle.breakAfterFocus(_faces.all);
     }
     await _turner.hop();
@@ -281,6 +309,7 @@ class CubeViewModel extends ChangeNotifier {
     _disposed = true;
     _turner.dispose();
     _faces.dispose();
+    unawaited(_stoppedLogging.cancel());
     _timer.dispose();
     _progress.dispose();
     _autoCycle.dispose();

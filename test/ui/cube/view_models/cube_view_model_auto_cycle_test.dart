@@ -1,5 +1,5 @@
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
@@ -35,8 +35,8 @@ void main() {
     notifications: FakeNotifications(),
     alerts: FakeAlerts(),
     settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
-    dailyStatsRepository: DailyStatsRepository(
-      prefs: memoryPrefs(),
+    sessionRepository: SessionRepository(
+      database: deviceDatabase(memoryPrefs()),
       clock: clock,
     ),
   );
