@@ -279,6 +279,10 @@ class CubeViewModel extends ChangeNotifier {
   /// is in front and the cube is at rest.
   bool get canOpenSettings => _idle && activeFace == FaceSlot.clock;
 
+  /// Whether the Plan button shows: the Clock face is in front and the
+  /// cube is at rest, so no session runs.
+  bool get canOpenPlan => canOpenSettings;
+
   /// Fires each time a long-press asks for the settings sheet.
   Stream<void> get settingsRequested => _settingsRequested.stream;
 
