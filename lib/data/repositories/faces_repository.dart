@@ -32,7 +32,7 @@ class FacesRepository {
         for (final entry in jsonDecode(stored) as List<Object?>)
           ?_decode(entry),
       ];
-      final bySlot = {for (final face in decoded) face.slot: face};
+      final bySlot = Face.bySlot(decoded);
       return [for (final face in Face.defaults) bySlot[face.slot] ?? face];
     } on Object catch (error) {
       // Corrupt JSON or a platform failure must never break the cube.

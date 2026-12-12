@@ -145,7 +145,7 @@ class _Shade extends StatelessWidget {
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: shade),
-        borderRadius: BorderRadius.circular(size * AppTheme.faceCornerFraction),
+        borderRadius: AppTheme.faceRadius(size),
       ),
       child: child,
     );

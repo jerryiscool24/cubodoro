@@ -34,7 +34,7 @@ class FaceWidget extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(size * AppTheme.faceCornerFraction),
+        borderRadius: AppTheme.faceRadius(size),
         border: ring == null
             ? null
             : Border.all(color: ring, width: size * AppTheme.faceRingFraction),

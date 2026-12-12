@@ -55,6 +55,12 @@ final class Face {
     ),
   ];
 
+  /// [faces] keyed by their slot; a later face replaces an earlier one in
+  /// the same slot.
+  static Map<FaceSlot, Face> bySlot(Iterable<Face> faces) => {
+    for (final face in faces) face.slot: face,
+  };
+
   /// Which side of the cube this face sits on.
   final FaceSlot slot;
 

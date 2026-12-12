@@ -45,7 +45,7 @@ class CubeViewModel extends ChangeNotifier {
   late final AnimationController _controller;
 
   CubeOrientation _orientation = CubeOrientation.initial;
-  Map<FaceSlot, Face> _faces = _bySlot(Face.defaults);
+  Map<FaceSlot, Face> _faces = Face.bySlot(Face.defaults);
   double _cubeSize = 1;
   Offset _travel = Offset.zero;
   FlipAxis? _axis;
@@ -232,7 +232,7 @@ class CubeViewModel extends ChangeNotifier {
   Future<void> _loadFaces() async {
     final faces = await _facesRepository.loadFaces();
     if (_disposed) return;
-    _faces = _bySlot(faces);
+    _faces = Face.bySlot(faces);
     notifyListeners();
   }
 }
@@ -247,7 +247,3 @@ final class _Vsync implements TickerProvider {
   @override
   Ticker createTicker(TickerCallback onTick) => Ticker(onTick);
 }
-
-Map<FaceSlot, Face> _bySlot(List<Face> faces) => {
-  for (final face in faces) face.slot: face,
-};
