@@ -130,10 +130,10 @@ class DatabaseService {
     return [for (final row in rows) ?_sessionRecordOf(row)];
   }
 
-  /// How many session records on one of [slots] ended with [outcome] from
-  /// [from] up to but not including [to].
+  /// How many [kind] session records ended with [outcome] from [from] up to
+  /// but not including [to].
   Future<int> countSessionRecords({
-    required Iterable<FaceSlot> slots,
+    required FaceKind kind,
     required SessionOutcome outcome,
     required DateTime from,
     required DateTime to,
@@ -145,42 +145,24 @@ class DatabaseService {
       ..where(
         _endedWithin(db.sessions, from, to) &
             db.sessions.outcome.equalsValue(outcome) &
-            db.sessions.faceId.isIn([for (final slot in slots) slot.index]),
+            db.sessions.kind.equals(faceKindNames[kind]!),
       );
     return await query.map((row) => row.read(count)).getSingle() ?? 0;
   }
 
+  /// The name of every table, in the order a backup lists them: each
+  /// table after the tables it refers to.
+  static final List<String> tableNames = [
+    for (final table in _tables) table.name,
+  ];
+
   /// Every row of every table, each table in primary-key order.
   Future<TableRows> exportTables() async {
     final db = await _db;
-    Future<List<Map<String, Object?>>> rows<T extends HasResultSet>(
-      SimpleSelectStatement<T, DataClass> query,
-    ) async => [
-      for (final row in await query.get())
-        row.toJson(serializer: _backupSerializer),
-    ];
-
     // One transaction, so the tables agree with each other.
     return await db.transaction(
       () async => {
-        'faces': await rows(
-          db.select(db.faces)..orderBy([(t) => OrderingTerm(expression: t.id)]),
-        ),
-        'plans': await rows(
-          db.select(db.plans)
-            ..orderBy([(t) => OrderingTerm(expression: t.date)]),
-        ),
-        'tasks': await rows(
-          db.select(db.tasks)..orderBy([(t) => OrderingTerm(expression: t.id)]),
-        ),
-        'sessions': await rows(
-          db.select(db.sessions)
-            ..orderBy([(t) => OrderingTerm(expression: t.id)]),
-        ),
-        'settings': await rows(
-          db.select(db.settings)
-            ..orderBy([(t) => OrderingTerm(expression: t.key)]),
-        ),
+        for (final table in _tables) table.name: await table.export(db),
       },
     );
   }
@@ -191,12 +173,13 @@ class DatabaseService {
   /// The rows are first loaded into a scratch database at [version] and
   /// upgraded through the same migrations as an installed app, so a damaged
   /// row (a missing or wrongly typed field, a value out of range, a broken
-  /// link) throws before anything here changes. Then one transaction swaps
-  /// them in.
+  /// link) throws a [DamagedBackupException] before anything here changes.
+  /// Then one transaction swaps them in; any other error is this database
+  /// failing.
   ///
   /// This device's Phase 1 migration marker is kept, so the migration never
   /// runs again over imported data. Throws an [ArgumentError] for a
-  /// [version] this build cannot read.
+  /// [version] this build cannot read (see [canRestore]).
   Future<void> replaceTables(TableRows tables, {required int version}) async {
     final db = await _db;
     final rows = await _staged(tables, version);
@@ -205,18 +188,13 @@ class DatabaseService {
         db.settings,
       )..where((s) => s.key.equals(phase1MigratedKey))).getSingleOrNull();
       // Children first, so no foreign key is left dangling.
-      await db.delete(db.sessions).go();
-      await db.delete(db.tasks).go();
-      await db.delete(db.plans).go();
-      await db.delete(db.faces).go();
-      await db.delete(db.settings).go();
+      for (final table in _tables.reversed) {
+        await table.deleteAll(db);
+      }
       await db.batch((batch) {
-        batch
-          ..insertAll(db.faces, rows.faces)
-          ..insertAll(db.plans, rows.plans)
-          ..insertAll(db.tasks, rows.tasks)
-          ..insertAll(db.sessions, rows.sessions)
-          ..insertAll(db.settings, rows.settings);
+        for (final table in _tables) {
+          table.insertAll(db, batch, rows[table]!);
+        }
         if (migrated != null) {
           batch.insert(db.settings, migrated, mode: InsertMode.insertOrIgnore);
         }
@@ -224,27 +202,30 @@ class DatabaseService {
     });
   }
 
+  /// Whether a backup written at schema [version] can be restored by this
+  /// build: the current version, or an older one it has a loader for.
+  bool canRestore(int version) =>
+      version == schemaVersion ||
+      (version >= 1 && version < schemaVersion && canStageOlderBackup(version));
+
   /// [tables], written at schema [version], loaded into a scratch database
   /// at that version, upgraded to this build's schema and read back.
-  Future<_Rows> _staged(TableRows tables, int version) async {
-    final AppDatabase staging;
-    if (version == schemaVersion) {
-      staging = AppDatabase(NativeDatabase.memory());
-    } else if (olderBackupSetup(version, tables) case final setup?
-        when version < schemaVersion) {
-      staging = AppDatabase(NativeDatabase.memory(setup: setup));
-    } else {
+  Future<Map<_BackupTable, List<DataClass>>> _staged(
+    TableRows tables,
+    int version,
+  ) async {
+    if (!canRestore(version)) {
       throw ArgumentError.value(version, 'version', 'Unreadable schema');
     }
+    final setup = version == schemaVersion
+        ? null
+        : olderBackupSetup(version, tables);
+    final staging = AppDatabase(NativeDatabase.memory(setup: setup));
     try {
       if (version == schemaVersion) await _insertRows(staging, tables);
-      return (
-        faces: await staging.select(staging.faces).get(),
-        plans: await staging.select(staging.plans).get(),
-        tasks: await staging.select(staging.tasks).get(),
-        sessions: await staging.select(staging.sessions).get(),
-        settings: await staging.select(staging.settings).get(),
-      );
+      return {for (final table in _tables) table: await table.all(staging)};
+    } on Object catch (error) {
+      throw DamagedBackupException(error);
     } finally {
       await staging.close();
     }
@@ -252,32 +233,16 @@ class DatabaseService {
 
   /// Inserts [tables], JSON rows at the current schema, into [db].
   static Future<void> _insertRows(AppDatabase db, TableRows tables) {
-    List<Map<String, Object?>> rowsOf(String table) =>
-        tables[table] ?? (throw FormatException('No $table'));
-    const s = _backupSerializer;
-    final faces = [
-      for (final r in rowsOf('faces')) FaceRow.fromJson(r, serializer: s),
-    ];
-    final plans = [
-      for (final r in rowsOf('plans')) PlanRow.fromJson(r, serializer: s),
-    ];
-    final tasks = [
-      for (final r in rowsOf('tasks')) TaskRow.fromJson(r, serializer: s),
-    ];
-    final sessions = [
-      for (final r in rowsOf('sessions'))
-        SessionRecordRow.fromJson(r, serializer: s),
-    ];
-    final settings = [
-      for (final r in rowsOf('settings')) SettingRow.fromJson(r, serializer: s),
-    ];
+    final rows = {
+      for (final table in _tables)
+        table: table.decode(
+          tables[table.name] ?? (throw FormatException('No ${table.name}')),
+        ),
+    };
     return db.batch((batch) {
-      batch
-        ..insertAll(db.faces, faces)
-        ..insertAll(db.plans, plans)
-        ..insertAll(db.tasks, tasks)
-        ..insertAll(db.sessions, sessions)
-        ..insertAll(db.settings, settings);
+      for (final table in _tables) {
+        table.insertAll(db, batch, rows[table]!);
+      }
     });
   }
 
@@ -290,21 +255,21 @@ class DatabaseService {
 
 FacesCompanion _rowOf(Face face) => FacesCompanion.insert(
   position: face.slot.index,
-  kind: switch (face.kind) {
-    FaceKind.focus => 'focus',
-    FaceKind.breakTime => 'break',
-  },
+  kind: faceKindNames[face.kind]!,
   minutes: face.minutes,
   label: face.label,
   ringColor: face.ringColor,
 );
 
+/// The [FaceKind] stored as [name]; none for `clock` or anything else.
+FaceKind? _kindOf(String name) => switch (name) {
+  'focus' => FaceKind.focus,
+  'break' => FaceKind.breakTime,
+  _ => null,
+};
+
 Face? _faceOf(FaceRow row) {
-  final kind = switch (row.kind) {
-    'focus' => FaceKind.focus,
-    'break' => FaceKind.breakTime,
-    _ => null,
-  };
+  final kind = _kindOf(row.kind);
   if (kind == null || row.position < 1 || row.position > 5) return null;
   return Face(
     slot: FaceSlot.values[row.position],
@@ -323,13 +288,12 @@ Expression<bool> _endedWithin(
     session.endedAt.isBiggerOrEqualValue(from.toUtc()) &
     session.endedAt.isSmallerThanValue(to.toUtc());
 
-/// `sessions.faceId` holds the face's slot index (its `faces.position`),
-/// not a `faces.id`: a face has a row only once edited, but every session
-/// runs on a slot. So the column has no foreign key, and 0 (the Clock
-/// face) never appears.
+/// `sessions.faceId` holds the face's slot index, not a `faces.id` (see
+/// `Sessions.faceId`).
 SessionsCompanion _sessionRowOf(SessionRecord record) =>
     SessionsCompanion.insert(
       faceId: record.slot.index,
+      kind: faceKindNames[record.kind]!,
       taskId: Value(record.taskId),
       startedAt: record.startedAt,
       endedAt: record.endedAt,
@@ -338,9 +302,13 @@ SessionsCompanion _sessionRowOf(SessionRecord record) =>
     );
 
 SessionRecord? _sessionRecordOf(SessionRecordRow row) {
-  if (row.faceId < 0 || row.faceId >= FaceSlot.values.length) return null;
+  final kind = _kindOf(row.kind);
+  if (kind == null || row.faceId < 0 || row.faceId >= FaceSlot.values.length) {
+    return null;
+  }
   return SessionRecord(
     slot: FaceSlot.values[row.faceId],
+    kind: kind,
     taskId: row.taskId,
     startedAt: row.startedAt,
     endedAt: row.endedAt,
@@ -349,14 +317,72 @@ SessionRecord? _sessionRecordOf(SessionRecordRow row) {
   );
 }
 
-/// Every row of every table, typed.
-typedef _Rows = ({
-  List<FaceRow> faces,
-  List<PlanRow> plans,
-  List<TaskRow> tasks,
-  List<SessionRecordRow> sessions,
-  List<SettingRow> settings,
-});
+/// A backup's rows could not be read: a field is missing or of the wrong
+/// type, a value is out of range, or a link is broken. Nothing changed.
+final class DamagedBackupException implements Exception {
+  /// Wraps the [cause] the rows were refused for.
+  const new(this.cause);
+
+  /// Why the rows were refused.
+  final Object cause;
+
+  @override
+  String toString() => 'DamagedBackupException: $cause';
+}
+
+/// The one list of tables a backup holds, each after the tables it refers
+/// to; [DatabaseService.tableNames] reads its names from here.
+final List<_BackupTable> _tables = [
+  _BackupTable($FacesTable.$name, (db) => db.faces, FaceRow.fromJson),
+  _BackupTable($PlansTable.$name, (db) => db.plans, PlanRow.fromJson),
+  _BackupTable($TasksTable.$name, (db) => db.tasks, TaskRow.fromJson),
+  _BackupTable(
+    $SessionsTable.$name,
+    (db) => db.sessions,
+    SessionRecordRow.fromJson,
+  ),
+  _BackupTable($SettingsTable.$name, (db) => db.settings, SettingRow.fromJson),
+];
+
+/// One table as a backup holds it: its name, and how its rows are read,
+/// written and turned to and from JSON.
+final class _BackupTable<T extends Table, R extends DataClass> {
+  const new(this.name, this._table, this._fromJson);
+
+  /// The table's name, as the backup's key for its rows.
+  final String name;
+
+  final TableInfo<T, R> Function(AppDatabase db) _table;
+  final R Function(Map<String, dynamic> json, {ValueSerializer? serializer})
+  _fromJson;
+
+  /// Every row of the table in [db], in primary-key order.
+  Future<List<R>> all(AppDatabase db) {
+    final table = _table(db);
+    return (db.select(table)..orderBy([
+          for (final column in table.$primaryKey)
+            (_) => OrderingTerm(expression: column),
+        ]))
+        .get();
+  }
+
+  /// Every row of the table in [db] as JSON, in primary-key order.
+  Future<List<Map<String, Object?>>> export(AppDatabase db) async => [
+    for (final row in await all(db)) row.toJson(serializer: _backupSerializer),
+  ];
+
+  /// The rows held as JSON in [json].
+  List<R> decode(List<Map<String, Object?>> json) => [
+    for (final row in json) _fromJson(row, serializer: _backupSerializer),
+  ];
+
+  /// Adds inserting [rows] into the table in [db] to [batch].
+  void insertAll(AppDatabase db, Batch batch, List<DataClass> rows) =>
+      batch.insertAll(_table(db), rows.cast<Insertable<R>>());
+
+  /// Deletes every row of the table in [db].
+  Future<void> deleteAll(AppDatabase db) => db.delete(_table(db)).go();
+}
 
 /// How rows become JSON in a backup: drift's defaults, except dates, which
 /// are ISO 8601 strings in UTC rather than epoch milliseconds.

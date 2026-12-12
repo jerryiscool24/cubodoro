@@ -1,6 +1,5 @@
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/services/clock.dart';
-import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
@@ -9,10 +8,10 @@ import 'package:flutter/foundation.dart';
 /// The single source of truth for the session log: every timed session
 /// that ended, and from it how many focus rounds were completed today.
 ///
-/// A round is a [SessionOutcome.completed] record on a face that is a focus
-/// face now, ending on the [Clock]'s local date, so the count starts again
-/// at local midnight. Records name their face by slot only, so changing a
-/// face's kind changes which of its past sessions count as rounds.
+/// A round is a [SessionOutcome.completed] focus record ending on the
+/// [Clock]'s local date, so the count starts again at local midnight. Each
+/// record keeps the kind its face had when it ended, so a round counts once,
+/// when it finishes, however the face is edited afterwards.
 class SessionRepository {
   /// Creates the repository over the app's [_database], reading "today"
   /// from [_clock].
@@ -36,7 +35,7 @@ class SessionRepository {
   /// Every record that ended on [day]'s local calendar date, in the order
   /// they ended.
   Future<List<SessionRecord>> recordsOn(DateTime day) {
-    final (:from, :to) = _localDate(day);
+    final (:from, :to) = _dayBounds(day);
     return _database.sessionRecordsEnded(from: from, to: to);
   }
 
@@ -45,13 +44,9 @@ class SessionRepository {
   /// An unreadable database reads as 0 rather than failing the cube.
   Future<int> completedFocusRoundsToday() async {
     try {
-      final (:from, :to) = _localDate(_clock.now());
-      final edited = Face.bySlot(await _database.faces());
+      final (:from, :to) = _dayBounds(_clock.now());
       return await _database.countSessionRecords(
-        slots: [
-          for (final face in Face.defaults)
-            if ((edited[face.slot] ?? face).kind == FaceKind.focus) face.slot,
-        ],
+        kind: FaceKind.focus,
         outcome: SessionOutcome.completed,
         from: from,
         to: to,
@@ -63,7 +58,7 @@ class SessionRepository {
   }
 
   /// The instants [time]'s local calendar date starts and ends at.
-  static ({DateTime from, DateTime to}) _localDate(DateTime time) {
+  static ({DateTime from, DateTime to}) _dayBounds(DateTime time) {
     final local = time.toLocal();
     return (
       from: DateTime(local.year, local.month, local.day),

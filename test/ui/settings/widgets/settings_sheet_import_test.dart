@@ -22,6 +22,7 @@ void main() {
     Map<String, Object?> round(int id, String start, String end) => {
       'id': id,
       'faceId': 3,
+      'kind': 'focus',
       'taskId': null,
       'startedAt': start,
       'endedAt': end,
@@ -71,11 +72,12 @@ void main() {
   /// Clock face.
   Future<void> openSettings(
     WidgetTester tester,
-    FakeFileShareService fileShare,
-  ) async {
+    FakeFileShareService fileShare, {
+    MockSharedPreferencesAsync? prefs,
+  }) async {
     await tester.pumpApp(
       clock: FakeClock(testNow),
-      prefs: memoryPrefs(),
+      prefs: prefs ?? memoryPrefs(),
       fileShare: fileShare,
     );
     await tester.longPress(find.byType(CubeView));
@@ -218,6 +220,24 @@ void main() {
     );
     expect(find.text('8 rounds'), findsOneWidget);
     expect(cube(tester).faceIn(FaceSlot.second)?.label, isNot('Walk'));
+  });
+
+  testWidgets('says the import failed when storage fails, not the file', (
+    tester,
+  ) async {
+    final prefs = memoryPrefs();
+    final fileShare = FakeFileShareService()..picked = walkBackup();
+    await openSettings(tester, fileShare, prefs: prefs);
+
+    await tapImport(tester);
+    await tester.runAsync(() => deviceDatabase(prefs).close());
+    await tester.tap(find.text('Replace'));
+    await settle(tester);
+
+    expect(
+      find.text("Couldn't import your data. Nothing was changed."),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says so when the file cannot be opened', (tester) async {

@@ -154,6 +154,7 @@ void main() {
       expect(records, hasLength(3));
       for (final record in records) {
         expect(record.outcome, SessionOutcome.completed);
+        expect(record.kind, FaceKind.focus);
         expect(record.planned, Duration.zero);
         expect(record.slot, FaceSlot.third, reason: 'the first focus face');
       }

@@ -2,6 +2,7 @@
 // ignore_for_file: recursive_getters
 
 import 'package:cubodoro/data/database/migrations.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:drift/drift.dart';
 
@@ -87,8 +88,18 @@ class Sessions extends Table {
   /// The row id.
   IntColumn get id => integer().autoIncrement()();
 
-  /// The face the session ran on.
+  /// The face the session ran on, as its **slot index** (`FaceSlot.index`,
+  /// the same number as `faces.position`, 1 to 5), not a `faces.id`.
+  ///
+  /// A face has a row only once edited, but every session runs on a slot,
+  /// so the column has no foreign key. 0 (the Clock face) never appears.
   IntColumn get faceId => integer()();
+
+  /// `focus` or `break`: the kind the face had when the session ended.
+  ///
+  /// Kept on the record so that editing a face later never changes which
+  /// past sessions were focus rounds.
+  TextColumn get kind => text().check(kind.isIn(const ['focus', 'break']))();
 
   /// The task the session was for, if any.
   IntColumn get taskId => integer().nullable()();
@@ -118,6 +129,12 @@ class Settings extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+
+/// How `faces.kind` and `sessions.kind` store each [FaceKind].
+const Map<FaceKind, String> faceKindNames = {
+  FaceKind.focus: 'focus',
+  FaceKind.breakTime: 'break',
+};
 
 /// The drift database behind `DatabaseService`.
 @DriftDatabase(tables: [Faces, Plans, Tasks, Sessions, Settings])

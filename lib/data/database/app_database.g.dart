@@ -1117,6 +1117,16 @@ class $SessionsTable extends Sessions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => kind.isIn(const ['focus', 'break']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
   @override
   late final GeneratedColumn<int> taskId = GeneratedColumn<int>(
@@ -1172,6 +1182,7 @@ class $SessionsTable extends Sessions
   List<GeneratedColumn> get $columns => [
     id,
     faceId,
+    kind,
     taskId,
     startedAt,
     endedAt,
@@ -1200,6 +1211,14 @@ class $SessionsTable extends Sessions
       );
     } else if (isInserting) {
       context.missing(_faceIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
     }
     if (data.containsKey('task_id')) {
       context.handle(
@@ -1251,6 +1270,10 @@ class $SessionsTable extends Sessions
         DriftSqlType.int,
         data['${effectivePrefix}face_id'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       taskId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}task_id'],
@@ -1290,8 +1313,18 @@ class SessionRecordRow extends DataClass
   /// The row id.
   final int id;
 
-  /// The face the session ran on.
+  /// The face the session ran on, as its **slot index** (`FaceSlot.index`,
+  /// the same number as `faces.position`, 1 to 5), not a `faces.id`.
+  ///
+  /// A face has a row only once edited, but every session runs on a slot,
+  /// so the column has no foreign key. 0 (the Clock face) never appears.
   final int faceId;
+
+  /// `focus` or `break`: the kind the face had when the session ended.
+  ///
+  /// Kept on the record so that editing a face later never changes which
+  /// past sessions were focus rounds.
+  final String kind;
 
   /// The task the session was for, if any.
   final int? taskId;
@@ -1310,6 +1343,7 @@ class SessionRecordRow extends DataClass
   const SessionRecordRow({
     required this.id,
     required this.faceId,
+    required this.kind,
     this.taskId,
     required this.startedAt,
     required this.endedAt,
@@ -1321,6 +1355,7 @@ class SessionRecordRow extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['face_id'] = Variable<int>(faceId);
+    map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || taskId != null) {
       map['task_id'] = Variable<int>(taskId);
     }
@@ -1339,6 +1374,7 @@ class SessionRecordRow extends DataClass
     return SessionsCompanion(
       id: Value(id),
       faceId: Value(faceId),
+      kind: Value(kind),
       taskId: taskId == null && nullToAbsent
           ? const Value.absent()
           : Value(taskId),
@@ -1357,6 +1393,7 @@ class SessionRecordRow extends DataClass
     return SessionRecordRow(
       id: serializer.fromJson<int>(json['id']),
       faceId: serializer.fromJson<int>(json['faceId']),
+      kind: serializer.fromJson<String>(json['kind']),
       taskId: serializer.fromJson<int?>(json['taskId']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime>(json['endedAt']),
@@ -1372,6 +1409,7 @@ class SessionRecordRow extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'faceId': serializer.toJson<int>(faceId),
+      'kind': serializer.toJson<String>(kind),
       'taskId': serializer.toJson<int?>(taskId),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime>(endedAt),
@@ -1385,6 +1423,7 @@ class SessionRecordRow extends DataClass
   SessionRecordRow copyWith({
     int? id,
     int? faceId,
+    String? kind,
     Value<int?> taskId = const Value.absent(),
     DateTime? startedAt,
     DateTime? endedAt,
@@ -1393,6 +1432,7 @@ class SessionRecordRow extends DataClass
   }) => SessionRecordRow(
     id: id ?? this.id,
     faceId: faceId ?? this.faceId,
+    kind: kind ?? this.kind,
     taskId: taskId.present ? taskId.value : this.taskId,
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt ?? this.endedAt,
@@ -1403,6 +1443,7 @@ class SessionRecordRow extends DataClass
     return SessionRecordRow(
       id: data.id.present ? data.id.value : this.id,
       faceId: data.faceId.present ? data.faceId.value : this.faceId,
+      kind: data.kind.present ? data.kind.value : this.kind,
       taskId: data.taskId.present ? data.taskId.value : this.taskId,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
@@ -1418,6 +1459,7 @@ class SessionRecordRow extends DataClass
     return (StringBuffer('SessionRecordRow(')
           ..write('id: $id, ')
           ..write('faceId: $faceId, ')
+          ..write('kind: $kind, ')
           ..write('taskId: $taskId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
@@ -1431,6 +1473,7 @@ class SessionRecordRow extends DataClass
   int get hashCode => Object.hash(
     id,
     faceId,
+    kind,
     taskId,
     startedAt,
     endedAt,
@@ -1443,6 +1486,7 @@ class SessionRecordRow extends DataClass
       (other is SessionRecordRow &&
           other.id == this.id &&
           other.faceId == this.faceId &&
+          other.kind == this.kind &&
           other.taskId == this.taskId &&
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
@@ -1453,6 +1497,7 @@ class SessionRecordRow extends DataClass
 class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
   final Value<int> id;
   final Value<int> faceId;
+  final Value<String> kind;
   final Value<int?> taskId;
   final Value<DateTime> startedAt;
   final Value<DateTime> endedAt;
@@ -1461,6 +1506,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
   const SessionsCompanion({
     this.id = const Value.absent(),
     this.faceId = const Value.absent(),
+    this.kind = const Value.absent(),
     this.taskId = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
@@ -1470,12 +1516,14 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
   SessionsCompanion.insert({
     this.id = const Value.absent(),
     required int faceId,
+    required String kind,
     this.taskId = const Value.absent(),
     required DateTime startedAt,
     required DateTime endedAt,
     required int plannedSeconds,
     required SessionOutcome outcome,
   }) : faceId = Value(faceId),
+       kind = Value(kind),
        startedAt = Value(startedAt),
        endedAt = Value(endedAt),
        plannedSeconds = Value(plannedSeconds),
@@ -1483,6 +1531,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
   static Insertable<SessionRecordRow> custom({
     Expression<int>? id,
     Expression<int>? faceId,
+    Expression<String>? kind,
     Expression<int>? taskId,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
@@ -1492,6 +1541,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (faceId != null) 'face_id': faceId,
+      if (kind != null) 'kind': kind,
       if (taskId != null) 'task_id': taskId,
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
@@ -1503,6 +1553,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
   SessionsCompanion copyWith({
     Value<int>? id,
     Value<int>? faceId,
+    Value<String>? kind,
     Value<int?>? taskId,
     Value<DateTime>? startedAt,
     Value<DateTime>? endedAt,
@@ -1512,6 +1563,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
     return SessionsCompanion(
       id: id ?? this.id,
       faceId: faceId ?? this.faceId,
+      kind: kind ?? this.kind,
       taskId: taskId ?? this.taskId,
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
@@ -1528,6 +1580,9 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
     }
     if (faceId.present) {
       map['face_id'] = Variable<int>(faceId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
     }
     if (taskId.present) {
       map['task_id'] = Variable<int>(taskId.value);
@@ -1554,6 +1609,7 @@ class SessionsCompanion extends UpdateCompanion<SessionRecordRow> {
     return (StringBuffer('SessionsCompanion(')
           ..write('id: $id, ')
           ..write('faceId: $faceId, ')
+          ..write('kind: $kind, ')
           ..write('taskId: $taskId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
@@ -2594,6 +2650,7 @@ typedef $$TasksTableProcessedTableManager =
 typedef $$SessionsTableCreateCompanionBuilder = SessionsCompanion Function({
   Value<int> id,
   required int faceId,
+  required String kind,
   Value<int?> taskId,
   required DateTime startedAt,
   required DateTime endedAt,
@@ -2603,6 +2660,7 @@ typedef $$SessionsTableCreateCompanionBuilder = SessionsCompanion Function({
 typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<int> id,
   Value<int> faceId,
+  Value<String> kind,
   Value<int?> taskId,
   Value<DateTime> startedAt,
   Value<DateTime> endedAt,
@@ -2626,6 +2684,11 @@ class $$SessionsTableFilterComposer
 
   ColumnFilters<int> get faceId => $composableBuilder(
     column: $table.faceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2675,6 +2738,11 @@ class $$SessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get taskId => $composableBuilder(
     column: $table.taskId,
     builder: (column) => ColumnOrderings(column),
@@ -2715,6 +2783,9 @@ class $$SessionsTableAnnotationComposer
 
   GeneratedColumn<int> get faceId =>
       $composableBuilder(column: $table.faceId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 
   GeneratedColumn<int> get taskId =>
       $composableBuilder(column: $table.taskId, builder: (column) => column);
@@ -2767,6 +2838,7 @@ class $$SessionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> faceId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<int?> taskId = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime> endedAt = const Value.absent(),
@@ -2775,6 +2847,7 @@ class $$SessionsTableTableManager
               }) => SessionsCompanion(
                 id: id,
                 faceId: faceId,
+                kind: kind,
                 taskId: taskId,
                 startedAt: startedAt,
                 endedAt: endedAt,
@@ -2785,6 +2858,7 @@ class $$SessionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int faceId,
+                required String kind,
                 Value<int?> taskId = const Value.absent(),
                 required DateTime startedAt,
                 required DateTime endedAt,
@@ -2793,6 +2867,7 @@ class $$SessionsTableTableManager
               }) => SessionsCompanion.insert(
                 id: id,
                 faceId: faceId,
+                kind: kind,
                 taskId: taskId,
                 startedAt: startedAt,
                 endedAt: endedAt,

@@ -357,6 +357,30 @@
             "dsl_features": []
           },
           {
+            "name": "kind",
+            "getter_name": "kind",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "check": {
+                  "dart_expression": {
+                    "elements": [
+                      {
+                        "lexeme": "kind",
+                        "tag": "kind"
+                      },
+                      ".isIn(const ['focus','break'])"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
             "name": "task_id",
             "getter_name": "taskId",
             "moor_type": "int",
@@ -487,7 +511,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"sessions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"face_id\" INTEGER NOT NULL, \"task_id\" INTEGER NULL, \"started_at\" INTEGER NOT NULL, \"ended_at\" INTEGER NOT NULL, \"planned_seconds\" INTEGER NOT NULL, \"outcome\" TEXT NOT NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"sessions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"face_id\" INTEGER NOT NULL, \"kind\" TEXT NOT NULL CHECK(\"kind\" IN ('focus', 'break')), \"task_id\" INTEGER NULL, \"started_at\" INTEGER NOT NULL, \"ended_at\" INTEGER NOT NULL, \"planned_seconds\" INTEGER NOT NULL, \"outcome\" TEXT NOT NULL);"
         }
       ]
     },

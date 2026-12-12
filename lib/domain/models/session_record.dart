@@ -1,3 +1,4 @@
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/timer/session.dart';
@@ -8,18 +9,20 @@ import 'package:meta/meta.dart';
 /// Not to be confused with the running timer's [Session]: a record is
 /// written once, when a session ends, and never changes.
 ///
-/// A record names its face by [slot] only, not by the face's minutes or
-/// kind at the time. Whether it was a focus session is read from the face
-/// in that slot now (see `SessionRepository`).
+/// A record keeps the [kind] its face had when the session ended, so
+/// editing the face later never changes whether a past session was a focus
+/// round.
 @immutable
 final class SessionRecord {
-  /// Creates a record of a session on [slot] that ran from [startedAt] to
-  /// [endedAt], planned for [planned], and ended with [outcome].
+  /// Creates a record of a [kind] session on [slot] that ran from
+  /// [startedAt] to [endedAt], planned for [planned], and ended with
+  /// [outcome].
   ///
   /// Both instants are kept in UTC, to the whole second (rounded down), as
   /// the log stores them.
   new({
     required this.slot,
+    required this.kind,
     required DateTime startedAt,
     required DateTime endedAt,
     required this.planned,
@@ -35,6 +38,7 @@ final class SessionRecord {
     required DateTime endedAt,
   }) => SessionRecord(
     slot: session.face.slot,
+    kind: session.face.kind,
     startedAt: session.startedAt,
     endedAt: endedAt,
     planned: session.total,
@@ -43,6 +47,10 @@ final class SessionRecord {
 
   /// The cube face the session ran on.
   final FaceSlot slot;
+
+  /// Whether the session was focus or a break, as its face was set when
+  /// the session ended.
+  final FaceKind kind;
 
   /// The task the session was for; none until tasks exist.
   final int? taskId;
@@ -63,6 +71,7 @@ final class SessionRecord {
   bool operator ==(Object other) =>
       other is SessionRecord &&
       other.slot == slot &&
+      other.kind == kind &&
       other.taskId == taskId &&
       other.startedAt == startedAt &&
       other.endedAt == endedAt &&
@@ -71,12 +80,13 @@ final class SessionRecord {
 
   @override
   int get hashCode =>
-      Object.hash(slot, taskId, startedAt, endedAt, planned, outcome);
+      Object.hash(slot, kind, taskId, startedAt, endedAt, planned, outcome);
 
   @override
   String toString() =>
-      'SessionRecord($slot, ${outcome.name}, $startedAt to $endedAt, '
-      'planned $planned${taskId == null ? '' : ', task $taskId'})';
+      'SessionRecord($slot, ${kind.name}, ${outcome.name}, '
+      '$startedAt to $endedAt, planned $planned'
+      '${taskId == null ? '' : ', task $taskId'})';
 
   /// [time] in UTC, without its fraction of a second.
   static DateTime _toSecond(DateTime time) {

@@ -135,8 +135,10 @@ class _DataSection extends StatelessWidget {
       ImportOutcome.cancelled => null,
       ImportOutcome.imported => strings.settingsImportDone,
       ImportOutcome.newerVersion => strings.settingsImportNewer,
+      ImportOutcome.olderVersion => strings.settingsImportOlder,
       ImportOutcome.notABackup => strings.settingsImportNotABackup,
       ImportOutcome.failed => strings.settingsImportFailed,
+      ImportOutcome.importFailed => strings.settingsImportNotImported,
     };
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));

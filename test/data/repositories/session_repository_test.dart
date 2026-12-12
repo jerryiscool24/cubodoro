@@ -25,14 +25,16 @@ void main() {
 
   tearDown(() => database.close());
 
-  /// A 25-minute session on [slot] (the default focus face) ending [at],
-  /// with [outcome].
+  /// A 25-minute session on [slot], of [kind] as the face was when the
+  /// session ended, ending [at] with [outcome].
   SessionRecord sessionOn(
     FaceSlot slot, {
     required DateTime at,
+    FaceKind? kind,
     SessionOutcome outcome = SessionOutcome.completed,
   }) => SessionRecord(
     slot: slot,
+    kind: kind ?? Face.defaults[slot.index - 1].kind,
     startedAt: at.subtract(const Duration(minutes: 25)),
     endedAt: at,
     planned: const Duration(minutes: 25),
@@ -81,12 +83,43 @@ void main() {
     expect(await repository.completedFocusRoundsToday(), 0);
   });
 
-  test('a completed session on an edited focus face counts', () async {
-    final faces = FacesRepository(database: database);
-    await faces.saveFace(Face.defaults[0].copyWith(kind: FaceKind.focus));
-    await repository.record(sessionOn(FaceSlot.first, at: clock.now()));
+  test('a completed session on a face edited to focus counts', () async {
+    await repository.record(
+      sessionOn(FaceSlot.first, at: clock.now(), kind: FaceKind.focus),
+    );
 
     expect(await repository.completedFocusRoundsToday(), 1);
+  });
+
+  test('a round still counts after its face is made a break', () async {
+    await repository.record(focusRound());
+
+    final faces = FacesRepository(database: database);
+    await faces.saveFace(Face.defaults[2].copyWith(kind: FaceKind.breakTime));
+
+    expect(await repository.completedFocusRoundsToday(), 1);
+  });
+
+  test('a break still does not count after its face is made focus', () async {
+    await repository.record(sessionOn(FaceSlot.first, at: clock.now()));
+
+    final faces = FacesRepository(database: database);
+    await faces.saveFace(Face.defaults[0].copyWith(kind: FaceKind.focus));
+
+    expect(await repository.completedFocusRoundsToday(), 0);
+  });
+
+  test('keeps whether each session was focus or a break', () async {
+    final round = focusRound();
+    final rest = sessionOn(FaceSlot.first, at: clock.now());
+    await repository.record(round);
+    await repository.record(rest);
+
+    final saved = await repository.recordsOn(testNow);
+    expect(
+      [for (final record in saved) record.kind],
+      [FaceKind.focus, FaceKind.breakTime],
+    );
   });
 
   test('the count starts again from 0 after local midnight', () async {

@@ -250,6 +250,14 @@ class Sessions extends Table with TableInfo {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (kind IN (\'focus\', \'break\'))',
+  );
   late final GeneratedColumn<int> taskId = GeneratedColumn<int>(
     'task_id',
     aliasedName,
@@ -294,6 +302,7 @@ class Sessions extends Table with TableInfo {
   List<GeneratedColumn> get $columns => [
     id,
     faceId,
+    kind,
     taskId,
     startedAt,
     endedAt,

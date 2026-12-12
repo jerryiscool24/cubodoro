@@ -28,7 +28,8 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
 
 - Keep them small: under about 400 changed lines.
 - Fill in the pull-request template, including the definition-of-done checklist.
-- Propose any new package in the description with the reason.
+- Propose any new package in the description with the reason, and say if it fetches anything
+  over the network at build time (see [Database](#database) for the one that does).
 - Update golden files only in a dedicated commit, with before and after screenshots.
 - PRs are **squash-merged**, so the PR title becomes the commit on `main`: write it as a
   Conventional Commit.
@@ -61,6 +62,20 @@ anything else under `lib/` imports drift or SQLite. Repository tests run over
 `DatabaseService.inMemory()`; `pumpApp` and view-model tests use `deviceDatabase(prefs)` from
 `test/helpers/`, an in-memory database that survives a simulated restart and migrates any Phase 1
 values in `prefs` on first open.
+
+**Builds download SQLite once.** The app makes no network calls, but the build does: the build
+hook of `package:sqlite3` (3.x, under drift and drift_flutter) downloads a precompiled SQLite
+library for each target from the package's GitHub releases, checks it against sha256 hashes
+pinned in the package, and caches it in `.dart_tool/hooks_runner/shared/sqlite3/`. So the first
+`flutter test`, `flutter run` or `flutter build` after a clean checkout (or a `sqlite3` upgrade)
+needs network access; later builds reuse the cache. The hook's user-defines (`hooks:
+user_defines: sqlite3:` in `pubspec.yaml`, see the package's `doc/hook.md`) can avoid it, but
+none is a clean fit, so we use the default:
+
+- `source: system` loads the OS's SQLite, which Android does not offer to apps.
+- `source: source` compiles a vendored `sqlite3.c` amalgamation (about 9 MB) that we would have
+  to commit and keep up to date, with every platform's C toolchain.
+- `url_pattern` points the download at an internal mirror, which we don't have.
 
 The generated code is committed, so tests need no code generation. After changing a table:
 

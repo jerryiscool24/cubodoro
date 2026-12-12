@@ -15,12 +15,19 @@ enum ImportOutcome {
   /// The backup is from a newer version of the app; nothing changed.
   newerVersion,
 
+  /// The backup is from a version of the app too old for this one to read;
+  /// nothing changed.
+  olderVersion,
+
   /// The file is not a Cubodoro backup, or is damaged; nothing changed.
   notABackup,
 
   /// The file picker failed, or the file could not be read; nothing
   /// changed.
   failed,
+
+  /// The backup could not be written to the app's storage; nothing changed.
+  importFailed,
 }
 
 /// The settings sheet's Data section: exports all the app's data through
@@ -71,11 +78,15 @@ class BackupViewModel {
         return ImportOutcome.notABackup;
       case NewerBackup():
         return ImportOutcome.newerVersion;
+      case OlderBackup():
+        return ImportOutcome.olderVersion;
       case final Backup backup:
         if (!await confirm()) return ImportOutcome.cancelled;
-        return await _backupRepository.restore(backup)
-            ? ImportOutcome.imported
-            : ImportOutcome.notABackup;
+        return switch (await _backupRepository.restore(backup)) {
+          RestoreResult.restored => ImportOutcome.imported,
+          RestoreResult.damaged => ImportOutcome.notABackup,
+          RestoreResult.failed => ImportOutcome.importFailed,
+        };
     }
   }
 }
