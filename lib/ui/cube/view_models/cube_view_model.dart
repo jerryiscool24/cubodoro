@@ -12,6 +12,7 @@ import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
+import 'package:cubodoro/ui/cube/cube_drag.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
@@ -65,19 +66,14 @@ class CubeViewModel extends ChangeNotifier {
 
   CubeOrientation _orientation = CubeOrientation.initial;
   Map<FaceSlot, Face> _faces = Face.bySlot(Face.defaults);
-  double _cubeSize = 1;
-  Offset _travel = Offset.zero;
-  FlipAxis? _axis;
   CubeTurn _turn = CubeGestureRules.rest;
-  bool _dragging = false;
+
+  /// The drag in progress, or null when no finger is turning the cube.
+  CubeDrag? _drag;
   _Phase _phase = _Phase.idle;
   FlipDirection? _snapDirection;
   FlipAxis? _landedAxis;
   bool _disposed = false;
-
-  /// Whether the drag in progress cancelled an arm, to re-arm the face if
-  /// the cube springs back onto it.
-  bool _armCancelled = false;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
@@ -137,11 +133,8 @@ class CubeViewModel extends ChangeNotifier {
   /// ended does not start a session on the face it leaves.
   void dragStart({required double cubeSize}) {
     if (!acceptsInput) return;
-    _armCancelled = _timer.cancelArm();
-    _dragging = true;
-    _cubeSize = cubeSize;
-    _travel = Offset.zero;
-    _axis = null;
+    _timer.cancelArm();
+    _drag = CubeDrag(cubeSize: cubeSize);
     _setTurn(CubeGestureRules.rest);
   }
 
@@ -151,25 +144,22 @@ class CubeViewModel extends ChangeNotifier {
   /// where it touched down, the drag locks to the dominant axis and the cube
   /// turns with the finger along it; movement across that axis is ignored.
   void dragUpdate(Offset delta) {
-    if (!_dragging) return;
-    _travel += delta;
-    _axis ??= CubeGestureRules.lockAxis(_travel);
-    _setTurn(CubeGestureRules.turnFor(_axis, _travel, cubeSize: _cubeSize));
+    if (_drag case final drag?) _setTurn(drag.moveBy(delta));
   }
 
   /// The finger lifted, moving at [velocity] logical px per second: flips
   /// if the drag passed [CubeGestureRules.flipProgress] or was flung toward
   /// its direction, otherwise springs back to rest.
   void dragEnd(Offset velocity) {
-    if (!_dragging) return;
-    _dragging = false;
+    final drag = _drag;
+    if (drag == null) return;
+    _drag = null;
     final turn = _turn;
-    final axis = _axis;
-    _axis = null;
+    final axis = drag.axis;
     final direction = turn.direction;
     if (axis == null || direction == null) {
       _setTurn(CubeGestureRules.rest);
-      _rearm();
+      _timer.restoreArm();
       return;
     }
     final speed = direction.towards(CubeGestureRules.alongAxis(axis, velocity));
@@ -182,7 +172,7 @@ class CubeViewModel extends ChangeNotifier {
         direction,
         from: turn.progress,
         to: flips ? 1 : 0,
-        velocity: CubeGestureRules.snapVelocity(speed, cubeSize: _cubeSize),
+        velocity: CubeGestureRules.snapVelocity(speed, cubeSize: drag.cubeSize),
       ),
     );
   }
@@ -190,17 +180,16 @@ class CubeViewModel extends ChangeNotifier {
   /// The drag was taken over by another gesture or the system: the cube
   /// returns to rest without flipping.
   void dragCancel() {
-    if (!_dragging) return;
-    _dragging = false;
-    _axis = null;
+    if (_drag == null) return;
+    _drag = null;
     _setTurn(CubeGestureRules.rest);
-    _rearm();
+    _timer.restoreArm();
   }
 
   /// Snaps the cube a quarter-turn in [direction] and lands on the new face,
   /// as a released swipe would. Ignored while the cube is snapping.
   void flip(FlipDirection direction) {
-    if (!acceptsInput || _dragging) return;
+    if (!acceptsInput || _drag != null) return;
     _timer.cancelArm();
     unawaited(_snap(direction, from: 0, to: 1));
   }
@@ -231,7 +220,7 @@ class CubeViewModel extends ChangeNotifier {
           .animateWith(_motion.snap(from: from, to: to, velocity: velocity))
           .orCancel;
       if (to == 0) {
-        _rearm();
+        _timer.restoreArm();
         return;
       }
       _land(direction);
@@ -260,17 +249,8 @@ class CubeViewModel extends ChangeNotifier {
     }
   }
 
-  /// The cube came back to rest on the face it left: arms it again if the
-  /// drag cancelled its arm.
-  void _rearm() {
-    if (!_armCancelled) return;
-    _armCancelled = false;
-    _timer.arm(faceIn(activeFace));
-  }
-
   /// Commits the flip in [direction]: the new face is active and upright.
   void _land(FlipDirection direction) {
-    _armCancelled = false;
     _orientation = _orientation.flip(direction);
     _landedAxis = direction.axis;
     _turn = CubeGestureRules.rest;

@@ -59,6 +59,9 @@ class TimerController extends ChangeNotifier {
   bool _armNotified = false;
   bool _disposed = false;
 
+  /// The face whose arm [cancelArm] cancelled, until the cube lands.
+  Face? _cancelledArm;
+
   /// Where the timer is: idle, arming a face, or running, paused or
   /// finished a session. Listeners are notified when it changes state, not
   /// on every frame.
@@ -83,6 +86,7 @@ class TimerController extends ChangeNotifier {
   /// The cube landed on [face] (null for the Clock face): cancels any arm,
   /// stops any session, and arms [face].
   void arm(Face? face) {
+    _cancelledArm = null;
     // Catch up first, so a session that ran out finishes rather than stops.
     _sync();
     final now = _clock.now();
@@ -99,11 +103,18 @@ class TimerController extends ChangeNotifier {
   }
 
   /// The cube started to move off an arming face: cancels the arm, so no
-  /// session starts. Returns whether there was an arm to cancel.
-  bool cancelArm() {
-    if (_state is! TimerArming) return false;
-    _set(const TimerIdle(), now: _clock.now());
-    return true;
+  /// session starts. [restoreArm] arms the face again.
+  void cancelArm() {
+    if (_state case TimerArming(:final face)) {
+      _cancelledArm = face;
+      _set(const TimerIdle(), now: _clock.now());
+    }
+  }
+
+  /// The cube came back to rest without landing on another face: arms
+  /// afresh the face whose arm [cancelArm] cancelled, if any.
+  void restoreArm() {
+    if (_cancelledArm case final face?) arm(face);
   }
 
   /// Pauses a running session, or resumes a paused one with the time it
