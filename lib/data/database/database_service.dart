@@ -1,0 +1,131 @@
+import 'package:cubodoro/data/database/app_database.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
+import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The app's one local database: every table, behind plain Dart methods.
+///
+/// Built once in the composition root and handed to the repositories, which
+/// are its only callers. This file and the migrations are the only code
+/// that may use drift or SQL.
+class DatabaseService {
+  /// Opens the database over [executor].
+  ///
+  /// Before the first read or write, the Phase 1 values in `phase1Prefs`
+  /// are migrated into it if they never were (see `migratePhase1`).
+  ///
+  /// Prefer [DatabaseService.onDevice] in the app and
+  /// [DatabaseService.inMemory] in tests.
+  new(QueryExecutor executor, {this._phase1Prefs})
+    : _database = AppDatabase(executor);
+
+  /// Opens the database file in the app's private storage, which device
+  /// backups (iCloud, Android Auto Backup) include.
+  factory onDevice({SharedPreferencesAsync? phase1Prefs}) => DatabaseService(
+    driftDatabase(name: 'cubodoro'),
+    phase1Prefs: phase1Prefs,
+  );
+
+  /// Opens an empty database that lives in memory and is lost on [close].
+  factory inMemory({SharedPreferencesAsync? phase1Prefs}) =>
+      DatabaseService(NativeDatabase.memory(), phase1Prefs: phase1Prefs);
+
+  /// The schema version this build writes; an export carries it.
+  int get schemaVersion => _database.schemaVersion;
+
+  final AppDatabase _database;
+  final SharedPreferencesAsync? _phase1Prefs;
+  Future<AppDatabase>? _ready;
+  bool _closed = false;
+
+  /// The database, once the Phase 1 migration has run; a [StateError] once
+  /// [close]d.
+  Future<AppDatabase> get _db {
+    if (_closed) throw StateError('The database is closed');
+    return _ready ??= _open();
+  }
+
+  Future<AppDatabase> _open() async {
+    if (_phase1Prefs case final prefs?) await migratePhase1(_database, prefs);
+    return _database;
+  }
+
+  /// The duration faces the user has edited, in slot order; a slot never
+  /// edited has none.
+  Future<List<Face>> faces() async {
+    final db = await _db;
+    final rows = await (db.select(
+      db.faces,
+    )..orderBy([(face) => OrderingTerm(expression: face.position)])).get();
+    return [for (final row in rows) ?_faceOf(row)];
+  }
+
+  /// Stores [face] in place of the face in its slot.
+  Future<void> putFace(Face face) async {
+    final db = await _db;
+    final row = _rowOf(face);
+    await db
+        .into(db.faces)
+        .insert(
+          row,
+          onConflict: DoUpdate((_) => row, target: [db.faces.position]),
+        );
+  }
+
+  /// The stored value of the setting [key]; none if it was never set.
+  Future<String?> setting(String key) async {
+    final db = await _db;
+    final row = await (db.select(
+      db.settings,
+    )..where((setting) => setting.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  /// Stores [value] as the setting [key], replacing any earlier value.
+  Future<void> putSetting(String key, String value) async {
+    final db = await _db;
+    await db
+        .into(db.settings)
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(key: key, value: value),
+        );
+  }
+
+  /// Closes the database. Nothing can be read or written afterwards.
+  Future<void> close() async {
+    _closed = true;
+    await _database.close();
+  }
+}
+
+FacesCompanion _rowOf(Face face) => FacesCompanion.insert(
+  position: face.slot.index,
+  kind: switch (face.kind) {
+    FaceKind.focus => 'focus',
+    FaceKind.breakTime => 'break',
+  },
+  minutes: face.minutes,
+  label: face.label,
+  ringColor: face.ringColor,
+);
+
+Face? _faceOf(FaceRow row) {
+  final kind = switch (row.kind) {
+    'focus' => FaceKind.focus,
+    'break' => FaceKind.breakTime,
+    _ => null,
+  };
+  if (kind == null || row.position < 1 || row.position > 5) return null;
+  return Face(
+    slot: FaceSlot.values[row.position],
+    minutes: row.minutes,
+    label: row.label,
+    ringColor: row.ringColor,
+    kind: kind,
+  );
+}

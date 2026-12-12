@@ -27,12 +27,16 @@ void main() {
     CubeMotion motion = CubeMotion.standard,
   }) {
     final model = CubeViewModel(
-      facesRepository: FacesRepository(prefs: prefs ?? emptyPrefs()),
+      facesRepository: FacesRepository(
+        database: deviceDatabase(prefs ?? emptyPrefs()),
+      ),
       haptics: haptics,
       clock: FakeClock(testNow),
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
-      settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      settingsRepository: SettingsRepository(
+        database: deviceDatabase(emptyPrefs()),
+      ),
       dailyStatsRepository: DailyStatsRepository(
         prefs: memoryPrefs(),
         clock: FakeClock(testNow),

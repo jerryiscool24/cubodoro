@@ -1,3 +1,4 @@
+import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
@@ -24,11 +25,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// [clock] defaults to the system clock, [haptics] to the device's haptic
 /// feedback, [prefs] to the device's key-value storage, [notifications] to
 /// the device's local notifications and [alerts] to its speaker and
-/// vibration; tests pass fakes.
+/// vibration; tests pass fakes. [database] defaults to the database file on
+/// the device, which migrates the Phase 1 values in the preferences on its
+/// first use; tests pass an in-memory one. The database is closed with the
+/// app.
 List<SingleChildWidget> buildProviders({
   Clock clock = const SystemClock(),
   Haptics haptics = const SystemHaptics(),
   SharedPreferencesAsync? prefs,
+  DatabaseService? database,
   Notifications? notifications,
   Alerts? alerts,
 }) {
@@ -38,6 +43,14 @@ List<SingleChildWidget> buildProviders({
     Provider<SharedPreferencesAsync>(
       create: (_) => prefs ?? SharedPreferencesAsync(),
     ),
+    Provider<DatabaseService>(
+      create: (context) =>
+          database ??
+          DatabaseService.onDevice(
+            phase1Prefs: context.read<SharedPreferencesAsync>(),
+          ),
+      dispose: (_, database) => database.close(),
+    ),
     Provider<Notifications>(
       create: (context) =>
           notifications ??
@@ -46,11 +59,11 @@ List<SingleChildWidget> buildProviders({
     Provider<Alerts>(create: (_) => alerts ?? SystemAlerts()),
     Provider<FacesRepository>(
       create: (context) =>
-          FacesRepository(prefs: context.read<SharedPreferencesAsync>()),
+          FacesRepository(database: context.read<DatabaseService>()),
     ),
     Provider<SettingsRepository>(
       create: (context) =>
-          SettingsRepository(prefs: context.read<SharedPreferencesAsync>()),
+          SettingsRepository(database: context.read<DatabaseService>()),
     ),
     Provider<DailyStatsRepository>(
       create: (context) => DailyStatsRepository(

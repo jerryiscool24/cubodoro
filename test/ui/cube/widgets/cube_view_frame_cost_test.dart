@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
@@ -189,8 +189,8 @@ void main() {
     // Storage answers only once a face is already on screen mid-turn, so the
     // reused face must still pick up its stored label.
     final stored = Completer<String?>();
-    final prefs = emptyPrefs();
-    when(() => prefs.getString(FacesRepository.storageKey))
+    final prefs = memoryPrefs();
+    when(() => prefs.getString(Phase1Keys.faces))
         .thenAnswer((_) => stored.future);
     final focus = Face.defaults.firstWhere((face) => face.minutes == 25);
     await tester.pumpApp(clock: FakeClock(testNow), prefs: prefs);

@@ -20,12 +20,16 @@ void main() {
   late CubeViewModel viewModel;
 
   CubeViewModel build({MockSharedPreferencesAsync? prefs}) => CubeViewModel(
-    facesRepository: FacesRepository(prefs: prefs ?? emptyPrefs()),
+    facesRepository: FacesRepository(
+      database: deviceDatabase(prefs ?? emptyPrefs()),
+    ),
     haptics: FakeHaptics(),
     clock: clock,
     notifications: notifications,
     alerts: alerts,
-    settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+    settingsRepository: SettingsRepository(
+      database: deviceDatabase(emptyPrefs()),
+    ),
     dailyStatsRepository: DailyStatsRepository(
       prefs: memoryPrefs(),
       clock: clock,

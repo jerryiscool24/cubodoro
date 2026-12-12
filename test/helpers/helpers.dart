@@ -1,6 +1,7 @@
 /// Shared test helpers: import this one file from any test.
 library;
 
+export 'device_database.dart';
 export 'fake_alerts.dart';
 export 'fake_clock.dart';
 export 'fake_haptics.dart';

@@ -22,25 +22,28 @@ void main() {
   late CubeViewModel viewModel;
 
   CubeViewModel build() => CubeViewModel(
-    facesRepository: FacesRepository(prefs: prefs),
+    facesRepository: FacesRepository(database: deviceDatabase(prefs)),
     haptics: FakeHaptics(),
     clock: clock,
     notifications: FakeNotifications(),
     alerts: FakeAlerts(),
-    settingsRepository: SettingsRepository(prefs: prefs),
+    settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
     dailyStatsRepository: DailyStatsRepository(prefs: prefs, clock: clock),
   );
 
   setUp(() {
     clock = FakeClock(testNow);
     prefs = memoryPrefs();
-    viewModel = build();
   });
 
-  /// A widget test that disposes the view model at the end of [body], so
+  /// A widget test over a fresh view model, disposed at the end of [body] so
   /// its ticker is not left running past the test.
+  ///
+  /// The view model is built inside the test, where the test controls time,
+  /// so its loads from the database finish there.
   void testRounds(String description, WidgetTesterCallback body) {
     testWidgets(description, (tester) async {
+      viewModel = build();
       try {
         await body(tester);
       } finally {
