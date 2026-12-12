@@ -1,4 +1,5 @@
 import 'package:cubodoro/data/database/app_database.dart';
+import 'package:cubodoro/data/database/migrations.dart';
 import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
@@ -184,6 +185,102 @@ class DatabaseService {
     );
   }
 
+  /// Replaces every row of every table with [tables], rows as
+  /// [exportTables] gives them, written by a database at schema [version].
+  ///
+  /// The rows are first loaded into a scratch database at [version] and
+  /// upgraded through the same migrations as an installed app, so a damaged
+  /// row (a missing or wrongly typed field, a value out of range, a broken
+  /// link) throws before anything here changes. Then one transaction swaps
+  /// them in.
+  ///
+  /// This device's Phase 1 migration marker is kept, so the migration never
+  /// runs again over imported data. Throws an [ArgumentError] for a
+  /// [version] this build cannot read.
+  Future<void> replaceTables(TableRows tables, {required int version}) async {
+    final db = await _db;
+    final rows = await _staged(tables, version);
+    await db.transaction(() async {
+      final migrated = await (db.select(
+        db.settings,
+      )..where((s) => s.key.equals(phase1MigratedKey))).getSingleOrNull();
+      // Children first, so no foreign key is left dangling.
+      await db.delete(db.sessions).go();
+      await db.delete(db.tasks).go();
+      await db.delete(db.plans).go();
+      await db.delete(db.faces).go();
+      await db.delete(db.settings).go();
+      await db.batch((batch) {
+        batch
+          ..insertAll(db.faces, rows.faces)
+          ..insertAll(db.plans, rows.plans)
+          ..insertAll(db.tasks, rows.tasks)
+          ..insertAll(db.sessions, rows.sessions)
+          ..insertAll(db.settings, rows.settings);
+        if (migrated != null) {
+          batch.insert(db.settings, migrated, mode: InsertMode.insertOrIgnore);
+        }
+      });
+    });
+  }
+
+  /// [tables], written at schema [version], loaded into a scratch database
+  /// at that version, upgraded to this build's schema and read back.
+  Future<_Rows> _staged(TableRows tables, int version) async {
+    final AppDatabase staging;
+    if (version == schemaVersion) {
+      staging = AppDatabase(NativeDatabase.memory());
+    } else if (olderBackupSetup(version, tables) case final setup?
+        when version < schemaVersion) {
+      staging = AppDatabase(NativeDatabase.memory(setup: setup));
+    } else {
+      throw ArgumentError.value(version, 'version', 'Unreadable schema');
+    }
+    try {
+      if (version == schemaVersion) await _insertRows(staging, tables);
+      return (
+        faces: await staging.select(staging.faces).get(),
+        plans: await staging.select(staging.plans).get(),
+        tasks: await staging.select(staging.tasks).get(),
+        sessions: await staging.select(staging.sessions).get(),
+        settings: await staging.select(staging.settings).get(),
+      );
+    } finally {
+      await staging.close();
+    }
+  }
+
+  /// Inserts [tables], JSON rows at the current schema, into [db].
+  static Future<void> _insertRows(AppDatabase db, TableRows tables) {
+    List<Map<String, Object?>> rowsOf(String table) =>
+        tables[table] ?? (throw FormatException('No $table'));
+    const s = _backupSerializer;
+    final faces = [
+      for (final r in rowsOf('faces')) FaceRow.fromJson(r, serializer: s),
+    ];
+    final plans = [
+      for (final r in rowsOf('plans')) PlanRow.fromJson(r, serializer: s),
+    ];
+    final tasks = [
+      for (final r in rowsOf('tasks')) TaskRow.fromJson(r, serializer: s),
+    ];
+    final sessions = [
+      for (final r in rowsOf('sessions'))
+        SessionRecordRow.fromJson(r, serializer: s),
+    ];
+    final settings = [
+      for (final r in rowsOf('settings')) SettingRow.fromJson(r, serializer: s),
+    ];
+    return db.batch((batch) {
+      batch
+        ..insertAll(db.faces, faces)
+        ..insertAll(db.plans, plans)
+        ..insertAll(db.tasks, tasks)
+        ..insertAll(db.sessions, sessions)
+        ..insertAll(db.settings, settings);
+    });
+  }
+
   /// Closes the database. Nothing can be read or written afterwards.
   Future<void> close() async {
     _closed = true;
@@ -251,6 +348,15 @@ SessionRecord? _sessionRecordOf(SessionRecordRow row) {
     outcome: row.outcome,
   );
 }
+
+/// Every row of every table, typed.
+typedef _Rows = ({
+  List<FaceRow> faces,
+  List<PlanRow> plans,
+  List<TaskRow> tasks,
+  List<SessionRecordRow> sessions,
+  List<SettingRow> settings,
+});
 
 /// How rows become JSON in a backup: drift's defaults, except dates, which
 /// are ISO 8601 strings in UTC rather than epoch milliseconds.
