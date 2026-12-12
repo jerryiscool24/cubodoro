@@ -1,4 +1,3 @@
-import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_problem.dart';
@@ -35,10 +34,7 @@ class FaceEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       ChangeNotifierProvider<FaceEditorViewModel>(
-        create: (context) => FaceEditorViewModel(
-          face: face,
-          facesRepository: context.read<FacesRepository>(),
-        ),
+        create: (context) => context.read<CreateFaceEditor>()(face),
         child: Material(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: AppTheme.faceRadius(size),
@@ -61,39 +57,71 @@ class _EditorFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final editor = context.watch<FaceEditorViewModel>();
     final strings = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _MinutesField(),
         const _LabelField(),
-        Text(strings.editorRingColour, style: theme.textTheme.labelLarge),
-        const _ColourChoices(),
-        const SizedBox(height: 8),
-        SegmentedButton<FaceKind>(
-          segments: [
-            ButtonSegment(
-              value: FaceKind.focus,
-              label: Text(strings.editorKindFocus),
-            ),
-            ButtonSegment(
-              value: FaceKind.breakTime,
-              label: Text(strings.editorKindBreak),
-            ),
-          ],
-          selected: {editor.draft.kind},
-          onSelectionChanged: (kinds) => editor.setKind(kinds.single),
+        Text(
+          strings.editorRingColour,
+          style: Theme.of(context).textTheme.labelLarge,
         ),
+        const _ColourChoices(),
+        const SizedBox(height: AppTheme.editorGap),
+        const _KindChoice(),
+        _EditorActions(onDone: onDone),
+      ],
+    );
+  }
+}
+
+/// Whether the face times focus or a break.
+class _KindChoice extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final editor = context.watch<FaceEditorViewModel>();
+    final strings = AppLocalizations.of(context);
+    return SegmentedButton<FaceKind>(
+      segments: [
+        ButtonSegment(
+          value: FaceKind.focus,
+          label: Text(strings.editorKindFocus),
+        ),
+        ButtonSegment(
+          value: FaceKind.breakTime,
+          label: Text(strings.editorKindBreak),
+        ),
+      ],
+      selected: {editor.draft.kind},
+      onSelectionChanged: (kinds) => editor.setKind(kinds.single),
+    );
+  }
+}
+
+/// Cancel and Save, under a note if the last save failed.
+class _EditorActions extends StatelessWidget {
+  const new({required this.onDone});
+
+  final ValueChanged<Face?> onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final editor = context.watch<FaceEditorViewModel>();
+    final strings = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         if (editor.saveFailed)
           Text(
             strings.editorSaveFailed,
-            style: TextStyle(color: theme.colorScheme.error),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         OverflowBar(
           alignment: MainAxisAlignment.end,
-          spacing: 8,
+          spacing: AppTheme.editorGap,
           children: [
             TextButton(
               onPressed: () => onDone(null),
@@ -168,43 +196,55 @@ class _MinutesField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final editor = context.watch<FaceEditorViewModel>();
-    final strings = AppLocalizations.of(context);
     final minutes = editor.draft.minutes;
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              tooltip: strings.editorShorter,
-              onPressed: minutes > Face.minMinutes
-                  ? () => editor.stepMinutes(-1)
-                  : null,
-              icon: const Icon(Icons.remove),
-            ),
-            Flexible(
-              child: Text(
-                strings.editorMinutes(minutes),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            IconButton(
-              tooltip: strings.editorLonger,
-              onPressed: minutes < Face.maxMinutes
-                  ? () => editor.stepMinutes(1)
-                  : null,
-              icon: const Icon(Icons.add),
-            ),
-          ],
-        ),
+        const _MinutesStepper(),
         Slider(
           value: minutes.toDouble(),
           min: Face.minMinutes.toDouble(),
           max: Face.maxMinutes.toDouble(),
           divisions: Face.maxMinutes - Face.minMinutes,
-          label: strings.editorMinutes(minutes),
+          label: AppLocalizations.of(context).editorMinutes(minutes),
           onChanged: (value) => editor.setMinutes(value.round()),
+        ),
+      ],
+    );
+  }
+}
+
+/// The minutes between buttons a minute shorter and longer.
+class _MinutesStepper extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final editor = context.watch<FaceEditorViewModel>();
+    final strings = AppLocalizations.of(context);
+    final minutes = editor.draft.minutes;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: strings.editorShorter,
+          onPressed: minutes > Face.minMinutes
+              ? () => editor.stepMinutes(-1)
+              : null,
+          icon: const Icon(Icons.remove),
+        ),
+        Flexible(
+          child: Text(
+            strings.editorMinutes(minutes),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        IconButton(
+          tooltip: strings.editorLonger,
+          onPressed: minutes < Face.maxMinutes
+              ? () => editor.stepMinutes(1)
+              : null,
+          icon: const Icon(Icons.add),
         ),
       ],
     );
@@ -215,8 +255,6 @@ class _MinutesField extends StatelessWidget {
 /// so the choice does not rest on colour alone.
 class _ColourChoices extends StatelessWidget {
   const new();
-
-  static const double _target = 48;
 
   @override
   Widget build(BuildContext context) {
@@ -235,13 +273,16 @@ class _ColourChoices extends StatelessWidget {
             child: InkResponse(
               onTap: () => editor.setRingColor(colour),
               child: SizedBox.square(
-                dimension: _target,
+                dimension: AppTheme.minTapTarget,
                 child: Center(
                   child: CircleAvatar(
-                    radius: _target * 0.35,
+                    radius: AppTheme.swatchRadius,
                     backgroundColor: Color(colour),
                     child: colour == editor.draft.ringColor
-                        ? const Icon(Icons.check, color: Colors.white)
+                        ? const Icon(
+                            Icons.check,
+                            color: AppTheme.swatchTickColor,
+                          )
                         : null,
                   ),
                 ),

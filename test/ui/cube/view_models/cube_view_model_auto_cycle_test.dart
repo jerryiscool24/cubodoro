@@ -18,17 +18,19 @@ import '../../../helpers/helpers.dart';
 void main() {
   late FakeClock clock;
   late MockSharedPreferencesAsync prefs;
+  late FakeHaptics haptics;
   late CubeViewModel viewModel;
 
   setUp(() {
     clock = FakeClock(testNow);
     prefs = emptyPrefs();
+    haptics = FakeHaptics();
   });
 
   /// A view model over [prefs], loading faces and settings from it.
   CubeViewModel build() => CubeViewModel(
     facesRepository: FacesRepository(prefs: prefs),
-    haptics: FakeHaptics(),
+    haptics: haptics,
     clock: clock,
     notifications: FakeNotifications(),
     alerts: FakeAlerts(),
@@ -229,7 +231,7 @@ void main() {
     });
 
     testAutoCycle('rolls two quarter-turns to a break face on the far side, '
-        'arming only where it lands', (tester) async {
+        'landing, arming and ticking only where it ends', (tester) async {
       storeFaces(
         '[${face('first', 10, 'focus')},${face('second', 15, 'focus')},'
         '${face('fourth', 20, 'breakTime')}]',
@@ -243,10 +245,12 @@ void main() {
         if (viewModel.timer case TimerArming(:final face)) armed.add(face.slot);
       });
 
+      final ticksBefore = haptics.lightTicks;
+
       await finishFocusRound(tester);
 
-      expect(landings, hasLength(2));
-      expect(landings.last, FaceSlot.fourth);
+      expect(landings, [FaceSlot.fourth]);
+      expect(haptics.lightTicks - ticksBefore, 1);
       expect(armed.toSet(), {FaceSlot.fourth});
       expect(viewModel.timer.face?.slot, FaceSlot.fourth);
     });
