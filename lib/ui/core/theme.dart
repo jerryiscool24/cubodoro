@@ -142,18 +142,16 @@ abstract final class AppTheme {
   /// 0.06 means 106%.
   static const double lastMinuteDigitPulse = 0.06;
 
-  /// Ring burst and cube hop when a timer finishes.
-  static Duration get finishDuration => cubeMotion.finishDuration;
-
   /// A face flipping over to its settings, and flipping back on save.
   static const Duration editFaceFlipDuration = Duration(milliseconds: 350);
 
-  /// A simple eased flip when Reduce Motion is on.
-  static const Duration reducedMotionFlipDuration = Duration(milliseconds: 250);
+  /// A simple eased flip when Reduce Motion is on: as long as a reduced
+  /// snap of the cube.
+  static const Duration reducedMotionFlipDuration = CubeMotion.reducedSnap;
 
-  /// How a flip eases when Reduce Motion is on: gently in and out, with no
-  /// overshoot.
-  static const Curve reducedMotionCurve = Curves.easeInOut;
+  /// How a flip eases when Reduce Motion is on: as a reduced snap of the
+  /// cube does, with no overshoot.
+  static const Curve reducedMotionCurve = CubeMotion.reducedCurve;
 
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);
