@@ -43,6 +43,10 @@ final class SystemFileShareService implements FileShareService {
   );
 
   @override
+  Future<void> shareText(String text, {Rect? origin}) =>
+      _share.share(ShareParams(text: text, sharePositionOrigin: origin));
+
+  @override
   Future<FileData?> pickFile() async {
     final picked = await _fileSelector.openFile(
       acceptedTypeGroups: const [_backupTypes],

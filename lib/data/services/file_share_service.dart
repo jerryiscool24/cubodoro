@@ -29,6 +29,11 @@ abstract interface class FileShareService {
   /// for the share; on iPad the sheet points at it.
   Future<void> shareFile(FileData file, {Rect? origin});
 
+  /// Offers [text] to the system share sheet, so the user can send or copy
+  /// it. Completes once the sheet is dismissed. [origin] is as for
+  /// [shareFile].
+  Future<void> shareText(String text, {Rect? origin});
+
   /// Opens the system file picker and reads the file the user picks.
   /// Completes with null if they pick none.
   Future<FileData?> pickFile();
