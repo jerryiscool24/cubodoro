@@ -149,5 +149,32 @@ void main() {
         matchesGoldenFile('goldens/duration_face_paused_$name.png'),
       );
     });
+
+    testWidgets('a duration face in its last minute matches its $name '
+        'golden', (tester) async {
+      // 0:42 left of 25 minutes: the ring warm, a quarter into its glow
+      // pulse, and the digits growing into their pulse.
+      final lit = ValueNotifier<double>(42 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(
+        tester,
+        theme,
+        FaceWidget(
+          label: '25',
+          size: _size,
+          ringColor: _red,
+          time: const Duration(seconds: 42),
+          ringLit: lit,
+          countingDown: true,
+          lastMinute: true,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await expectLater(
+        find.byType(FaceWidget),
+        matchesGoldenFile('goldens/duration_face_last_minute_$name.png'),
+      );
+    });
   }
 }
