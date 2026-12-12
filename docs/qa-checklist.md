@@ -25,6 +25,27 @@ _Checks added in M1 (The cube)._
 - [ ] Snap has a slight bounce and lands upright after any sequence of flips
 - [ ] Flips stay smooth (no visible dropped frames) on a mid-range device
 
+## Flip performance
+
+_Checks added in M1 (The cube), ticket #13. Use a Pixel 6a / iPhone 11 class device or older._
+
+1. Run in profile mode on the device: `flutter run --profile` (debug mode is too slow to judge).
+2. Open DevTools from the link it prints, go to **Performance**, and clear the timeline.
+3. Do 20 consecutive flips, mixing slow drags, fast flings and spring-backs, in all four
+   directions.
+4. Read the frame chart: count janky (red) frames and note the slowest UI and raster frame.
+5. Screen-record the 20 flips and link the recording below.
+
+- [ ] Android: 0 janky frames over 20 flips; no UI or raster frame over 16 ms
+- [ ] iPhone: 0 janky frames over 20 flips; no UI or raster frame over 16 ms
+- [ ] Face text stays sharp mid-turn (each face is its own layer, so check for blur)
+- [ ] Flip feel signed off
+
+| Device | Janky frames / 20 flips | Slowest UI / raster frame | Recording | Signed off by |
+| --- | --- | --- | --- | --- |
+| Android: | | | | |
+| iPhone: | | | | |
+
 ## Haptics
 
 _Checks added in M1 (The cube) and M2 (The timer)._
