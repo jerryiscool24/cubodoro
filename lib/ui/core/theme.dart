@@ -137,6 +137,10 @@ abstract final class AppTheme {
   /// A simple eased flip when Reduce Motion is on.
   static const Duration reducedMotionFlipDuration = Duration(milliseconds: 250);
 
+  /// How a flip eases when Reduce Motion is on: gently in and out, with no
+  /// overshoot.
+  static const Curve reducedMotionCurve = Curves.easeInOut;
+
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);
 

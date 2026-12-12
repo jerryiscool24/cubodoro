@@ -79,6 +79,27 @@ void main() {
     expect(digitsOn(tester, '5'), '05:00');
   });
 
+  testWidgets('with Reduce Motion on, the editor flips over in 250 ms', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpApp(clock: FakeClock(testNow));
+    await swipe(tester, const Offset(-120, 0));
+    final editor = find.byType(FaceEditor);
+    bool straightOn() =>
+        tester.getRect(editor).width == tester.getSize(editor).width;
+
+    await tester.longPress(find.byType(CubeView));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 180));
+    expect(straightOn(), isFalse, reason: 'still turning');
+
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(straightOn(), isTrue);
+  });
+
   testWidgets('the editor gives every control a 48 x 48 tap target', (
     tester,
   ) async {
