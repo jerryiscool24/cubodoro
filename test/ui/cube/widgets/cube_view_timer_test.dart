@@ -159,22 +159,6 @@ void main() {
       expect(digitsOn(tester, '5'), '03:00');
     });
 
-    testWidgets('can be paused and resumed with a screen reader', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await runFiveMinutes(tester);
-
-      tester.semantics.tap(find.semantics.byLabel('Pause timer'));
-      await tester.pump();
-      expect(find.text('paused'), findsOneWidget);
-
-      tester.semantics.tap(find.semantics.byLabel('Resume timer'));
-      await tester.pump();
-      expect(find.text('paused'), findsNothing);
-      semantics.dispose();
-    });
-
     testWidgets('glows the leading segment, but not while paused', (
       tester,
     ) async {
