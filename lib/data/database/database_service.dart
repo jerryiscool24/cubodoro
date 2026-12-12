@@ -171,7 +171,7 @@ class DatabaseService {
     required DateTime createdAt,
   }) async {
     final db = await _db;
-    return db.transaction(() async {
+    return await db.transaction(() async {
       await db
           .into(db.plans)
           .insert(
