@@ -32,13 +32,14 @@ import 'package:flutter/foundation.dart';
 ///
 /// - a [CubeTurner] turns the cube with a finger and between faces
 ///   ([orientation], [dragDirection], [dragProgress], [squashScale],
-///   [landed]); input is ignored while it moves ([acceptsInput]);
+///   [landed]) and hops it when a session finishes ([hopHeight],
+///   [finishProgress]); input is ignored while it moves ([acceptsInput]);
 /// - a [TimerController] times the face landed on ([timer], [ringLit],
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
 /// - a [DailyProgress] counts each focus session that runs to its end as
 ///   one of today's rounds ([roundsToday]) against the [dailyGoal];
 /// - an [AutoCycle] picks the break face a finished focus session rolls
-///   the cube to ([autoCycle]).
+///   the cube to ([autoCycle]), once the finish's hop is over.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings.
   new({
@@ -143,6 +144,15 @@ class CubeViewModel extends ChangeNotifier {
   /// ([CubeTurner.squashScale]).
   ({double x, double y}) get squashScale => _turner.squashScale;
 
+  /// How far the cube is lifted by a finish's hop, as a fraction of its
+  /// edge ([CubeTurner.hopHeight]).
+  double get hopHeight => _turner.hopHeight;
+
+  /// How far through the finish of the last session the cube is, 0 to 1:
+  /// the finished face's ring bursts and refills as it rises. 1 once the
+  /// finish is over. Changes every frame of a finish.
+  ValueListenable<double> get finishProgress => _turner.hopProgress;
+
   /// Whether the cube is at rest with no finger on it and no editor open.
   bool get _idle => _turner.isIdle && _editing == null;
 
@@ -185,22 +195,28 @@ class CubeViewModel extends ChangeNotifier {
   void appLifecycleChanged(AppLifecycleState state) =>
       _timer.appLifecycleChanged(state);
 
-  /// Acts once on each session that finishes on a focus face.
+  /// Acts once on each session that finishes.
   void _onTimerChanged() {
     if (_timer.state case final TimerFinished finish
         when finish != _lastFinish) {
       _lastFinish = finish;
-      if (finish.face.kind == FaceKind.focus) _onFocusFinished();
+      unawaited(_onFinished(finish));
     }
     notifyListeners();
   }
 
-  /// Counts the round toward today's goal and, with auto cycle on, rolls
-  /// to the break face it picks.
-  void _onFocusFinished() {
-    unawaited(_progress.recordFocusRound());
-    final slot = _autoCycle.breakAfterFocus(_faces.values);
-    if (slot != null) unawaited(_turner.rollTo(slot));
+  /// Hops the cube while the ring bursts and refills. A focus session
+  /// also counts as one of today's rounds and, with auto cycle on, rolls
+  /// the cube to the break face it picks once the hop is over.
+  Future<void> _onFinished(TimerFinished finish) async {
+    FaceSlot? breakFace;
+    if (finish.face.kind == FaceKind.focus) {
+      unawaited(_progress.recordFocusRound());
+      breakFace = _autoCycle.breakAfterFocus(_faces.values);
+    }
+    await _turner.hop();
+    if (_disposed || breakFace == null || _timer.state != finish) return;
+    await _turner.rollTo(breakFace);
   }
 
   Future<void> _loadFaces() async {

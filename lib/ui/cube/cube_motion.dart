@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 
 /// How the cube moves after a release: the spring snap to a face (or back to
-/// rest) and the squash-and-stretch when it lands.
+/// rest), the squash-and-stretch when it lands, and the hop when a session
+/// finishes.
 ///
-/// Every snap and squash parameter lives here, so a different profile (such
-/// as one for Reduce Motion) can be swapped in by giving the view model
-/// another [CubeMotion]. `AppTheme.cubeMotion` names the standard profile;
-/// this class is kept apart from `AppTheme` so the view model can
+/// Every snap, squash and hop parameter lives here, so a different profile
+/// (such as one for Reduce Motion) can be swapped in by giving the view
+/// model another [CubeMotion]. `AppTheme.cubeMotion` names the standard
+/// profile; this class is kept apart from `AppTheme` so the view model can
 /// read it without importing Material.
 @immutable
 final class CubeMotion {
@@ -21,11 +22,13 @@ final class CubeMotion {
     required this.snapDuration,
     required this.squashDuration,
     required this.squash,
+    required this.finishDuration,
+    required this.hop,
   });
 
   /// The PRD's snap: a spring (stiffness 300, damping ratio 0.6) that
   /// overshoots slightly and settles in about 450 ms, then a 160 ms squash
-  /// of 1.04 / 0.96.
+  /// of 1.04 / 0.96; a finish hops the cube 6% of its edge over 600 ms.
   static const standard = CubeMotion(
     stiffness: 300,
     dampingRatio: 0.6,
@@ -35,6 +38,8 @@ final class CubeMotion {
     snapDuration: Duration(milliseconds: 450),
     squashDuration: Duration(milliseconds: 160),
     squash: 0.04,
+    finishDuration: Duration(milliseconds: 600),
+    hop: 0.06,
   );
 
   /// The snap spring's stiffness, for a mass of 1.
@@ -66,6 +71,14 @@ final class CubeMotion {
   /// How much the landed cube squashes along the flip and stretches across
   /// it at the peak: 0.04 means scales of 0.96 and 1.04.
   final double squash;
+
+  /// How long a finish takes: the ring bursts and refills while the cube
+  /// hops, before any auto-roll.
+  final Duration finishDuration;
+
+  /// How high the cube hops at the top of a finish, as a fraction of its
+  /// edge: 0 for no hop.
+  final double hop;
 
   /// The snap from [from] to [to] (fractions of a quarter-turn), starting at
   /// [velocity] quarter-turns per second.

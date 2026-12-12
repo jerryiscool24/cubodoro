@@ -82,6 +82,44 @@ void main() {
       expect(repaints, 1);
     });
 
+    test('repaints as its glow pulse and burst move', () {
+      final lit = ValueNotifier<double>(0.5);
+      final glow = ValueNotifier<double>(0);
+      final burst = ValueNotifier<double>(0);
+      addTearDown(lit.dispose);
+      addTearDown(glow.dispose);
+      addTearDown(burst.dispose);
+      final painter = SegmentRingPainter.live(
+        lit: lit,
+        color: _red,
+        trackColor: _faintRed,
+        glow: glow,
+        burst: burst,
+      );
+      var repaints = 0;
+      painter.addListener(() => repaints++);
+
+      glow.value = 0.5;
+      burst.value = 0.5;
+
+      expect(repaints, 2);
+      expect(painter.glow, 0.5);
+      expect(painter.burst, 0.5);
+    });
+
+    test('has no glow and no burst unless given them', () {
+      final lit = ValueNotifier<double>(0.5);
+      addTearDown(lit.dispose);
+      final painter = SegmentRingPainter.live(
+        lit: lit,
+        color: _red,
+        trackColor: _faintRed,
+      );
+
+      expect(painter.glow, isNull);
+      expect(painter.burst, 1);
+    });
+
     test('is not repainted by a rebuild with the same listenable', () {
       final lit = ValueNotifier<double>(1);
       addTearDown(lit.dispose);

@@ -128,8 +128,22 @@ abstract final class AppTheme {
   /// One digit pulse during the last 60 seconds of a countdown.
   static const Duration lastMinutePulse = Duration(seconds: 1);
 
+  /// How much time left counts as the last minute of a countdown: the ring
+  /// turns warm and the digits pulse.
+  static const Duration lastMinute = Duration(seconds: 60);
+
+  /// The warm red a ring turns in the last minute, whatever its colour.
+  static const Color lastMinuteRingColor = Color(0xFFE53935);
+
+  /// The warm orange the leading segment glows in the last minute.
+  static const Color lastMinuteGlowColor = Color(0xFFFF9800);
+
+  /// How much bigger the digits grow at the peak of a last-minute pulse:
+  /// 0.06 means 106%.
+  static const double lastMinuteDigitPulse = 0.06;
+
   /// Ring burst and cube hop when a timer finishes.
-  static const Duration finishDuration = Duration(milliseconds: 600);
+  static Duration get finishDuration => cubeMotion.finishDuration;
 
   /// A face flipping over to its settings, and flipping back on save.
   static const Duration editFaceFlipDuration = Duration(milliseconds: 350);

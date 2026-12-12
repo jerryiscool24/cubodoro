@@ -1,3 +1,4 @@
+import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
@@ -46,4 +47,21 @@ String digitsOn(WidgetTester tester, String label) {
     ),
   );
   return (digits.painter! as SevenSegmentPainter).text;
+}
+
+/// The ring painted on the face labelled [label].
+SegmentRingPainter ringOn(WidgetTester tester, String label) {
+  final ring = tester.widget<CustomPaint>(
+    find.descendant(
+      of: find.ancestor(
+        of: find.text(label),
+        matching: find.byType(FaceWidget),
+      ),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.painter is SegmentRingPainter,
+      ),
+    ),
+  );
+  return ring.painter! as SegmentRingPainter;
 }

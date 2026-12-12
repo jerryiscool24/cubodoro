@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
@@ -16,6 +18,12 @@ import 'package:material_ui/material_ui.dart';
 /// only the ring as it changes, and may show a [status] above the digits
 /// that fades out as the ring lights. A [paused] face keeps its [status]
 /// and dims its digits, so it reads as paused by more than colour.
+///
+/// While [countingDown], the ring's leading segment glows, pulsing every
+/// [AppTheme.countdownPulse]. In the [lastMinute] the ring turns warm red
+/// and orange, and the digits of a face counting down pulse each time they
+/// change. A face that has just [finish]ed bursts its ring and refills it
+/// as the finish runs from 0 to 1.
 class FaceWidget extends StatelessWidget {
   /// Creates a face of edge [size] showing [label].
   ///
@@ -29,6 +37,9 @@ class FaceWidget extends StatelessWidget {
     this.ringLit,
     this.status,
     this.paused = false,
+    this.countingDown = false,
+    this.lastMinute = false,
+    this.finish,
     this.quarterTurns = 0,
     this.dailyRounds,
     super.key,
@@ -59,6 +70,20 @@ class FaceWidget extends StatelessWidget {
   /// Whether the face's session is paused: its [status] stays rather than
   /// fading, and its digits are dimmed.
   final bool paused;
+
+  /// Whether the face's session is counting down: the ring's leading
+  /// segment glows and pulses.
+  final bool countingDown;
+
+  /// Whether the face's session is in its last minute
+  /// ([AppTheme.lastMinute]): the ring is warm and, while [countingDown],
+  /// the digits pulse.
+  final bool lastMinute;
+
+  /// How far through the finish of its session the face is, 0 to 1, or
+  /// null if it has not finished. Its ring follows this rather than
+  /// [ringLit].
+  final ValueListenable<double>? finish;
 
   /// Clockwise quarter-turns that make the content read upright.
   final int quarterTurns;
@@ -91,7 +116,7 @@ class FaceWidget extends StatelessWidget {
 
 /// A duration [face]'s ring in [ring], with [shown] in digits and the
 /// label centred inside it.
-class _DurationContent extends StatelessWidget {
+class _DurationContent extends StatefulWidget {
   const new({required this.face, required this.ring, required this.shown});
 
   final FaceWidget face;
@@ -99,29 +124,91 @@ class _DurationContent extends StatelessWidget {
   final Duration shown;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(face.size * AppTheme.faceRingInsetFraction),
-    // The ring repaints every frame while timed: its own layer, with the
-    // digits and label in another, keeps that from repainting them.
-    child: RepaintBoundary(
-      child: CustomPaint(
-        painter: _ringPainter(),
-        child: RepaintBoundary(
-          child: Center(
-            child: _Readout(face: face, shown: shown),
+  State<_DurationContent> createState() => _DurationContentState();
+}
+
+class _DurationContentState extends State<_DurationContent>
+    with SingleTickerProviderStateMixin {
+  /// The leading segment's glow pulse, repeating while counting down.
+  late final AnimationController _glow = AnimationController(
+    vsync: this,
+    duration: AppTheme.countdownPulse,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _updateGlow();
+  }
+
+  @override
+  void didUpdateWidget(_DurationContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateGlow();
+  }
+
+  void _updateGlow() {
+    if (widget.face.countingDown) {
+      if (!_glow.isAnimating) _glow.repeat();
+    } else {
+      _glow
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _glow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final face = widget.face;
+    return Padding(
+      padding: EdgeInsets.all(face.size * AppTheme.faceRingInsetFraction),
+      // The ring repaints every frame while timed: its own layer, with the
+      // digits and label in another, keeps that from repainting them.
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _ringPainter(),
+          child: RepaintBoundary(
+            child: Center(
+              child: _Readout(face: face, shown: widget.shown),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
-  /// The ring: following the face's ring light if given, otherwise unlit.
+  /// The ring: bursting and refilling as a finish runs, otherwise following
+  /// the face's ring light if given, glowing while counting down; unlit
+  /// with neither. Warm in the last minute.
   SegmentRingPainter _ringPainter() {
-    final lit = face.ringLit;
+    final face = widget.face;
+    final ring = face.lastMinute ? AppTheme.lastMinuteRingColor : widget.ring;
     final track = AppTheme.ringTrackColor(ring);
-    return lit == null
-        ? SegmentRingPainter(lit: 0, color: ring, trackColor: track)
-        : SegmentRingPainter.live(lit: lit, color: ring, trackColor: track);
+    if (face.finish case final finish?) {
+      return SegmentRingPainter.live(
+        lit: finish,
+        burst: finish,
+        color: ring,
+        trackColor: track,
+      );
+    }
+    final lit = face.ringLit;
+    if (lit == null) {
+      return SegmentRingPainter(lit: 0, color: ring, trackColor: track);
+    }
+    return SegmentRingPainter.live(
+      lit: lit,
+      color: ring,
+      trackColor: track,
+      glow: face.countingDown ? _glow : null,
+      glowColor: face.lastMinute ? AppTheme.lastMinuteGlowColor : null,
+    );
   }
 }
 
@@ -174,26 +261,76 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// [shown] in seven-segment digits, dimmed if [face] is paused.
-class _Digits extends StatelessWidget {
+/// [shown] in seven-segment digits, dimmed if [face] is paused. In the last
+/// minute of a countdown they pulse, growing and settling back over
+/// [AppTheme.lastMinutePulse], each time [shown] changes.
+class _Digits extends StatefulWidget {
   const new({required this.face, required this.shown});
 
   final FaceWidget face;
   final Duration shown;
 
   @override
+  State<_Digits> createState() => _DigitsState();
+}
+
+class _DigitsState extends State<_Digits> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: AppTheme.lastMinutePulse,
+  );
+
+  bool get _pulses => widget.face.countingDown && widget.face.lastMinute;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_pulses) _pulse.forward();
+  }
+
+  @override
+  void didUpdateWidget(_Digits oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_pulses) {
+      _pulse.value = 0;
+    } else if (widget.shown != oldWidget.shown || !oldWidget.face.lastMinute) {
+      _pulse.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final face = widget.face;
     final colors = Theme.of(context).colorScheme;
     return SizedBox(
       width: face.size * AppTheme.faceDigitsWidthFraction,
       height: face.size * AppTheme.faceDigitsHeightFraction,
-      child: CustomPaint(
-        painter: SevenSegmentPainter(
-          text: _mmss(shown),
-          color: face.paused
-              ? AppTheme.pausedDigitColor(colors)
-              : AppTheme.digitColor(colors),
-          offColor: AppTheme.digitOffColor(colors),
+      child: AnimatedBuilder(
+        animation: _pulse,
+        builder: (context, child) => Transform.scale(
+          scale:
+              1 +
+              AppTheme.lastMinuteDigitPulse * math.sin(_pulse.value * math.pi),
+          child: child,
+        ),
+        // Its own layer, so the pulse scales the digits without repainting
+        // them.
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: SevenSegmentPainter(
+              text: _mmss(widget.shown),
+              color: face.paused
+                  ? AppTheme.pausedDigitColor(colors)
+                  : AppTheme.digitColor(colors),
+              offColor: AppTheme.digitOffColor(colors),
+            ),
+          ),
         ),
       ),
     );
