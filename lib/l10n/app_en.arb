@@ -295,5 +295,57 @@
   "flipRightAction": "Flip right",
   "@flipRightAction": {
     "description": "Screen-reader action that turns the cube as a swipe right would, rolling the front face away to the right."
+  },
+  "intentionTitle": "Today's intention",
+  "@intentionTitle": {
+    "description": "Heading of the screen where the user plans up to three tasks for the day, shown on the first launch of each day."
+  },
+  "intentionSkip": "Skip",
+  "@intentionSkip": {
+    "description": "Button on Today's intention that goes to the cube without planning; always visible."
+  },
+  "intentionPrompt": "Up to three tasks, each with an estimate in Pomodoros.",
+  "@intentionPrompt": {
+    "description": "Line under the Today's intention heading saying what to plan."
+  },
+  "intentionStart": "Start focusing",
+  "@intentionStart": {
+    "description": "Primary button on Today's intention, once a task is planned: goes to the cube to start work."
+  },
+  "intentionNewTask": "New task",
+  "@intentionNewTask": {
+    "description": "Label of the field on Today's intention where the user types a task to add."
+  },
+  "intentionAddTask": "Add task",
+  "@intentionAddTask": {
+    "description": "Tooltip and screen-reader label of the button that adds the typed task to today's plan."
+  },
+  "intentionTaskLabel": "Task {order}",
+  "@intentionTaskLabel": {
+    "description": "Label of a planned task's title field on Today's intention: its place in the plan, 1 to 3.",
+    "placeholders": {
+      "order": {"type": "int"}
+    }
+  },
+  "intentionRemoveTask": "Remove {title}",
+  "@intentionRemoveTask": {
+    "description": "Tooltip and screen-reader label of the button that removes a task from today's plan.",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "intentionEstimateLabel": "Estimate for {title}",
+  "@intentionEstimateLabel": {
+    "description": "Screen-reader label of a task's estimate control (tomato icons), adjustable from 1 to 4 Pomodoros.",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "intentionPomodoros": "{count, plural, =1{1 Pomodoro} other{{count} Pomodoros}}",
+  "@intentionPomodoros": {
+    "description": "A task's estimate: tooltip of each tomato icon and the screen-reader value of the estimate control.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
   }
 }

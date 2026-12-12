@@ -1,12 +1,16 @@
 import 'package:cubodoro/config/dependencies.dart';
 import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/repositories/shown_today_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
+import 'package:cubodoro/domain/models/daily_screen.dart';
+import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/ui/core/cubodoro_app.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device_database.dart';
@@ -27,6 +31,11 @@ extension PumpApp on WidgetTester {
   /// the device's notifications, speaker and vibration, and [fileShare] (a
   /// [FakeFileShareService] by default) in place of the share sheet, then
   /// waits for it to settle.
+  ///
+  /// With [openOnCube] (the default) every daily screen reads as already
+  /// shown today (see [skipDailyScreens]), so the app opens on the cube as
+  /// on a relaunch later in the day. Launch gate tests pass false, and
+  /// preferences that remember what they store (`memoryPrefs()`).
   Future<void> pumpApp({
     required Clock clock,
     Haptics? haptics,
@@ -35,8 +44,10 @@ extension PumpApp on WidgetTester {
     Notifications? notifications,
     Alerts? alerts,
     FileShareService? fileShare,
+    bool openOnCube = true,
   }) async {
     final storage = prefs ?? emptyPrefs();
+    if (openOnCube) skipDailyScreens(storage as Mock, clock);
     await pumpWidget(
       CubodoroApp(
         providers: buildProviders(
@@ -51,5 +62,18 @@ extension PumpApp on WidgetTester {
       ),
     );
     await pumpAndSettle();
+  }
+}
+
+/// Makes every daily screen read as shown on [clock]'s day in [prefs], a
+/// mocktail preferences mock, so the launch gate opens on the cube.
+///
+/// Only the reads are stubbed: what else [prefs] stores is unchanged.
+void skipDailyScreens(Mock prefs, Clock clock) {
+  final storage = prefs as SharedPreferencesAsync;
+  final today = localDateKey(clock.now());
+  for (final screen in DailyScreen.values) {
+    when(() => storage.getString(ShownTodayRepository.keyFor(screen)))
+        .thenAnswer((_) async => today);
   }
 }

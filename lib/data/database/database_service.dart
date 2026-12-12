@@ -6,6 +6,7 @@ import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
+import 'package:cubodoro/domain/models/task.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -148,6 +149,85 @@ class DatabaseService {
             db.sessions.kind.equals(faceKindNames[kind]!),
       );
     return await query.map((row) => row.read(count)).getSingle() ?? 0;
+  }
+
+  /// The tasks of the plan of [date] (`YYYY-MM-DD`), by order; none if
+  /// nothing is planned that day.
+  Future<List<Task>> tasksOn(String date) async {
+    final db = await _db;
+    final rows =
+        await (db.select(db.tasks)
+              ..where((task) => task.planDate.equals(date))
+              ..orderBy([(task) => OrderingTerm(expression: task.order)]))
+            .get();
+    return [for (final row in rows) ?_taskOf(row)];
+  }
+
+  /// Stores [task] in the plan of [date], making the plan (as made at
+  /// [createdAt]) if the day has none, and returns it with its new id.
+  Future<Task> addTask(
+    String date,
+    Task task, {
+    required DateTime createdAt,
+  }) async {
+    final db = await _db;
+    return await db.transaction(() async {
+      await db
+          .into(db.plans)
+          .insert(
+            PlansCompanion.insert(date: date, createdAt: createdAt),
+            mode: InsertMode.insertOrIgnore,
+          );
+      final id = await db
+          .into(db.tasks)
+          .insert(
+            TasksCompanion.insert(
+              planDate: date,
+              order: task.order,
+              title: task.title,
+              estimate: task.estimate,
+              status: task.status.name,
+              carriedFrom: Value(task.carriedFrom),
+            ),
+          );
+      return task.copyWith(id: id);
+    });
+  }
+
+  /// Stores [task] in place of the stored task with its id.
+  Future<void> updateTask(Task task) async {
+    final db = await _db;
+    await (db.update(db.tasks)..where((row) => row.id.equals(task.id!))).write(
+      TasksCompanion(
+        order: Value(task.order),
+        title: Value(task.title),
+        estimate: Value(task.estimate),
+        status: Value(task.status.name),
+        carriedFrom: Value(task.carriedFrom),
+      ),
+    );
+  }
+
+  /// Deletes the task with [id], moving the tasks after it in its plan up
+  /// one place so the order has no gap.
+  Future<void> removeTask(int id) async {
+    final db = await _db;
+    await db.transaction(() async {
+      final row = await (db.select(
+        db.tasks,
+      )..where((task) => task.id.equals(id))).getSingleOrNull();
+      if (row == null) return;
+      await (db.delete(db.tasks)..where((task) => task.id.equals(id))).go();
+      await db.customUpdate(
+        'UPDATE tasks SET "order" = "order" - 1 '
+        'WHERE plan_date = ? AND "order" > ?',
+        variables: [
+          Variable.withString(row.planDate),
+          Variable.withInt(row.order),
+        ],
+        updates: {db.tasks},
+      );
+    });
   }
 
   /// The name of every table, in the order a backup lists them: each
@@ -314,6 +394,19 @@ SessionRecord? _sessionRecordOf(SessionRecordRow row) {
     endedAt: row.endedAt,
     planned: Duration(seconds: row.plannedSeconds),
     outcome: row.outcome,
+  );
+}
+
+Task? _taskOf(TaskRow row) {
+  final status = TaskStatus.values.asNameMap()[row.status];
+  if (status == null) return null;
+  return Task(
+    id: row.id,
+    order: row.order,
+    title: row.title,
+    estimate: row.estimate,
+    status: status,
+    carriedFrom: row.carriedFrom,
   );
 }
 

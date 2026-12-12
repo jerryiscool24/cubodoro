@@ -133,20 +133,24 @@ void main() {
       // A press-and-hold recognizer (face editing, later) keeps the gesture
       // undecided until the finger moves its own 18 px slop; the cube's drag
       // must still win at the 12 px direction lock.
+      final clock = FakeClock(testNow);
+      final prefs = emptyPrefs();
+      skipDailyScreens(prefs, clock);
       await tester.pumpWidget(
         GestureDetector(
           onLongPress: () {},
           child: CubodoroApp(
             providers: buildProviders(
-              clock: FakeClock(testNow),
+              clock: clock,
               haptics: FakeHaptics(),
-              prefs: emptyPrefs(),
+              prefs: prefs,
               notifications: FakeNotifications(),
               alerts: FakeAlerts(),
             ),
           ),
         ),
       );
+      await tester.pump(); // The launch gate opens on the cube.
       await tester.pumpUntilCubeRests();
       final before = tester.getCenter(find.text(clockLabel));
 
