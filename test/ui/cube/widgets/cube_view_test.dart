@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:cubodoro/config/dependencies.dart';
 import 'package:cubodoro/ui/core/cubodoro_app.dart';
+import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
+import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +48,29 @@ void main() {
 
     await swipe(tester, const Offset(0, 120));
     expectFrontFace(_clock);
+  });
+
+  testWidgets('a landed duration face shows its length in digits', (
+    tester,
+  ) async {
+    await tester.pumpApp(clock: FakeClock(testNow));
+
+    await swipe(tester, const Offset(0, -120));
+    await swipe(tester, const Offset(-120, 0));
+
+    final digits = tester.widget<CustomPaint>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('5'),
+          matching: find.byType(FaceWidget),
+        ),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is SevenSegmentPainter,
+        ),
+      ),
+    );
+    expect((digits.painter! as SevenSegmentPainter).text, '05:00');
   });
 
   testWidgets('a tiny drag does not flip the cube', (tester) async {
