@@ -5,13 +5,17 @@ import 'package:material_ui/material_ui.dart';
 /// Paints today's focus rounds against the daily goal: one dot per goal
 /// slot, [dotsPerRow] to a row, centred on the canvas.
 ///
-/// A dot is filled for each round done and outlined for the rest, so the
-/// count reads by shape as well as by [color].
+/// A dot is filled in [doneColor] for each round done and outlined in
+/// [color] for the rest, so the count reads by shape as well as by colour.
 class DailyDotsPainter extends CustomPainter {
-  /// Creates dots for [rounds] done out of [goal], drawn in [color].
-  const new({required this.rounds, required this.goal, required this.color})
-    : assert(rounds >= 0, 'rounds cannot be negative'),
-      assert(goal > 0, 'the goal must be at least one round');
+  /// Creates dots for [rounds] done out of [goal].
+  const new({
+    required this.rounds,
+    required this.goal,
+    required this.color,
+    required this.doneColor,
+  }) : assert(rounds >= 0, 'rounds cannot be negative'),
+       assert(goal > 0, 'the goal must be at least one round');
 
   /// The most dots in one row; a larger goal wraps onto more rows.
   static const int dotsPerRow = 8;
@@ -28,8 +32,11 @@ class DailyDotsPainter extends CustomPainter {
   /// The daily goal: how many dots to draw.
   final int goal;
 
-  /// The colour of every dot, filled or outlined.
+  /// The colour of the outlined dots: the rounds still to do.
   final Color color;
+
+  /// The colour of the filled dots: the rounds done.
+  final Color doneColor;
 
   /// The rows of dots a [goal] takes.
   static int rowsFor(int goal) => (goal / dotsPerRow).ceil();
@@ -52,7 +59,7 @@ class DailyDotsPainter extends CustomPainter {
       );
       final done = i < rounds;
       final paint = Paint()
-        ..color = color
+        ..color = done ? doneColor : color
         ..style = done ? PaintingStyle.fill : PaintingStyle.stroke
         ..strokeWidth = stroke;
       // An outline is centred on its path: inset it to match a filled dot.
@@ -65,5 +72,6 @@ class DailyDotsPainter extends CustomPainter {
   bool shouldRepaint(DailyDotsPainter oldDelegate) =>
       oldDelegate.rounds != rounds ||
       oldDelegate.goal != goal ||
-      oldDelegate.color != color;
+      oldDelegate.color != color ||
+      oldDelegate.doneColor != doneColor;
 }

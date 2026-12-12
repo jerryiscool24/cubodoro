@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 /// once and is stored.
 ///
 /// Its text scales with the system text size, scrolling when it no longer
-/// fits, and every control is at least 48 x 48.
+/// fits, and every control is at least 44 x 44 (48 x 48 on Android).
 class SettingsSheet extends StatelessWidget {
   /// Creates the settings sheet.
   const new({super.key});

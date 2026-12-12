@@ -48,8 +48,10 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   Download it with `gh run download <run-id> -n goldens -D test` and commit the images in a
   dedicated commit, with before and after screenshots in the PR.
 - The golden matrix (`test/ui/cube/widgets/face_widget_golden_test.dart`) covers every face in
-  light and dark: the Clock face, and each duration face idle, arming, running and in its last
-  60 s, saved as `goldens/face_<minutes>_<state>_<theme>.png`.
+  the app's one dark theme: the Clock face, and each duration face idle, arming, running and in
+  its last 60 s, saved as `goldens/face_<minutes>_<state>.png`. Golden tests call
+  `loadAppFonts()` (from `test/helpers/`) so text renders in the bundled Space Grotesk and Inter;
+  other tests use the test font.
 
 ### Database
 
