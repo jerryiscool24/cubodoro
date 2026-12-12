@@ -1,3 +1,4 @@
+import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
@@ -42,3 +43,10 @@ MockSharedPreferencesAsync emptyPrefs() {
   when(() => prefs.getInt(any())).thenAnswer((_) async => null);
   return prefs;
 }
+
+/// A mocktail [DatabaseService], for tests that need a build at another
+/// schema version than this one.
+///
+/// Prefer `DatabaseService.inMemory()` or `deviceDatabase(prefs)` whenever
+/// a real database will do.
+class MockDatabaseService extends Mock implements DatabaseService;

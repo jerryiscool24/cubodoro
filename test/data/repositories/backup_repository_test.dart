@@ -18,6 +18,7 @@ import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../helpers/helpers.dart';
@@ -216,7 +217,7 @@ void main() {
     Future<void> importInto(BackupRepository into, FileData file) async {
       final backup = into.check(file);
       expect(backup, isA<Backup>());
-      expect(await into.restore(backup as Backup), isTrue);
+      expect(await into.restore(backup as Backup), RestoreResult.restored);
     }
 
     test(
@@ -305,6 +306,44 @@ void main() {
 
       expect(check, isA<NewerBackup>());
       expect((check as NewerBackup).schemaVersion, 2);
+    });
+
+    test(
+      'says a failing database failed, not that the backup is damaged',
+      () async {
+        final check = repository.check(fileOf(walkBackup()));
+        final restores = <void>[];
+        repository.restored.listen(restores.add);
+        await database.close();
+
+        expect(await repository.restore(check as Backup), RestoreResult.failed);
+        await pumpEventQueue();
+        expect(restores, isEmpty);
+      },
+    );
+
+    test('reads a backup of its own schema version', () {
+      expect(database.canRestore(1), isTrue);
+      expect(database.canRestore(0), isFalse);
+      expect(database.canRestore(2), isFalse);
+    });
+
+    test('refuses an older backup it has no upgrade for, saying which', () {
+      // A later build, at schema 3, that can no longer read schema 1.
+      final later = MockDatabaseService();
+      when(() => later.schemaVersion).thenReturn(3);
+      when(() => later.canRestore(any())).thenReturn(false);
+      when(() => later.canRestore(2)).thenReturn(true);
+      final laterRepository = BackupRepository(database: later, clock: clock);
+
+      final check = laterRepository.check(fileOf(walkBackup()));
+
+      expect(check, isA<OlderBackup>());
+      expect((check as OlderBackup).schemaVersion, 1);
+      expect(
+        laterRepository.check(fileOf(walkBackup()..['schemaVersion'] = 2)),
+        isA<Backup>(),
+      );
     });
 
     group('refuses as not a backup', () {
@@ -416,7 +455,10 @@ void main() {
           final check = repository.check(fileOf(backup()));
 
           expect(check, isA<Backup>());
-          expect(await repository.restore(check as Backup), isFalse);
+          expect(
+            await repository.restore(check as Backup),
+            RestoreResult.damaged,
+          );
           expect(jsonOf(await repository.exportFile()), before);
           await pumpEventQueue();
           expect(restores, isEmpty);

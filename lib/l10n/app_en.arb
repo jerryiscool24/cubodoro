@@ -212,9 +212,17 @@
   "@settingsImportNewer": {
     "description": "Message shown when the picked backup was written by a newer version of the app, which this one cannot read. Nothing changed."
   },
+  "settingsImportOlder": "This backup is from an older version of Cubodoro that this version can't read. Nothing was changed.",
+  "@settingsImportOlder": {
+    "description": "Message shown when the picked backup was written by a version of the app too old for this one to upgrade. Nothing changed."
+  },
   "settingsImportNotABackup": "This file isn't a Cubodoro backup, or it's damaged. Nothing was changed.",
   "@settingsImportNotABackup": {
     "description": "Message shown when the picked file is not a Cubodoro backup or is damaged. Nothing changed."
+  },
+  "settingsImportNotImported": "Couldn't import your data. Nothing was changed.",
+  "@settingsImportNotImported": {
+    "description": "Message shown when a valid backup could not be written to the app's storage. Nothing changed."
   },
   "settingsImportFailed": "Couldn't open the file",
   "@settingsImportFailed": {

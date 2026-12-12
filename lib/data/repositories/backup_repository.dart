@@ -40,7 +40,9 @@ class BackupRepository {
   }
 
   /// What [file] holds: a [Backup] this build can [restore], a
-  /// [NewerBackup] written by a newer version of the app, or [NotABackup].
+  /// [NewerBackup] written by a newer version of the app, an [OlderBackup]
+  /// written by a version too old for this build to upgrade, or
+  /// [NotABackup].
   ///
   /// Only the file's outline is checked here; [restore] checks every row.
   BackupCheck check(FileData file) {
@@ -58,6 +60,7 @@ class BackupRepository {
     final version = json['schemaVersion']! as int;
     if (version > _database.schemaVersion) return NewerBackup._(version);
     if (version < 1) return const NotABackup();
+    if (!_database.canRestore(version)) return OlderBackup._(version);
     final tables = <String, List<Map<String, Object?>>>{};
     for (final table in DatabaseService.tableNames) {
       final rows = json[table];
@@ -72,21 +75,26 @@ class BackupRepository {
   /// Replaces all the app's data with [backup]'s, upgrading it from an
   /// older schema version on the way.
   ///
-  /// Completes with whether it did: a damaged backup (a missing or wrongly
-  /// typed field, a value out of range) changes nothing and completes with
-  /// false. After a restore, [restored] fires.
-  Future<bool> restore(Backup backup) async {
+  /// Completes with how it went, never throwing: a damaged backup (a
+  /// missing or wrongly typed field, a value out of range) is
+  /// [RestoreResult.damaged], and a database that fails is
+  /// [RestoreResult.failed]. Either way nothing changes. After a restore,
+  /// [restored] fires.
+  Future<RestoreResult> restore(Backup backup) async {
     try {
       await _database.replaceTables(
         backup._tables,
         version: backup.schemaVersion,
       );
+    } on DamagedBackupException catch (error) {
+      debugPrint('BackupRepository: damaged backup ($error)');
+      return RestoreResult.damaged;
     } on Object catch (error) {
       debugPrint('BackupRepository: restore failed ($error)');
-      return false;
+      return RestoreResult.failed;
     }
     _restored.add(null);
-    return true;
+    return RestoreResult.restored;
   }
 
   /// Fires after each [restore] that replaced the app's data, so whatever
@@ -121,10 +129,31 @@ final class NewerBackup extends BackupCheck {
   final int schemaVersion;
 }
 
+/// A Cubodoro backup from a version of the app so old that this build can
+/// no longer upgrade it.
+final class OlderBackup extends BackupCheck {
+  const new _(this.schemaVersion);
+
+  /// The schema version of the database that wrote the backup.
+  final int schemaVersion;
+}
+
 /// A file that is not a Cubodoro backup, or a damaged one.
 final class NotABackup extends BackupCheck {
   /// The one way a file can be no backup.
   const new();
+}
+
+/// How a [BackupRepository.restore] ended.
+enum RestoreResult {
+  /// The backup replaced all the app's data.
+  restored,
+
+  /// A row of the backup is damaged; nothing changed.
+  damaged,
+
+  /// The database failed; nothing changed.
+  failed,
 }
 
 /// The local calendar date of [time], `YYYY-MM-DD`.
