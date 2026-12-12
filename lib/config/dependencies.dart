@@ -147,6 +147,8 @@ List<SingleChildWidget> buildProviders({
         alerts: context.read<Alerts>(),
         settingsRepository: context.read<SettingsRepository>(),
         sessionRepository: context.read<SessionRepository>(),
+        planRepository: context.read<PlanRepository>(),
+        planChanged: context.read<TaskRepository>().changed,
         dataReplaced: context.read<BackupRepository>().restored,
       ),
     ),

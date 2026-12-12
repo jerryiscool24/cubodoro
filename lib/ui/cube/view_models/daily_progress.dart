@@ -1,59 +1,89 @@
 import 'dart:async';
 
+import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
-import 'package:cubodoro/domain/models/day_count.dart';
+import 'package:cubodoro/domain/models/day_plan.dart';
+import 'package:cubodoro/domain/models/plan_progress.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
+import 'package:cubodoro/domain/models/task.dart';
 import 'package:flutter/foundation.dart';
 
 /// Today's focus rounds against the daily goal. Owned by `CubeViewModel`,
 /// which hands it each session that ends.
 ///
-/// The rounds are counted from the session log in the [SessionRepository]
-/// and the goal lives in the [SettingsRepository]; both start loading when
-/// this is created.
+/// Reads today's plan from the [PlanRepository], today's session log from
+/// the [SessionRepository] and the fixed goal from the [SettingsRepository],
+/// and works the rest out with [PlanProgress]. All start loading when this
+/// is created; the plan is read again each time `planChanged` fires.
 class DailyProgress extends ChangeNotifier {
-  /// Creates the progress and starts loading it.
+  /// Creates the progress and starts loading it. With no plan repository
+  /// nothing is ever planned.
   new({
     required this._sessionRepository,
     required this._settingsRepository,
     required this._clock,
+    this._planRepository,
+    Stream<void>? planChanged,
   }) {
+    _planChanges = planChanged?.listen((_) => unawaited(_reloadPlan()));
     unawaited(reload());
   }
 
   final SessionRepository _sessionRepository;
   final SettingsRepository _settingsRepository;
+  final PlanRepository? _planRepository;
   final Clock _clock;
+  late final StreamSubscription<void>? _planChanges;
 
-  /// Focus rounds completed, as last read or recorded.
-  late DayCount _rounds = DayCount(day: _clock.now(), count: 0);
-  int _goal = DailyGoal.standard;
+  late DayPlan _plan = DayPlan(
+    date: localDateKey(_clock.now()),
+    tasks: const [],
+  );
+  List<SessionRecord> _records = const [];
+  int _fixedGoal = DailyGoal.standard;
   bool _disposed = false;
 
-  /// Focus rounds completed today: 0 until any are, and again from local
-  /// midnight.
-  int get roundsToday => _rounds.countOn(_clock.now());
+  /// Today's progress, as last read, at the [Clock]'s now: once local
+  /// midnight passes it reads as a new day with nothing done or planned.
+  PlanProgress get progress => PlanProgress(
+    plan: _plan,
+    records: _records,
+    fixedGoal: _fixedGoal,
+    now: _clock.now(),
+  );
 
-  /// How many focus rounds the user aims for each day.
-  int get goal => _goal;
+  /// Focus rounds completed today ([PlanProgress.done]).
+  int get roundsToday => progress.done;
 
-  /// Adds [record] of a session that ended to the log, then counts today's
-  /// rounds from it again.
+  /// How many focus rounds the user aims for today ([PlanProgress.goal]).
+  int get goal => progress.goal;
+
+  /// The goal from settings, used when nothing is planned.
+  int get fixedGoal => _fixedGoal;
+
+  /// The task focus rounds count toward ([PlanProgress.currentTask]).
+  Task? get currentTask => progress.currentTask;
+
+  /// Adds [record] of a session that ended to the log, then reads today's
+  /// log again.
   Future<void> record(SessionRecord record) async {
     await _sessionRepository.record(record);
-    _setRounds(await _sessionRepository.completedFocusRoundsToday());
+    final records = await _recordsToday();
+    if (_disposed) return;
+    _records = records;
+    notifyListeners();
   }
 
-  /// Sets the goal; it applies at once and is stored. Throws an
+  /// Sets the fixed goal; it applies at once and is stored. Throws an
   /// [ArgumentError] for a goal outside [DailyGoal.min] to [DailyGoal.max],
   /// changing nothing.
   Future<void> setGoal(int goal) {
     // Throws for a goal out of range before anything changes.
     final saving = _settingsRepository.saveDailyGoal(goal);
-    _goal = goal;
+    _fixedGoal = goal;
     notifyListeners();
     return saving;
   }
@@ -61,21 +91,43 @@ class DailyProgress extends ChangeNotifier {
   /// Loads the stored values again, as after a backup replaced them.
   Future<void> reload() async {
     final goal = await _settingsRepository.loadDailyGoal();
-    final rounds = await _sessionRepository.completedFocusRoundsToday();
+    final records = await _recordsToday();
+    final plan = await _planToday();
     if (_disposed) return;
-    _goal = goal;
-    _setRounds(rounds);
+    _fixedGoal = goal;
+    _records = records;
+    _plan = plan;
+    notifyListeners();
   }
 
-  void _setRounds(int rounds) {
+  Future<void> _reloadPlan() async {
+    final plan = await _planToday();
     if (_disposed) return;
-    _rounds = DayCount(day: _clock.now(), count: rounds);
+    _plan = plan;
     notifyListeners();
+  }
+
+  Future<DayPlan> _planToday() async {
+    final now = _clock.now();
+    return await _planRepository?.planOn(now) ??
+        DayPlan(date: localDateKey(now), tasks: const []);
+  }
+
+  /// Today's session log; an unreadable database reads as empty rather
+  /// than failing the cube.
+  Future<List<SessionRecord>> _recordsToday() async {
+    try {
+      return await _sessionRepository.recordsOn(_clock.now());
+    } on Object catch (error) {
+      debugPrint('DailyProgress: reading no sessions ($error)');
+      return const [];
+    }
   }
 
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_planChanges?.cancel());
     super.dispose();
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show AppLifecycleState, Offset;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
@@ -42,12 +43,16 @@ import 'package:flutter/foundation.dart';
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
 /// - a [DailyProgress] logs every session that ends, completed or
 ///   stopped, and counts each focus session that runs to its end as one of
-///   today's rounds ([roundsToday]) against the [dailyGoal];
+///   today's rounds ([roundsToday]) against the [dailyGoal], which follows
+///   today's plan; a completed focus session is logged against the plan's
+///   current task;
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings,
   /// loading them again each time [dataReplaced] fires (after an import).
+  /// Today's plan is read from [planRepository] (none means nothing is ever
+  /// planned) and read again each time [planChanged] fires.
   new({
     required FacesRepository facesRepository,
     required Haptics haptics,
@@ -56,6 +61,8 @@ class CubeViewModel extends ChangeNotifier {
     required Alerts alerts,
     required SettingsRepository settingsRepository,
     required SessionRepository sessionRepository,
+    PlanRepository? planRepository,
+    Stream<void>? planChanged,
     CubeMotion motion = CubeMotion.standard,
     Stream<void>? dataReplaced,
   }) : _timer = TimerController(
@@ -67,6 +74,8 @@ class CubeViewModel extends ChangeNotifier {
          sessionRepository: sessionRepository,
          settingsRepository: settingsRepository,
          clock: clock,
+         planRepository: planRepository,
+         planChanged: planChanged,
        ),
        _autoCycle = AutoCycle(
          settingsRepository: settingsRepository,
@@ -243,17 +252,19 @@ class CubeViewModel extends ChangeNotifier {
 
   Future<void> _onFinished(TimerFinished finish) async {
     final session = finish.session;
+    final isFocus = finish.face.kind == FaceKind.focus;
     unawaited(
       _progress.record(
         SessionRecord.of(
           session,
           outcome: SessionOutcome.completed,
           endedAt: session.endsAt,
+          taskId: isFocus ? _progress.currentTask?.id : null,
         ),
       ),
     );
     FaceSlot? breakFace;
-    if (finish.face.kind == FaceKind.focus) {
+    if (isFocus) {
       breakFace = _autoCycle.breakAfterFocus(_faces.all);
     }
     await _turner.hop();
@@ -303,17 +314,23 @@ class CubeViewModel extends ChangeNotifier {
   /// Turns auto cycle on or off, and stores the choice.
   Future<void> setAutoCycle(bool on) => _autoCycle.setOn(on);
 
-  /// How many focus rounds the user aims for each day.
+  /// How many focus rounds the user aims for today: the sum of today's
+  /// plan's estimates, or [fixedDailyGoal] with nothing planned.
   int get dailyGoal => _progress.goal;
 
-  /// Whether [dailyGoal] can go a round lower: it is above [DailyGoal.min].
-  bool get canLowerDailyGoal => dailyGoal > DailyGoal.min;
+  /// The daily goal set in settings, used when nothing is planned.
+  int get fixedDailyGoal => _progress.fixedGoal;
 
-  /// Whether [dailyGoal] can go a round higher: it is below [DailyGoal.max].
-  bool get canRaiseDailyGoal => dailyGoal < DailyGoal.max;
+  /// Whether [fixedDailyGoal] can go a round lower: it is above
+  /// [DailyGoal.min].
+  bool get canLowerDailyGoal => fixedDailyGoal > DailyGoal.min;
 
-  /// Sets the daily goal ([DailyProgress.setGoal]); it applies at once and
-  /// is stored.
+  /// Whether [fixedDailyGoal] can go a round higher: it is below
+  /// [DailyGoal.max].
+  bool get canRaiseDailyGoal => fixedDailyGoal < DailyGoal.max;
+
+  /// Sets the fixed daily goal ([DailyProgress.setGoal]); it applies at
+  /// once and is stored.
   Future<void> setDailyGoal(int goal) => _progress.setGoal(goal);
 
   @override

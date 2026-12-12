@@ -31,11 +31,13 @@ final class SessionRecord {
   }) : startedAt = _toSecond(startedAt),
        endedAt = _toSecond(endedAt);
 
-  /// The record of [session] ending at [endedAt] with [outcome].
+  /// The record of [session] ending at [endedAt] with [outcome], for the
+  /// task [taskId] if any.
   factory of(
     Session session, {
     required SessionOutcome outcome,
     required DateTime endedAt,
+    int? taskId,
   }) => SessionRecord(
     slot: session.face.slot,
     kind: session.face.kind,
@@ -43,6 +45,7 @@ final class SessionRecord {
     endedAt: endedAt,
     planned: session.total,
     outcome: outcome,
+    taskId: taskId,
   );
 
   /// The cube face the session ran on.
@@ -52,7 +55,8 @@ final class SessionRecord {
   /// the session ended.
   final FaceKind kind;
 
-  /// The task the session was for; none until tasks exist.
+  /// The task a completed focus session was for: the plan's current task
+  /// when it ended. Null for breaks, stopped sessions and unplanned days.
   final int? taskId;
 
   /// When the session started (UTC).
