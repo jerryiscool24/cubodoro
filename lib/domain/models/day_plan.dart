@@ -30,9 +30,8 @@ final class DayPlan {
       other is DayPlan &&
       other.date == date &&
       other.tasks.length == tasks.length &&
-      [
-        for (var i = 0; i < tasks.length; i++) other.tasks[i] == tasks[i],
-      ].every((same) => same);
+      [for (var i = 0; i < tasks.length; i++) other.tasks[i] == tasks[i]]
+          .every((same) => same);
 
   @override
   int get hashCode => Object.hash(date, Object.hashAll(tasks));
