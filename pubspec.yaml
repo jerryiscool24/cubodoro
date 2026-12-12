@@ -31,3 +31,7 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # Placeholder session-end chime, generated (two decaying sine tones);
+    # swap the file to change the sound.
+    - assets/audio/chime.wav
