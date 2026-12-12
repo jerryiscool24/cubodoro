@@ -96,6 +96,12 @@ class CubeViewModel extends ChangeNotifier {
   /// The last finished session counted, so each counts once.
   TimerFinished? _countedFinish;
 
+  /// The face whose editor is open (#21).
+  FaceSlot? _editing;
+
+  /// Whether the edited face was arming when its editor opened.
+  bool _rearmAfterEdit = false;
+
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
 
@@ -170,7 +176,7 @@ class CubeViewModel extends ChangeNotifier {
   /// Cancels an arm at once, so a swipe that lands after the arm would have
   /// ended does not start a session on the face it leaves.
   void dragStart({required double cubeSize}) {
-    if (!acceptsInput) return;
+    if (!acceptsInput || _editing != null) return;
     _timer.cancelArm();
     _drag = CubeDrag(cubeSize: cubeSize);
     _setTurn(CubeGestureRules.rest);
@@ -227,7 +233,7 @@ class CubeViewModel extends ChangeNotifier {
   /// Snaps the cube a quarter-turn in [direction] and lands on the new face,
   /// as a released swipe would. Ignored while the cube is snapping.
   void flip(FlipDirection direction) {
-    if (!acceptsInput || _drag != null) return;
+    if (!acceptsInput || _drag != null || _editing != null) return;
     _timer.cancelArm();
     unawaited(_snap(direction, from: 0, to: 1));
   }
@@ -235,6 +241,50 @@ class CubeViewModel extends ChangeNotifier {
   /// The running face was tapped: pauses a running session, or resumes a
   /// paused one with the time it had left. Does nothing otherwise.
   void togglePause() => _timer.togglePause();
+
+  // Face editing (#21).
+
+  /// The duration face whose editor is open, or null when none is.
+  FaceSlot? get editing => _editing;
+
+  /// Whether a long-press would open the active face's editor: it is a
+  /// duration face, the cube is at rest, and no session is running or
+  /// paused on it.
+  bool get canEdit =>
+      acceptsInput &&
+      _drag == null &&
+      _editing == null &&
+      faceIn(activeFace) != null &&
+      _timer.state is! TimerRunning &&
+      _timer.state is! TimerPaused;
+
+  /// The cube was long-pressed: opens the active face's editor if
+  /// [canEdit], leaving the face idle while it is edited (an arm is
+  /// cancelled, a finished session cleared). Does nothing otherwise, as on
+  /// the Clock face.
+  void longPress() {
+    if (!canEdit) return;
+    _rearmAfterEdit = _timer.state is TimerArming;
+    _timer.arm(null);
+    _editing = activeFace;
+    notifyListeners();
+  }
+
+  /// The editor closed, with the face it [saved] or null if cancelled.
+  ///
+  /// The cube shows the saved face. A face that was arming when the editor
+  /// opened arms afresh, as if the cube had just landed on it.
+  void finishEditing([Face? saved]) {
+    final slot = _editing;
+    if (slot == null) return;
+    if (saved != null && saved.slot == slot) {
+      _faces = {..._faces, slot: saved};
+    }
+    _editing = null;
+    notifyListeners();
+    if (_rearmAfterEdit) _timer.arm(faceIn(slot));
+    _rearmAfterEdit = false;
+  }
 
   /// The app moved to lifecycle [state]: the timer stops ticking in the
   /// background and catches up with the clock on resume.
