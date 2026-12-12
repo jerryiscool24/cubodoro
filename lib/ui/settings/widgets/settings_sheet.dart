@@ -1,4 +1,5 @@
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -26,13 +27,15 @@ class SettingsSheet extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppTheme.sheetPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.sheetPadding,
+              ),
               child: Text(
                 strings.settingsTitle,
                 style: Theme.of(context).textTheme.titleLarge,
