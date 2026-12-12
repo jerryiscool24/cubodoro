@@ -41,13 +41,22 @@ class FaceWidget extends StatelessWidget {
       ),
       child: RotatedBox(
         quarterTurns: quarterTurns,
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: size * AppTheme.faceLabelFraction,
-              fontWeight: FontWeight.w600,
-              color: colors.onSurface,
+        // Inset past the rounded corners and the ring, then shrink a label
+        // too long to fit, so it never draws over either.
+        child: Padding(
+          padding: EdgeInsets.all(size * AppTheme.faceLabelInsetFraction),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: size * AppTheme.faceLabelFraction,
+                  fontWeight: FontWeight.w600,
+                  color: colors.onSurface,
+                ),
+              ),
             ),
           ),
         ),

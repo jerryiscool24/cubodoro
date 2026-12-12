@@ -35,6 +35,11 @@ abstract final class AppTheme {
   /// edge.
   static const double faceRingFraction = 0.02;
 
+  /// How far a face's label keeps in from every edge, as a fraction of the
+  /// cube's edge: past the rounded corner and the ring.
+  static const double faceLabelInsetFraction =
+      faceCornerFraction + faceRingFraction;
+
   /// Height of a face's label, as a fraction of the cube's edge.
   static const double faceLabelFraction = 0.28;
 
