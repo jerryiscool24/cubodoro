@@ -33,18 +33,7 @@ class CubeSemantics extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     // Only what is spoken or offered: not every frame of a turn.
     final (face, timer, canOpenSettings, canEdit, rounds, goal) = context
-        .select<CubeViewModel, (Face?, TimerState?, bool, bool, int, int)>(
-          (viewModel) => (
-            viewModel.faceIn(viewModel.activeFace),
-            viewModel.timer.face?.slot == viewModel.activeFace
-                ? viewModel.timer
-                : null,
-            viewModel.canOpenSettings,
-            viewModel.canEdit,
-            viewModel.roundsToday,
-            viewModel.dailyGoal,
-          ),
-        );
+        .select<CubeViewModel, _Spoken>(_spoken);
     final pauseLabel = switch (timer) {
       TimerRunning() => strings.timerPauseAction,
       TimerPaused() => strings.timerResumeAction,
@@ -55,19 +44,7 @@ class CubeSemantics extends StatelessWidget {
         : canEdit
         ? strings.editFaceAction
         : null;
-    final actions = <CustomSemanticsAction, VoidCallback>{
-      for (final (direction, label) in [
-        (FlipDirection.up, strings.flipUpAction),
-        (FlipDirection.down, strings.flipDownAction),
-        (FlipDirection.left, strings.flipLeftAction),
-        (FlipDirection.right, strings.flipRightAction),
-      ])
-        CustomSemanticsAction(label: label): () => viewModel.flip(direction),
-      if (pauseLabel != null)
-        CustomSemanticsAction(label: pauseLabel): viewModel.togglePause,
-      if (longPressLabel != null)
-        CustomSemanticsAction(label: longPressLabel): viewModel.longPress,
-    };
+    final actions = _actions(viewModel, strings, pauseLabel, longPressLabel);
     return ValueListenableBuilder<Duration>(
       valueListenable: viewModel.remaining,
       builder: (context, remaining, child) => Semantics(
@@ -85,6 +62,37 @@ class CubeSemantics extends StatelessWidget {
       child: ExcludeSemantics(child: child),
     );
   }
+
+  /// What the cube speaks and offers, as [viewModel] has it.
+  static _Spoken _spoken(CubeViewModel viewModel) => (
+    viewModel.faceIn(viewModel.activeFace),
+    viewModel.timer.face?.slot == viewModel.activeFace ? viewModel.timer : null,
+    viewModel.canOpenSettings,
+    viewModel.canEdit,
+    viewModel.roundsToday,
+    viewModel.dailyGoal,
+  );
+
+  /// The four flips, then pause or resume as [pauseLabel] and the
+  /// long-press as [longPressLabel] when each is offered.
+  static Map<CustomSemanticsAction, VoidCallback> _actions(
+    CubeViewModel viewModel,
+    AppLocalizations strings,
+    String? pauseLabel,
+    String? longPressLabel,
+  ) => {
+    for (final (direction, label) in [
+      (FlipDirection.up, strings.flipUpAction),
+      (FlipDirection.down, strings.flipDownAction),
+      (FlipDirection.left, strings.flipLeftAction),
+      (FlipDirection.right, strings.flipRightAction),
+    ])
+      CustomSemanticsAction(label: label): () => viewModel.flip(direction),
+    if (pauseLabel != null)
+      CustomSemanticsAction(label: pauseLabel): viewModel.togglePause,
+    if (longPressLabel != null)
+      CustomSemanticsAction(label: longPressLabel): viewModel.longPress,
+  };
 
   /// The Clock face: its name and today's [rounds] against the [goal].
   static String _clockLabel(AppLocalizations strings, int rounds, int goal) =>
@@ -128,3 +136,9 @@ class CubeSemantics extends StatelessWidget {
     return strings.timeLeftMinutesSeconds(minutes, seconds);
   }
 }
+
+/// What [CubeSemantics] speaks and offers: the front face (null for the
+/// Clock face), the timer if it times that face, whether a long-press
+/// would open settings and whether it would open the editor, then today's
+/// rounds and goal.
+typedef _Spoken = (Face?, TimerState?, bool, bool, int, int);
