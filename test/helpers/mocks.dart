@@ -38,5 +38,6 @@ class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
 MockSharedPreferencesAsync emptyPrefs() {
   final prefs = MockSharedPreferencesAsync();
   when(() => prefs.getString(any())).thenAnswer((_) async => null);
+  when(() => prefs.getBool(any())).thenAnswer((_) async => null);
   return prefs;
 }
