@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:cubodoro/domain/timer/timer_state.dart';
-import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/cube/widgets/cube_semantics.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_stack.dart';
 import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
 import 'package:cubodoro/ui/settings/widgets/settings_sheet.dart';
@@ -16,7 +15,8 @@ import 'package:provider/provider.dart';
 /// The one screen of the app: the cube, sized to the screen.
 ///
 /// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
-/// A tap pauses or resumes the running face.
+/// A tap pauses or resumes the running face. [CubeSemantics] offers the
+/// same commands to a screen reader.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
   const new({super.key});
@@ -36,10 +36,8 @@ class CubeView extends StatelessWidget {
                   size: size,
                   cube: _CubeGestures(
                     size: size,
-                    child: _PauseSemantics(
-                      child: _LongPressSemantics(
-                        child: Center(child: CubeStack(size: size)),
-                      ),
+                    child: Center(
+                      child: CubeSemantics(child: CubeStack(size: size)),
                     ),
                   ),
                 );
@@ -65,6 +63,8 @@ class _CubeGestures extends StatelessWidget {
     final viewModel = context.read<CubeViewModel>();
     return RawGestureDetector(
       behavior: HitTestBehavior.opaque,
+      // [CubeSemantics] offers these gestures to a screen reader.
+      excludeFromSemantics: true,
       gestures: {
         LongPressGestureRecognizer:
             GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
@@ -119,37 +119,6 @@ class _ShowSettingsState extends State<_ShowSettings> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Tells a screen reader what long-pressing [child] does: opens the
-/// settings on the Clock face ([CubeViewModel.canOpenSettings]) or edits a
-/// duration face ([CubeViewModel.canEdit]). Adds nothing while it would do
-/// nothing.
-class _LongPressSemantics extends StatelessWidget {
-  const new({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.read<CubeViewModel>();
-    final strings = AppLocalizations.of(context);
-    final hint = context.select<CubeViewModel, String?>(
-      (viewModel) => viewModel.canOpenSettings
-          ? strings.openSettingsAction
-          : viewModel.canEdit
-          ? strings.editFaceAction
-          : null,
-    );
-    if (hint == null) return child;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      onLongPress: viewModel.longPress,
-      onLongPressHint: hint,
-      child: child,
-    );
-  }
 }
 
 /// Gives [CubeViewModel] the cube's motion profile: [CubeMotion.reduced]
@@ -209,37 +178,6 @@ class _ForwardLifecycleState extends State<_ForwardLifecycle> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Tells a screen reader that tapping [child] pauses or resumes the timed
-/// face, while a session runs or is paused; otherwise adds nothing.
-class _PauseSemantics extends StatelessWidget {
-  const new({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.read<CubeViewModel>();
-    final strings = AppLocalizations.of(context);
-    final label = context.select<CubeViewModel, String?>(
-      (viewModel) => switch (viewModel.timer) {
-        TimerRunning() => strings.timerPauseAction,
-        TimerPaused() => strings.timerResumeAction,
-        TimerIdle() || TimerArming() || TimerFinished() => null,
-      },
-    );
-    if (label == null) return child;
-    return Semantics(
-      container: true,
-      // The faces keep their own nodes, so the label stays just the action.
-      explicitChildNodes: true,
-      button: true,
-      label: label,
-      onTap: viewModel.togglePause,
-      child: child,
-    );
-  }
 }
 
 /// Wires [pan] to [viewModel] for a cube of edge [size].

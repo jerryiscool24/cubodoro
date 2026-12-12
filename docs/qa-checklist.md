@@ -116,10 +116,26 @@ _Checks added as animations land (M1 onwards)._
 
 ## Screen reader
 
-_Checks added as UI lands (M1 onwards). Test with VoiceOver and TalkBack._
+_Checks added as UI lands (M1 onwards); custom actions in M4, ticket #25. Run each check with
+VoiceOver on the iPhone and TalkBack on the Android phone. VoiceOver lists custom actions on
+swipe up or down (or the rotor's Actions); TalkBack lists them under Actions in its menu
+(three-finger tap, or swipe down then right)._
 
-- [ ] Each face reads its label, e.g. "25 minute focus, 24 minutes 13 seconds left"
-- [ ] Flip actions are available as custom actions
+- [ ] The cube is one stop: focusing it reads the front face only, never the faces turning past
+- [ ] The Clock face reads "Clock, 0 of 8 focus rounds today" (with today's rounds and goal)
+- [ ] A duration face reads its kind and length, then its state: "25 minute focus, starting",
+      "25 minute focus, 24 minutes 13 seconds left", "..., paused, ...", "..., finished"
+- [ ] A face with its own label reads it first, e.g. "Deep work, 25 minute focus"
+- [ ] Flip up, Flip down, Flip left and Flip right each turn the cube as the matching swipe does,
+      and the new face is read out after landing
+- [ ] While a session runs, "Pause timer" is offered and a double-tap pauses; while paused,
+      "Resume timer" is offered and a double-tap resumes
+- [ ] On the Clock face, "Open settings" (action or long-press) opens the settings sheet
+- [ ] On an idle duration face, "Edit face" (action or long-press) opens its editor
 - [ ] Every interactive element has a label and a tap target of at least 48x48
-- [ ] The running face reads "Pause timer" and the paused face "Resume timer", and activating it works
 - [ ] Colour is never the only signal
+
+| Device / screen reader | All checks pass | Notes | Signed off by |
+| --- | --- | --- | --- |
+| iPhone / VoiceOver: | | | |
+| Android / TalkBack: | | | |
