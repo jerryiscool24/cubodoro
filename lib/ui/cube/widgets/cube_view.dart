@@ -6,6 +6,7 @@ import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_face.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_geometry.dart';
+import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -27,9 +28,18 @@ class CubeView extends StatelessWidget {
           builder: (context, constraints) {
             final size =
                 constraints.biggest.shortestSide * AppTheme.cubeScreenFraction;
-            return RawGestureDetector(
+            final cube = RawGestureDetector(
               behavior: HitTestBehavior.opaque,
               gestures: {
+                LongPressGestureRecognizer:
+                    GestureRecognizerFactoryWithHandlers<
+                      LongPressGestureRecognizer
+                    >(
+                      () => LongPressGestureRecognizer(
+                        duration: AppTheme.longPressDuration,
+                      ),
+                      (press) => press.onLongPress = viewModel.longPress,
+                    ),
                 PanGestureRecognizer:
                     GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
                       PanGestureRecognizer.new,
@@ -42,9 +52,12 @@ class CubeView extends StatelessWidget {
                     ),
               },
               child: _PauseSemantics(
-                child: Center(child: _Cube(size: size)),
+                child: _EditSemantics(
+                  child: Center(child: _Cube(size: size)),
+                ),
               ),
             );
+            return FaceEditorFlip(size: size, cube: cube);
           },
         ),
       ),
@@ -112,6 +125,30 @@ class _PauseSemantics extends StatelessWidget {
       button: true,
       label: label,
       onTap: viewModel.togglePause,
+      child: child,
+    );
+  }
+}
+
+/// Tells a screen reader that long-pressing [child] edits the front face,
+/// while that is possible ([CubeViewModel.canEdit]); otherwise adds nothing.
+class _EditSemantics extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<CubeViewModel>();
+    final canEdit = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.canEdit,
+    );
+    if (!canEdit) return child;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      onLongPress: viewModel.longPress,
+      onLongPressHint: AppLocalizations.of(context).editFaceAction,
       child: child,
     );
   }
