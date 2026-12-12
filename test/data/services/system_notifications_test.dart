@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/service_result.dart';
 import 'package:cubodoro/data/services/system_notifications.dart';
@@ -170,6 +172,64 @@ void main() {
         isA<PlatformException>(),
       );
     });
+  });
+
+  group('scheduling then cancelling straight away', () {
+    test('cancels after the schedule, so nothing is left pending', () async {
+      final exactCheck = Completer<bool?>();
+      when(android.canScheduleExactNotifications)
+          .thenAnswer((_) => exactCheck.future);
+
+      final scheduling = notifications.scheduleSessionEnd(breakSession);
+      final cancelling = notifications.cancelSessionEnd();
+      exactCheck.complete(true);
+      await Future.wait([scheduling, cancelling]);
+
+      verifyInOrder([
+        () => plugin.zonedSchedule(
+          id: any(named: 'id'),
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: any(named: 'androidScheduleMode'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+        ),
+        () => plugin.cancel(id: SystemNotifications.sessionEndId),
+      ]);
+    });
+
+    test('a failed schedule does not hold up the cancel', () async {
+      when(android.canScheduleExactNotifications)
+          .thenThrow(PlatformException(code: 'error'));
+
+      final scheduled = await notifications.scheduleSessionEnd(breakSession);
+      final cancelled = await notifications.cancelSessionEnd();
+
+      expect(scheduled, isA<ServiceFailure<AlarmPrecision>>());
+      expect(cancelled.isSuccess, isTrue);
+    });
+  });
+
+  test('is not shown by iOS while the app is open', () async {
+    await notifications.scheduleSessionEnd(breakSession);
+
+    final details =
+        verify(
+              () => plugin.zonedSchedule(
+                id: any(named: 'id'),
+                scheduledDate: any(named: 'scheduledDate'),
+                notificationDetails: captureAny(named: 'notificationDetails'),
+                androidScheduleMode: any(named: 'androidScheduleMode'),
+                title: any(named: 'title'),
+                body: any(named: 'body'),
+              ),
+            ).captured.single
+            as NotificationDetails;
+    // The in-app chime covers a session that ends with the app open.
+    expect(details.iOS?.presentAlert, isFalse);
+    expect(details.iOS?.presentBanner, isFalse);
+    expect(details.iOS?.presentList, isFalse);
+    expect(details.iOS?.presentSound, isFalse);
   });
 
   test('cancelling removes the session-end notification', () async {
