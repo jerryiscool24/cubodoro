@@ -34,12 +34,14 @@ void main() {
     clock = FakeClock(testNow);
     notifications = FakeNotifications();
     viewModel = CubeViewModel(
-      facesRepository: FacesRepository(prefs: emptyPrefs()),
+      facesRepository: FacesRepository(database: deviceDatabase(emptyPrefs())),
       haptics: FakeHaptics(),
       clock: clock,
       notifications: notifications,
       alerts: FakeAlerts(),
-      settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      settingsRepository: SettingsRepository(
+        database: deviceDatabase(emptyPrefs()),
+      ),
       dailyStatsRepository: DailyStatsRepository(
         prefs: memoryPrefs(),
         clock: clock,

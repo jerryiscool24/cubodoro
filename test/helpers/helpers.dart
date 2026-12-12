@@ -2,6 +2,7 @@
 library;
 
 export 'app_fonts.dart';
+export 'device_database.dart';
 export 'fake_alerts.dart';
 export 'fake_clock.dart';
 export 'fake_haptics.dart';

@@ -14,6 +14,11 @@ void main() {
     expect(manifest, isNot(contains('ScheduledNotificationBootReceiver')));
   });
 
+  // The app works offline and never sends anything over the network (#44).
+  test('does not ask for network access', () {
+    expect(manifest, isNot(contains('android.permission.INTERNET')));
+  });
+
   test('still shows scheduled notifications', () {
     expect(manifest, contains('ScheduledNotificationReceiver'));
   });

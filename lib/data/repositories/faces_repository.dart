@@ -1,42 +1,28 @@
-import 'dart:convert';
-
+import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/face_save_result.dart';
 import 'package:cubodoro/domain/models/face.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
-import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// The single source of truth for the cube's five duration faces.
 ///
-/// Faces are stored as JSON under one key. Until the user edits a face
-/// nothing is stored and the defaults are returned. [saveFace] is the only
-/// writer, and it stores only valid faces.
+/// Until the user edits a face nothing is stored for it and its default is
+/// returned. [saveFace] is the only writer, and it stores only valid faces.
 class FacesRepository {
-  /// Creates the repository over the given key-value storage.
-  const new({required this._prefs});
+  /// Creates the repository over the app's [_database].
+  const new({required this._database});
 
-  /// The storage key holding the faces as a JSON list.
-  static const storageKey = 'faces';
-
-  final SharedPreferencesAsync _prefs;
+  final DatabaseService _database;
 
   /// The five duration faces, one per slot, in slot order.
   ///
-  /// Slots missing from storage keep their defaults. Unreadable or corrupt
-  /// storage falls back to the defaults rather than failing the cube.
+  /// Slots with nothing stored keep their defaults. An unreadable database
+  /// falls back to the defaults rather than failing the cube.
   Future<List<Face>> loadFaces() async {
     try {
-      final stored = await _prefs.getString(storageKey);
-      if (stored == null) return Face.defaults;
-      final decoded = [
-        for (final entry in jsonDecode(stored) as List<Object?>)
-          ?_decode(entry),
-      ];
-      final bySlot = Face.bySlot(decoded);
+      final bySlot = Face.bySlot(await _database.faces());
       return [for (final face in Face.defaults) bySlot[face.slot] ?? face];
     } on Object catch (error) {
-      // Corrupt JSON or a platform failure must never break the cube.
+      // A database failure must never break the cube.
       debugPrint('FacesRepository: falling back to default faces ($error)');
       return Face.defaults;
     }
@@ -51,43 +37,11 @@ class FacesRepository {
     final problems = face.problems;
     if (problems.isNotEmpty) return FaceRejected(problems);
     try {
-      // A face replaces the one in its slot, keeping its place.
-      final faces = Face.bySlot([...await loadFaces(), face]).values;
-      await _prefs.setString(
-        storageKey,
-        jsonEncode([for (final face in faces) _encode(face)]),
-      );
+      await _database.putFace(face);
       return FaceSaved(face);
     } on Object catch (error) {
       debugPrint('FacesRepository: could not save $face ($error)');
       return FaceSaveFailed(error);
     }
   }
-}
-
-Map<String, Object> _encode(Face face) => {
-  'slot': face.slot.name,
-  'minutes': face.minutes,
-  'label': face.label,
-  'ringColor': face.ringColor,
-  'kind': face.kind.name,
-};
-
-Face? _decode(Object? json) {
-  if (json case {
-    'slot': final String slot,
-    'minutes': final int minutes,
-    'label': final String label,
-    'ringColor': final int ringColor,
-    'kind': final String kind,
-  }) {
-    return Face(
-      slot: FaceSlot.values.byName(slot),
-      minutes: minutes,
-      label: label,
-      ringColor: ringColor,
-      kind: FaceKind.values.byName(kind),
-    );
-  }
-  return null;
 }

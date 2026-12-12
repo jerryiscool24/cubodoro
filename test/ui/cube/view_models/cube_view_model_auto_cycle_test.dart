@@ -23,18 +23,18 @@ void main() {
 
   setUp(() {
     clock = FakeClock(testNow);
-    prefs = emptyPrefs();
+    prefs = memoryPrefs();
     haptics = FakeHaptics();
   });
 
   /// A view model over [prefs], loading faces and settings from it.
   CubeViewModel build() => CubeViewModel(
-    facesRepository: FacesRepository(prefs: prefs),
+    facesRepository: FacesRepository(database: deviceDatabase(prefs)),
     haptics: haptics,
     clock: clock,
     notifications: FakeNotifications(),
     alerts: FakeAlerts(),
-    settingsRepository: SettingsRepository(prefs: prefs),
+    settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
     dailyStatsRepository: DailyStatsRepository(
       prefs: memoryPrefs(),
       clock: clock,
@@ -162,7 +162,8 @@ void main() {
     testAutoCycle('as stored, leaves the cube on the focus face', (
       tester,
     ) async {
-      when(() => prefs.getBool('autoCycle')).thenAnswer((_) async => false);
+      await SettingsRepository(database: deviceDatabase(prefs))
+          .saveAutoCycle(false);
       await relaunch(tester);
       expect(viewModel.autoCycle, isFalse);
 
@@ -175,12 +176,11 @@ void main() {
     testAutoCycle('when turned off, stores it and leaves the cube in place', (
       tester,
     ) async {
-      when(() => prefs.setBool(any(), any())).thenAnswer((_) async {});
-
       await viewModel.setAutoCycle(false);
       await finishFocusRound(tester);
 
-      verify(() => prefs.setBool('autoCycle', false)).called(1);
+      final stored = SettingsRepository(database: deviceDatabase(prefs));
+      expect(await stored.loadAutoCycle(), isFalse);
       expect(viewModel.activeFace, FaceSlot.third);
     });
   });
@@ -219,6 +219,8 @@ void main() {
     });
 
     testAutoCycle('does not roll when there is no break face', (tester) async {
+      // A device whose Phase 1 faces were these.
+      prefs = memoryPrefs();
       storeFaces(
         '[${face('first', 10, 'focus')},${face('second', 15, 'focus')}]',
       );
@@ -232,6 +234,8 @@ void main() {
 
     testAutoCycle('rolls two quarter-turns to a break face on the far side, '
         'landing, arming and ticking only where it ends', (tester) async {
+      // A device whose Phase 1 faces were these.
+      prefs = memoryPrefs();
       storeFaces(
         '[${face('first', 10, 'focus')},${face('second', 15, 'focus')},'
         '${face('fourth', 20, 'breakTime')}]',

@@ -1,90 +1,73 @@
+import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
-
-import '../../helpers/helpers.dart';
 
 void main() {
-  late MockSharedPreferencesAsync prefs;
+  late DatabaseService database;
   late SettingsRepository repository;
 
   setUp(() {
-    prefs = MockSharedPreferencesAsync();
-    repository = SettingsRepository(prefs: prefs);
+    database = DatabaseService.inMemory();
+    repository = SettingsRepository(database: database);
   });
 
+  tearDown(() => database.close());
+
+  /// A repository over the same database, as after a restart.
+  SettingsRepository restarted() => SettingsRepository(database: database);
+
   group('auto cycle', () {
-    test('is on when nothing is stored', () async {
-      when(() => prefs.getBool(any())).thenAnswer((_) async => null);
-
+    test('is on on an empty database', () async {
       expect(await repository.loadAutoCycle(), isTrue);
     });
 
-    test('is off once stored off', () async {
-      when(() => prefs.getBool('autoCycle')).thenAnswer((_) async => false);
-
-      expect(await repository.loadAutoCycle(), isFalse);
-    });
-
-    test('falls back to on when storage fails', () async {
-      when(() => prefs.getBool('autoCycle'))
-          .thenThrow(PlatformException(code: 'io'));
-
-      expect(await repository.loadAutoCycle(), isTrue);
-    });
-
-    test('is stored when saved', () async {
-      when(() => prefs.setBool(any(), any())).thenAnswer((_) async {});
-
+    test('stays off after a restart once saved off', () async {
       await repository.saveAutoCycle(false);
 
-      verify(() => prefs.setBool('autoCycle', false)).called(1);
+      expect(await restarted().loadAutoCycle(), isFalse);
+    });
+
+    test('is on again once saved on', () async {
+      await repository.saveAutoCycle(false);
+      await repository.saveAutoCycle(true);
+
+      expect(await restarted().loadAutoCycle(), isTrue);
+    });
+
+    test('falls back to on when the database fails', () async {
+      await repository.saveAutoCycle(false);
+      await database.close();
+
+      expect(await repository.loadAutoCycle(), isTrue);
     });
   });
 
   group('daily goal', () {
-    test('is 8 when nothing is stored', () async {
-      when(() => prefs.getInt(any())).thenAnswer((_) async => null);
-
+    test('is 8 on an empty database', () async {
       expect(await repository.loadDailyGoal(), 8);
     });
 
-    test('is the stored goal once stored', () async {
-      when(() => prefs.getInt('dailyGoal')).thenAnswer((_) async => 5);
-
-      expect(await repository.loadDailyGoal(), 5);
-    });
-
-    test('falls back to 8 when a stored goal is out of range', () async {
-      when(() => prefs.getInt('dailyGoal')).thenAnswer((_) async => 0);
-      expect(await repository.loadDailyGoal(), 8);
-
-      when(() => prefs.getInt('dailyGoal')).thenAnswer((_) async => 17);
-      expect(await repository.loadDailyGoal(), 8);
-    });
-
-    test('falls back to 8 when storage fails', () async {
-      when(() => prefs.getInt('dailyGoal'))
-          .thenThrow(PlatformException(code: 'io'));
-
-      expect(await repository.loadDailyGoal(), 8);
-    });
-
-    test('is stored when saved within 1 to 16', () async {
-      when(() => prefs.setInt(any(), any())).thenAnswer((_) async {});
-
+    test('is kept after a restart when saved within 1 to 16', () async {
       await repository.saveDailyGoal(1);
-      await repository.saveDailyGoal(16);
+      expect(await restarted().loadDailyGoal(), 1);
 
-      verify(() => prefs.setInt('dailyGoal', 1)).called(1);
-      verify(() => prefs.setInt('dailyGoal', 16)).called(1);
+      await repository.saveDailyGoal(16);
+      expect(await restarted().loadDailyGoal(), 16);
     });
 
-    test('refuses to save a goal outside 1 to 16', () async {
+    test('refuses to save a goal outside 1 to 16, storing nothing', () async {
+      await repository.saveDailyGoal(5);
+
       expect(() => repository.saveDailyGoal(0), throwsArgumentError);
       expect(() => repository.saveDailyGoal(17), throwsArgumentError);
-      verifyNever(() => prefs.setInt(any(), any()));
+      expect(await restarted().loadDailyGoal(), 5);
+    });
+
+    test('falls back to 8 when the database fails', () async {
+      await repository.saveDailyGoal(5);
+      await database.close();
+
+      expect(await repository.loadDailyGoal(), 8);
     });
   });
 }

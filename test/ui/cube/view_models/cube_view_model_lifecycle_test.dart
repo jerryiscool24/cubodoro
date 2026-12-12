@@ -25,12 +25,14 @@ void main() {
   setUp(() {
     clock = FakeClock(testNow);
     viewModel = CubeViewModel(
-      facesRepository: FacesRepository(prefs: emptyPrefs()),
+      facesRepository: FacesRepository(database: deviceDatabase(emptyPrefs())),
       haptics: FakeHaptics(),
       clock: clock,
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
-      settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      settingsRepository: SettingsRepository(
+        database: deviceDatabase(emptyPrefs()),
+      ),
       dailyStatsRepository: DailyStatsRepository(
         prefs: memoryPrefs(),
         clock: clock,
@@ -174,12 +176,14 @@ void main() {
   ) async {
     final prefs = emptyPrefs();
     final before = CubeViewModel(
-      facesRepository: FacesRepository(prefs: prefs),
+      facesRepository: FacesRepository(database: deviceDatabase(prefs)),
       haptics: FakeHaptics(),
       clock: clock,
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
-      settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      settingsRepository: SettingsRepository(
+        database: deviceDatabase(emptyPrefs()),
+      ),
       dailyStatsRepository: DailyStatsRepository(
         prefs: memoryPrefs(),
         clock: clock,
@@ -196,12 +200,14 @@ void main() {
     }
 
     final after = CubeViewModel(
-      facesRepository: FacesRepository(prefs: prefs),
+      facesRepository: FacesRepository(database: deviceDatabase(prefs)),
       haptics: FakeHaptics(),
       clock: clock,
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
-      settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      settingsRepository: SettingsRepository(
+        database: deviceDatabase(emptyPrefs()),
+      ),
       dailyStatsRepository: DailyStatsRepository(
         prefs: memoryPrefs(),
         clock: clock,

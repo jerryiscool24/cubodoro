@@ -53,6 +53,23 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   `loadAppFonts()` (from `test/helpers/`) so text renders in the bundled Space Grotesk and Inter;
   other tests use the test font.
 
+### Database
+
+All app data lives in one local drift (SQLite) database behind `DatabaseService`
+(`lib/data/database/`), which only repositories call. A test in `test/architecture/` fails if
+anything else under `lib/` imports drift or SQLite. Repository tests run over
+`DatabaseService.inMemory()`; `pumpApp` and view-model tests use `deviceDatabase(prefs)` from
+`test/helpers/`, an in-memory database that survives a simulated restart and migrates any Phase 1
+values in `prefs` on first open.
+
+The generated code is committed, so tests need no code generation. After changing a table:
+
+1. Bump `schemaVersion` in `lib/data/database/app_database.dart` and add the upgrade step to
+   `lib/data/database/migrations.dart`.
+2. Regenerate: `dart run build_runner build`, then `dart run drift_dev make-migrations`, which
+   snapshots the new schema in `drift_schemas/` and writes its test helpers to `test/drift/`.
+3. Make sure `test/drift/app/migration_test.dart` upgrades every earlier version.
+
 ### Integration tests
 
 `integration_test/` holds end-to-end tests that run the whole app on a device or simulator:
