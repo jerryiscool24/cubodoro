@@ -51,7 +51,36 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
     sh -c 'flutter pub get && flutter test --update-goldens'
   ```
 
+- The golden matrix (`test/ui/cube/widgets/face_widget_golden_test.dart`) covers every face in
+  light and dark: the Clock face, and each duration face idle, arming, running and in its last
+  60 s, saved as `goldens/face_<minutes>_<state>_<theme>.png`.
+
+### Goldens still to generate
+
+These goldens are written but have no committed image yet; on Linux they fail as missing until
+generated (with the command above) in a dedicated commit with before and after screenshots:
+
+- `face_clock_idle_{light,dark}.png`
+- `face_25_running_{light,dark}.png` and `face_25_last_minute_{light,dark}.png`
+- `face_5_*`, `face_15_*`, `face_45_*` and `face_60_*`, each `{idle,arming,running,last_minute}`
+  in `{light,dark}` (32 files)
+
+`face_25_idle_*` and `face_25_arming_*` are the earlier `duration_face_idle_*` and
+`duration_face_arming_*` images, renamed. Delete this list once the images are committed.
+
+### Integration tests
+
+`integration_test/` holds end-to-end tests that run the whole app on a device or simulator:
+the core loop (flip to 25, count down, finish, auto-roll to the 5-minute break) and a running
+session keeping time within 1 s across background and resume. They are not part of
+`flutter test` or CI. Run them with a device or simulator attached:
+
+```sh
+flutter test integration_test -d <device-id>
+```
+
 ## Releases
 
 Bump `version:` in `pubspec.yaml` (semantic versioning, `1.0.0+1`), add a `CHANGELOG.md` entry,
-run [docs/qa-checklist.md](docs/qa-checklist.md) on real devices, and tag `vX.Y.Z`.
+run the integration tests (`flutter test integration_test`) on an iOS and an Android device or
+simulator, run [docs/qa-checklist.md](docs/qa-checklist.md) on real devices, and tag `vX.Y.Z`.
