@@ -1,3 +1,4 @@
+import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
@@ -69,13 +70,41 @@ const _cubeDragSettings = DeviceGestureSettings(
 );
 
 /// The six faces stacked in 3D, depth-sorted, back faces skipped.
-class _Cube extends StatelessWidget {
+///
+/// Rebuilds every frame of a drag or snap, but only to move the faces: each
+/// face's content is built once and reused (see [_CubeState._faceFor]), so a
+/// frame costs transforms, not text layout or painting.
+class _Cube extends StatefulWidget {
   const new({required this.size});
 
   final double size;
 
   @override
+  State<_Cube> createState() => _CubeState();
+}
+
+class _CubeState extends State<_Cube> {
+  /// Each face's content for the current size. Returning the same widget
+  /// instance each frame lets Flutter skip rebuilding it; its own
+  /// [RepaintBoundary] keeps its painting while the transform above changes.
+  final _faces = <FaceSlot, Widget>{};
+
+  @override
+  void didUpdateWidget(_Cube oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.size != widget.size) _faces.clear();
+  }
+
+  Widget _faceFor(FaceSlot slot) => _faces.putIfAbsent(
+    slot,
+    () => RepaintBoundary(
+      child: _Face(slot: slot, size: widget.size),
+    ),
+  );
+
+  @override
   Widget build(BuildContext context) {
+    final size = widget.size;
     final viewModel = context.watch<CubeViewModel>();
     final direction = viewModel.dragDirection;
     final geometry = CubeGeometry(
@@ -101,7 +130,7 @@ class _Cube extends StatelessWidget {
                     child: _Shade(
                       shade: geometry.shadeOf(slot),
                       size: size,
-                      child: _Face(slot: slot, size: size),
+                      child: _faceFor(slot),
                     ),
                   ),
                 ),
@@ -130,7 +159,8 @@ class _Squash extends StatelessWidget {
 }
 
 /// Darkens [child] by [shade] (0 clear, 1 black) so faces dim as they turn
-/// away. Adds nothing when [shade] is 0, as for the face at rest.
+/// away. Paints nothing when [shade] is 0, as for the face at rest, but keeps
+/// the same widget shape so [child] is never remounted as a turn starts.
 class _Shade extends StatelessWidget {
   const new({required this.shade, required this.size, required this.child});
 
@@ -139,20 +169,22 @@ class _Shade extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    if (shade <= 0) return child;
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: shade),
-        borderRadius: AppTheme.faceRadius(size),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: shade <= 0
+        ? const BoxDecoration()
+        : BoxDecoration(
+            color: Colors.black.withValues(alpha: shade),
+            borderRadius: AppTheme.faceRadius(size),
+          ),
+    child: child,
+  );
 }
 
 /// The face in [slot]: the Clock face or a duration face.
+///
+/// Rebuilds only when its own face or upright turn changes, not on every
+/// frame the cube moves.
 class _Face extends StatelessWidget {
   const new({required this.slot, required this.size});
 
@@ -161,13 +193,15 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<CubeViewModel>();
-    final face = viewModel.faceIn(slot);
+    final (face, quarterTurns) = context.select<CubeViewModel, (Face?, int)>(
+      (viewModel) =>
+          (viewModel.faceIn(slot), viewModel.uprightQuarterTurns(slot)),
+    );
     return FaceWidget(
       label: face?.label ?? AppLocalizations.of(context).clockFace,
       size: size,
       ringColor: face == null ? null : Color(face.ringColor),
-      quarterTurns: viewModel.uprightQuarterTurns(slot),
+      quarterTurns: quarterTurns,
     );
   }
 }
