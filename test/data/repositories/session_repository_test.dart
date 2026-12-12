@@ -144,6 +144,17 @@ void main() {
     expect(saved.endedAt, testNow.toUtc());
   });
 
+  test('records are kept to the whole second', () async {
+    final record = sessionOn(
+      FaceSlot.third,
+      at: testNow.add(const Duration(milliseconds: 1500)),
+    );
+    await repository.record(record);
+
+    expect(await repository.recordsOn(testNow), [record]);
+    expect(record.endedAt, testNow.add(const Duration(seconds: 1)).toUtc());
+  });
+
   test('a failing database counts no rounds and records nothing', () async {
     await database.close();
 

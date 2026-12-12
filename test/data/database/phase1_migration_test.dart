@@ -131,7 +131,7 @@ void main() {
     /// The rounds the app counts on [day] after launching over [prefs].
     Future<int> roundsOn(DateTime day, MockSharedPreferencesAsync prefs) async {
       final app = await launch(prefs);
-      return SessionRepository(
+      return await SessionRepository(
         database: app.database,
         clock: FakeClock(day),
       ).completedFocusRoundsToday();

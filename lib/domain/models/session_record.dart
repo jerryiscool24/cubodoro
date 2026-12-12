@@ -16,7 +16,8 @@ final class SessionRecord {
   /// Creates a record of a session on [slot] that ran from [startedAt] to
   /// [endedAt], planned for [planned], and ended with [outcome].
   ///
-  /// Both instants are kept in UTC.
+  /// Both instants are kept in UTC, to the whole second (rounded down), as
+  /// the log stores them.
   new({
     required this.slot,
     required DateTime startedAt,
@@ -24,8 +25,8 @@ final class SessionRecord {
     required this.planned,
     required this.outcome,
     this.taskId,
-  }) : startedAt = startedAt.toUtc(),
-       endedAt = endedAt.toUtc();
+  }) : startedAt = _toSecond(startedAt),
+       endedAt = _toSecond(endedAt);
 
   /// The record of [session] ending at [endedAt] with [outcome].
   factory of(
@@ -76,4 +77,12 @@ final class SessionRecord {
   String toString() =>
       'SessionRecord($slot, ${outcome.name}, $startedAt to $endedAt, '
       'planned $planned${taskId == null ? '' : ', task $taskId'})';
+
+  /// [time] in UTC, without its fraction of a second.
+  static DateTime _toSecond(DateTime time) {
+    final utc = time.toUtc();
+    return utc.subtract(
+      Duration(microseconds: utc.microsecondsSinceEpoch % 1000000),
+    );
+  }
 }

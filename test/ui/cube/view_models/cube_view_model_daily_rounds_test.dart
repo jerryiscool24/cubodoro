@@ -1,8 +1,11 @@
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/session_outcome.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,8 +31,15 @@ void main() {
     notifications: FakeNotifications(),
     alerts: FakeAlerts(),
     settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
-    dailyStatsRepository: DailyStatsRepository(prefs: prefs, clock: clock),
+    sessionRepository: SessionRepository(
+      database: deviceDatabase(prefs),
+      clock: clock,
+    ),
   );
+
+  /// The session log the view model writes to.
+  SessionRepository log() =>
+      SessionRepository(database: deviceDatabase(prefs), clock: clock);
 
   setUp(() {
     clock = FakeClock(testNow);
@@ -87,7 +97,7 @@ void main() {
   testRounds('starts with the rounds stored for today', (tester) async {
     viewModel.dispose();
     prefs = memoryPrefs({
-      DailyStatsRepository.storageKey: '{"date":"2026-12-12","rounds":3}',
+      Phase1Keys.dailyStats: '{"date":"2026-12-12","rounds":3}',
     });
     viewModel = build();
     await tester.pump();
@@ -102,7 +112,7 @@ void main() {
 
     expect(viewModel.roundsToday, 1);
     expect(
-      await DailyStatsRepository(prefs: prefs, clock: clock).loadRoundsToday(),
+      await log().completedFocusRoundsToday(),
       1,
       reason: 'the count survives a restart',
     );
@@ -162,5 +172,69 @@ void main() {
     clock.setTo(DateTime(2026, 12, 13, 0, 1));
 
     expect(viewModel.roundsToday, 0);
+  });
+
+  group('the session log', () {
+    testRounds('records a completed focus session once', (tester) async {
+      await flipToFocus(tester);
+      final start = clock.now().add(TimerArming.duration);
+      await runToEnd(tester);
+      await elapse(tester, const Duration(minutes: 1));
+      await tester.pump();
+
+      expect(await log().recordsOn(testNow), [
+        SessionRecord(
+          slot: FaceSlot.third,
+          startedAt: start,
+          endedAt: start.add(const Duration(minutes: 25)),
+          planned: const Duration(minutes: 25),
+          outcome: SessionOutcome.completed,
+        ),
+      ]);
+    });
+
+    testRounds('records a completed break', (tester) async {
+      await flip(tester, FlipDirection.left);
+      await runToEnd(tester);
+      await tester.pump();
+
+      final [record] = await log().recordsOn(testNow);
+      expect(
+        (record.slot, record.outcome),
+        (FaceSlot.first, SessionOutcome.completed),
+      );
+    });
+
+    testRounds('records a session stopped by a flip, when it stopped', (
+      tester,
+    ) async {
+      await flipToFocus(tester);
+      final start = clock.now().add(TimerArming.duration);
+      await elapse(tester, TimerArming.duration);
+      await elapse(tester, const Duration(minutes: 20));
+      final stoppedAt = clock.now();
+      await flip(tester, FlipDirection.down);
+      await tester.pump();
+
+      expect(await log().recordsOn(testNow), [
+        SessionRecord(
+          slot: FaceSlot.third,
+          startedAt: start,
+          endedAt: stoppedAt,
+          planned: const Duration(minutes: 25),
+          outcome: SessionOutcome.stopped,
+        ),
+      ]);
+    });
+
+    testRounds('records nothing for an arm cancelled before it ran', (
+      tester,
+    ) async {
+      await flipToFocus(tester);
+      await flip(tester, FlipDirection.down);
+      await tester.pump();
+
+      expect(await log().recordsOn(testNow), isEmpty);
+    });
   });
 }

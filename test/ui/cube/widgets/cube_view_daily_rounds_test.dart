@@ -1,4 +1,4 @@
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/ui/core/painters/daily_dots_painter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ void main() {
     await tester.pumpApp(
       clock: FakeClock(testNow),
       prefs: memoryPrefs({
-        DailyStatsRepository.storageKey: '{"date":"2026-12-12","rounds":3}',
+        Phase1Keys.dailyStats: '{"date":"2026-12-12","rounds":3}',
       }),
     );
 

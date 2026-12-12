@@ -189,4 +189,7 @@ List<SessionsCompanion> _decodeRounds(
 }
 
 /// How the database stores each face kind.
-const _kindNames = {FaceKind.focus: 'focus', FaceKind.breakTime: 'break'};
+const Map<FaceKind, String> _kindNames = {
+  FaceKind.focus: 'focus',
+  FaceKind.breakTime: 'break',
+};
