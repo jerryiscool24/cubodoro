@@ -200,7 +200,7 @@ class _DailyGoalTile extends StatelessWidget {
     final (goal, canLower, canRaise) = context
         .select<CubeViewModel, (int, bool, bool)>(
           (viewModel) => (
-            viewModel.dailyGoal,
+            viewModel.fixedDailyGoal,
             viewModel.canLowerDailyGoal,
             viewModel.canRaiseDailyGoal,
           ),
