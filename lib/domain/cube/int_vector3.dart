@@ -39,9 +39,6 @@ final class IntVector3 {
   /// The z component (toward the viewer).
   final int z;
 
-  /// This vector pointing the opposite way.
-  IntVector3 operator -() => IntVector3(-x, -y, -z);
-
   /// The cross product `this × other`.
   IntVector3 cross(IntVector3 other) => IntVector3(
     y * other.z - z * other.y,

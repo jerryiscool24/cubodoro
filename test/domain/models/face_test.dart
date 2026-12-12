@@ -62,4 +62,16 @@ void main() {
     );
     expect(edited, isNot(face));
   });
+
+  test('bySlot keys faces by their slot, a later face winning', () {
+    final third = Face.defaults[2];
+    final edited = third.copyWith(label: 'Deep work');
+
+    final bySlot = Face.bySlot([Face.defaults.first, third, edited]);
+
+    expect(bySlot, {
+      FaceSlot.first: Face.defaults.first,
+      FaceSlot.third: edited,
+    });
+  });
 }

@@ -25,12 +25,10 @@ final class CubeGeometry {
   /// `orientation.flip(direction)` lands on. The front face moves with the
   /// finger.
   static Matrix4 dragTurn(FlipDirection direction, double progress) {
-    final angle = progress * math.pi / 2;
-    return switch (direction) {
-      FlipDirection.right => Matrix4.rotationY(angle),
-      FlipDirection.left => Matrix4.rotationY(-angle),
-      FlipDirection.up => Matrix4.rotationX(-angle),
-      FlipDirection.down => Matrix4.rotationX(angle),
+    final angle = direction.rotationSign * progress * math.pi / 2;
+    return switch (direction.axis) {
+      FlipAxis.horizontal => Matrix4.rotationY(angle),
+      FlipAxis.vertical => Matrix4.rotationX(angle),
     };
   }
 

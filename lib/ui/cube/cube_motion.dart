@@ -6,7 +6,8 @@ import 'package:flutter/physics.dart';
 ///
 /// Every snap and squash parameter lives here, so a different profile (such
 /// as one for Reduce Motion) can be swapped in by giving the view model
-/// another [CubeMotion]. Kept apart from `AppTheme` so the view model can
+/// another [CubeMotion]. `AppTheme.cubeMotion` names the standard profile;
+/// this class is kept apart from `AppTheme` so the view model can
 /// read it without importing Material.
 @immutable
 final class CubeMotion {
@@ -17,6 +18,7 @@ final class CubeMotion {
     required this.settleDistance,
     required this.settleSpeed,
     required this.maxSnapSpeed,
+    required this.snapDuration,
     required this.squashDuration,
     required this.squash,
   });
@@ -30,6 +32,7 @@ final class CubeMotion {
     settleDistance: 0.01,
     settleSpeed: 0.2,
     maxSnapSpeed: 6,
+    snapDuration: Duration(milliseconds: 450),
     squashDuration: Duration(milliseconds: 160),
     squash: 0.04,
   );
@@ -51,6 +54,11 @@ final class CubeMotion {
   /// The fastest a fling can start the snap, in quarter-turns per second, so
   /// a hard fling does not swing the cube far past the face.
   final double maxSnapSpeed;
+
+  /// About how long a full snap takes to settle. The spring's [stiffness]
+  /// and [dampingRatio] are tuned so it does; the spring, not this value,
+  /// times the snap.
+  final Duration snapDuration;
 
   /// How long the landed cube squashes and stretches back.
   final Duration squashDuration;

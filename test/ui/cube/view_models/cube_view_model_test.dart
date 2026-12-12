@@ -11,7 +11,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/helpers.dart';
 
-/// The cube's edge in these tests: a quarter-turn is 157 px of drag.
+/// The cube's edge in these tests: half an edge, 100 px of drag, turns it a
+/// quarter-turn.
 const _cubeSize = 200.0;
 
 void main() {
@@ -33,8 +34,8 @@ void main() {
   void swipe(double dx, double dy, {double vx = 0, double vy = 0}) {
     viewModel
       ..dragStart(cubeSize: _cubeSize)
-      ..dragUpdate(dx, dy)
-      ..dragEnd(vx, vy);
+      ..dragUpdate(Offset(dx, dy))
+      ..dragEnd(Offset(vx, vy));
   }
 
   /// Runs [duration] of 60 Hz frames.
@@ -54,6 +55,18 @@ void main() {
 
   testWidgets('starts on the Clock face', (tester) async {
     expect(viewModel.activeFace, FaceSlot.clock);
+  });
+
+  testWidgets('turns each face upright for when it lands', (tester) async {
+    expect(viewModel.uprightQuarterTurns(FaceSlot.third), 0);
+
+    viewModel.flip(FlipDirection.left);
+    await tester.pumpAndSettle();
+
+    // With the first face in front, the bottom face (third) lies on its
+    // side: a quarter-turn makes it read upright once it rolls up.
+    expect(viewModel.uprightQuarterTurns(FaceSlot.first), 0);
+    expect(viewModel.uprightQuarterTurns(FaceSlot.third), 1);
   });
 
   testWidgets('shows the faces from the repository', (tester) async {
@@ -94,9 +107,9 @@ void main() {
     testWidgets('adds up all movement since the drag started', (tester) async {
       viewModel
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(-30, 0)
-        ..dragUpdate(-30, 0)
-        ..dragEnd();
+        ..dragUpdate(const Offset(-30, 0))
+        ..dragUpdate(const Offset(-30, 0))
+        ..dragEnd(Offset.zero);
       await tester.pumpAndSettle();
 
       expect(viewModel.activeFace, FaceSlot.first);
@@ -128,7 +141,7 @@ void main() {
     ) async {
       viewModel
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(8, 6);
+        ..dragUpdate(const Offset(8, 6));
 
       expect(viewModel.dragDirection, isNull);
       expect(viewModel.dragProgress, 0);
@@ -139,36 +152,36 @@ void main() {
       (tester) async {
         viewModel
           ..dragStart(cubeSize: _cubeSize)
-          ..dragUpdate(10, 5);
+          ..dragUpdate(const Offset(10, 5));
         expect(viewModel.dragDirection, isNull, reason: 'moved 11.2 px');
 
-        viewModel.dragUpdate(1, 0);
+        viewModel.dragUpdate(const Offset(1, 0));
         expect(viewModel.dragDirection, FlipDirection.right);
         final locked = viewModel.dragProgress;
 
-        viewModel.dragUpdate(0, 80);
+        viewModel.dragUpdate(const Offset(0, 80));
         expect(viewModel.dragDirection, FlipDirection.right);
         expect(viewModel.dragProgress, locked);
       },
     );
 
-    testWidgets('turns 1:1 with the finger along the locked axis', (
-      tester,
-    ) async {
+    testWidgets('keeps the front face under the finger', (tester) async {
+      // Turned 30°, the front face's centre moves sin(30°) of half an edge.
       viewModel
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(0, -31.4);
+        ..dragUpdate(const Offset(0, -25))
+        ..dragUpdate(const Offset(0, -25));
       expect(viewModel.dragDirection, FlipDirection.up);
-      expect(viewModel.dragProgress, closeTo(0.2, 0.001));
+      expect(viewModel.dragProgress, closeTo(1 / 3, 0.001));
 
-      viewModel.dragUpdate(0, -31.4);
-      expect(viewModel.dragProgress, closeTo(0.4, 0.001));
+      viewModel.dragUpdate(const Offset(0, -50));
+      expect(viewModel.dragProgress, 1, reason: 'the finger reached the edge');
     });
 
     testWidgets('caps the turn at a quarter-turn', (tester) async {
       viewModel
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(-500, 0);
+        ..dragUpdate(const Offset(-500, 0));
 
       expect(viewModel.dragDirection, FlipDirection.left);
       expect(viewModel.dragProgress, 1);
@@ -179,11 +192,12 @@ void main() {
     ) async {
       viewModel
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(40, 0)
-        ..dragUpdate(-60, 0);
+        ..dragUpdate(const Offset(40, 0))
+        ..dragUpdate(const Offset(-60, 0));
 
       expect(viewModel.dragDirection, FlipDirection.left);
-      expect(viewModel.dragProgress, closeTo(20 / 157.08, 0.001));
+      // asin(20 / 100) is 11.5°.
+      expect(viewModel.dragProgress, closeTo(0.1282, 0.001));
     });
 
     testWidgets('notifies listeners as the cube turns', (tester) async {
@@ -191,8 +205,8 @@ void main() {
       viewModel
         ..addListener(() => notified++)
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(20, 0)
-        ..dragUpdate(20, 0);
+        ..dragUpdate(const Offset(20, 0))
+        ..dragUpdate(const Offset(20, 0));
 
       expect(notified, 2);
     });
@@ -200,7 +214,7 @@ void main() {
 
   group('on release', () {
     testWidgets('past 30% of a quarter-turn flips', (tester) async {
-      swipe(0, -50); // 32%
+      swipe(0, -50); // 33%
       await tester.pumpAndSettle();
 
       expect(viewModel.activeFace, FaceSlot.third);
@@ -209,7 +223,7 @@ void main() {
     });
 
     testWidgets('short of 30% of a quarter-turn springs back', (tester) async {
-      swipe(0, -44); // 28%
+      swipe(0, -44); // 29%
       await tester.pumpAndSettle();
 
       expect(viewModel.activeFace, FaceSlot.clock);
@@ -252,7 +266,7 @@ void main() {
     ) async {
       viewModel
         ..dragStart(cubeSize: _cubeSize)
-        ..dragUpdate(0, -120)
+        ..dragUpdate(const Offset(0, -120))
         ..dragCancel();
       await tester.pumpAndSettle();
 
@@ -308,8 +322,8 @@ void main() {
       await tester.pumpAndSettle();
 
       viewModel
-        ..dragUpdate(-120, 0)
-        ..dragEnd();
+        ..dragUpdate(const Offset(-120, 0))
+        ..dragEnd(Offset.zero);
       await tester.pumpAndSettle();
 
       expect(viewModel.activeFace, FaceSlot.third);
@@ -354,7 +368,7 @@ void main() {
     testWidgets('springs back with the same spring, without landing', (
       tester,
     ) async {
-      swipe(0, -40); // 25%
+      swipe(0, -40); // 26%
       expect(viewModel.acceptsInput, isFalse);
       var nearest = 1.0;
       viewModel.addListener(
@@ -388,6 +402,7 @@ void main() {
         settleDistance: 0.01,
         settleSpeed: 0.2,
         maxSnapSpeed: 6,
+        snapDuration: Duration(milliseconds: 450),
         squashDuration: Duration(seconds: 2),
         squash: 0.04,
       );

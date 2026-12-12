@@ -12,31 +12,22 @@ import 'package:meta/meta.dart';
 /// The active face is derived from the matrix, never stored.
 @immutable
 final class CubeOrientation {
-  const new _(this._m);
+  const new _(this._matrix);
 
   /// The orientation of a fresh install: the Clock face toward the viewer.
   static const initial = CubeOrientation._([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
   /// Row-major matrix entries.
-  final List<int> _m;
+  final List<int> _matrix;
 
   /// The orientation after one quarter-turn flip in [direction].
   CubeOrientation flip(FlipDirection direction) =>
-      CubeOrientation._(_multiply(_flipTurn(direction), _m));
+      CubeOrientation._(_multiply(direction.quarterTurn, _matrix));
 
   /// The face whose outward normal points most toward the viewer.
-  FaceSlot get activeFace {
-    var best = FaceSlot.clock;
-    var bestToward = -2;
-    for (final slot in FaceSlot.values) {
-      final toward = normalOf(slot).z;
-      if (toward > bestToward) {
-        best = slot;
-        bestToward = toward;
-      }
-    }
-    return best;
-  }
+  FaceSlot get activeFace => FaceSlot.values.reduce(
+    (best, slot) => normalOf(slot).z > normalOf(best).z ? slot : best,
+  );
 
   /// Where [slot]'s outward normal points, in viewer coordinates.
   IntVector3 normalOf(FaceSlot slot) => _apply(_cubeNormal(slot));
@@ -74,23 +65,23 @@ final class CubeOrientation {
   bool operator ==(Object other) {
     if (other is! CubeOrientation) return false;
     for (var i = 0; i < 9; i++) {
-      if (other._m[i] != _m[i]) return false;
+      if (other._matrix[i] != _matrix[i]) return false;
     }
     return true;
   }
 
   @override
-  int get hashCode => Object.hashAll(_m);
+  int get hashCode => Object.hashAll(_matrix);
 
   @override
-  String toString() => 'CubeOrientation($_m)';
+  String toString() => 'CubeOrientation($_matrix)';
 
-  IntVector3 _apply(IntVector3 v) => _transform(_m, v);
+  IntVector3 _apply(IntVector3 v) => _transform(_matrix, v);
 }
 
 /// [v] after the quarter-turn a flip in [direction] applies.
 IntVector3 _turn(FlipDirection direction, IntVector3 v) =>
-    _transform(_flipTurn(direction), v);
+    _transform(direction.quarterTurn, v);
 
 /// Multiplies the row-major 3×3 matrix [m] by the vector [v].
 IntVector3 _transform(List<int> m, IntVector3 v) => IntVector3(
@@ -107,19 +98,6 @@ List<int> _multiply(List<int> a, List<int> b) => List.unmodifiable([
           a[row * 3 + 1] * b[3 + col] +
           a[row * 3 + 2] * b[6 + col],
 ]);
-
-/// The quarter-turn, in viewer coordinates, that a swipe in [direction]
-/// applies: each carries the face toward the viewer the way the finger moves.
-List<int> _flipTurn(FlipDirection direction) => switch (direction) {
-  // About x: toward-viewer becomes up.
-  FlipDirection.up => const [1, 0, 0, 0, 0, 1, 0, -1, 0],
-  // About x: toward-viewer becomes down.
-  FlipDirection.down => const [1, 0, 0, 0, 0, -1, 0, 1, 0],
-  // About y: toward-viewer becomes left.
-  FlipDirection.left => const [0, 0, -1, 0, 1, 0, 1, 0, 0],
-  // About y: toward-viewer becomes right.
-  FlipDirection.right => const [0, 0, 1, 0, 1, 0, -1, 0, 0],
-};
 
 /// [slot]'s outward normal on the unturned cube.
 IntVector3 _cubeNormal(FaceSlot slot) => switch (slot) {

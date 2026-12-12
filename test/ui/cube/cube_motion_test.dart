@@ -26,6 +26,7 @@ void main() {
     test('a full flip settles in about 450 ms', () {
       final (seconds, _) = run(0, 1);
 
+      expect(motion.snapDuration, const Duration(milliseconds: 450));
       expect(seconds, closeTo(0.45, 0.05));
     });
 

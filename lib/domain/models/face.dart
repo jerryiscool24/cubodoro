@@ -22,38 +22,44 @@ final class Face {
       slot: FaceSlot.first,
       minutes: 5,
       label: '5',
-      ringColor: 0xFF26A69A,
+      ringColor: _teal,
       kind: FaceKind.breakTime,
     ),
     Face(
       slot: FaceSlot.second,
       minutes: 15,
       label: '15',
-      ringColor: 0xFF42A5F5,
+      ringColor: _blue,
       kind: FaceKind.breakTime,
     ),
     Face(
       slot: FaceSlot.third,
       minutes: 25,
       label: '25',
-      ringColor: 0xFFEF5350,
+      ringColor: _red,
       kind: FaceKind.focus,
     ),
     Face(
       slot: FaceSlot.fourth,
       minutes: 45,
       label: '45',
-      ringColor: 0xFFFFA726,
+      ringColor: _orange,
       kind: FaceKind.focus,
     ),
     Face(
       slot: FaceSlot.fifth,
       minutes: 60,
       label: '60',
-      ringColor: 0xFFAB47BC,
+      ringColor: _purple,
       kind: FaceKind.focus,
     ),
   ];
+
+  /// [faces] keyed by their slot; a later face replaces an earlier one in
+  /// the same slot.
+  static Map<FaceSlot, Face> bySlot(Iterable<Face> faces) => {
+    for (final face in faces) face.slot: face,
+  };
 
   /// Which side of the cube this face sits on.
   final FaceSlot slot;
@@ -103,3 +109,20 @@ final class Face {
       'Face($slot, $minutes min, "$label", '
       '0x${ringColor.toRadixString(16)}, $kind)';
 }
+
+// Ring colours of the default faces, as 32-bit ARGB values.
+
+/// Teal: the short break.
+const int _teal = 0xFF26A69A;
+
+/// Blue: the long break.
+const int _blue = 0xFF42A5F5;
+
+/// Red: the classic 25-minute focus.
+const int _red = 0xFFEF5350;
+
+/// Orange: the 45-minute focus.
+const int _orange = 0xFFFFA726;
+
+/// Purple: the hour-long focus.
+const int _purple = 0xFFAB47BC;

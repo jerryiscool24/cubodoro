@@ -1,3 +1,5 @@
+import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
+import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The single home of Cubodoro's colours, sizes and timings, with light and
@@ -33,11 +35,38 @@ abstract final class AppTheme {
   /// edge.
   static const double faceRingFraction = 0.02;
 
+  /// How far a face's label keeps in from every edge, as a fraction of the
+  /// cube's edge: past the rounded corner and the ring.
+  static const double faceLabelInsetFraction =
+      faceCornerFraction + faceRingFraction;
+
   /// Height of a face's label, as a fraction of the cube's edge.
   static const double faceLabelFraction = 0.28;
 
-  // The spring snap after a drag is released and the squash-and-stretch on
-  // landing are in `CubeMotion`, the one place the cube's motion is tuned.
+  /// The corner radius of a cube face of edge [size].
+  static BorderRadius faceRadius(double size) =>
+      BorderRadius.circular(size * faceCornerFraction);
+
+  /// How the cube snaps and squashes. [CubeMotion] is the one place that
+  /// motion is tuned; the theme only names it.
+  static const CubeMotion cubeMotion = CubeMotion.standard;
+
+  /// About how long the spring snap after a released drag takes to settle.
+  static Duration get snapDuration => cubeMotion.snapDuration;
+
+  /// Squash-and-stretch when the cube lands on a face.
+  static Duration get squashDuration => cubeMotion.squashDuration;
+
+  /// How far, in logical px, a drag moves before it locks to an axis.
+  static const double directionLockDistance =
+      CubeGestureRules.directionLockDistance;
+
+  /// The fraction of a quarter-turn past which a released drag flips.
+  static const double flipProgress = CubeGestureRules.flipProgress;
+
+  /// The release speed, in logical px per second, that flips however short
+  /// the drag.
+  static const double flingVelocity = CubeGestureRules.flingVelocity;
 
   /// How long the ring takes to light up before a timer starts.
   static const Duration armDelay = Duration(milliseconds: 1500);
