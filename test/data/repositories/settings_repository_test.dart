@@ -42,4 +42,49 @@ void main() {
       verify(() => prefs.setBool('autoCycle', false)).called(1);
     });
   });
+
+  group('daily goal', () {
+    test('is 8 when nothing is stored', () async {
+      when(() => prefs.getInt(any())).thenAnswer((_) async => null);
+
+      expect(await repository.loadDailyGoal(), 8);
+    });
+
+    test('is the stored goal once stored', () async {
+      when(() => prefs.getInt('dailyGoal')).thenAnswer((_) async => 5);
+
+      expect(await repository.loadDailyGoal(), 5);
+    });
+
+    test('falls back to 8 when a stored goal is out of range', () async {
+      when(() => prefs.getInt('dailyGoal')).thenAnswer((_) async => 0);
+      expect(await repository.loadDailyGoal(), 8);
+
+      when(() => prefs.getInt('dailyGoal')).thenAnswer((_) async => 17);
+      expect(await repository.loadDailyGoal(), 8);
+    });
+
+    test('falls back to 8 when storage fails', () async {
+      when(() => prefs.getInt('dailyGoal'))
+          .thenThrow(PlatformException(code: 'io'));
+
+      expect(await repository.loadDailyGoal(), 8);
+    });
+
+    test('is stored when saved within 1 to 16', () async {
+      when(() => prefs.setInt(any(), any())).thenAnswer((_) async {});
+
+      await repository.saveDailyGoal(1);
+      await repository.saveDailyGoal(16);
+
+      verify(() => prefs.setInt('dailyGoal', 1)).called(1);
+      verify(() => prefs.setInt('dailyGoal', 16)).called(1);
+    });
+
+    test('refuses to save a goal outside 1 to 16', () async {
+      expect(() => repository.saveDailyGoal(0), throwsArgumentError);
+      expect(() => repository.saveDailyGoal(17), throwsArgumentError);
+      verifyNever(() => prefs.setInt(any(), any()));
+    });
+  });
 }
