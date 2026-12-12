@@ -2,6 +2,10 @@
   "@@locale": "en",
   "appTitle": "Cubodoro",
   "@appTitle": {
-    "description": "The app name, shown as the cube screen title and in the OS task switcher."
+    "description": "The app name, shown in the OS task switcher."
+  },
+  "clockFace": "Clock",
+  "@clockFace": {
+    "description": "Placeholder label on the cube's Clock face, until it shows the time."
   }
 }

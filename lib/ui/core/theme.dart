@@ -1,3 +1,5 @@
+import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
+import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The single home of Cubodoro's colours, sizes and timings, with light and
@@ -14,11 +16,57 @@ abstract final class AppTheme {
   /// Background behind the cube in the dark theme.
   static const Color darkBackground = Color(0xFF101114);
 
-  /// Spring snap to the nearest face after a drag is released.
-  static const Duration snapDuration = Duration(milliseconds: 450);
+  /// Perspective entry of the cube's `Matrix4`: how strongly nearer parts of
+  /// the cube look bigger.
+  static const double cubePerspective = 0.0012;
+
+  /// How dark a cube face gets, as the opacity of a black overlay, as it
+  /// turns edge-on during a drag. A face straight on is not darkened.
+  static const double cubeEdgeShade = 0.55;
+
+  /// The cube's edge as a fraction of the screen's shorter side, so it fills
+  /// a phone and scales up on tablets.
+  static const double cubeScreenFraction = 0.8;
+
+  /// Corner radius of a cube face, as a fraction of the cube's edge.
+  static const double faceCornerFraction = 0.08;
+
+  /// Width of a duration face's ring outline, as a fraction of the cube's
+  /// edge.
+  static const double faceRingFraction = 0.02;
+
+  /// How far a face's label keeps in from every edge, as a fraction of the
+  /// cube's edge: past the rounded corner and the ring.
+  static const double faceLabelInsetFraction =
+      faceCornerFraction + faceRingFraction;
+
+  /// Height of a face's label, as a fraction of the cube's edge.
+  static const double faceLabelFraction = 0.28;
+
+  /// The corner radius of a cube face of edge [size].
+  static BorderRadius faceRadius(double size) =>
+      BorderRadius.circular(size * faceCornerFraction);
+
+  /// How the cube snaps and squashes. [CubeMotion] is the one place that
+  /// motion is tuned; the theme only names it.
+  static const CubeMotion cubeMotion = CubeMotion.standard;
+
+  /// About how long the spring snap after a released drag takes to settle.
+  static Duration get snapDuration => cubeMotion.snapDuration;
 
   /// Squash-and-stretch when the cube lands on a face.
-  static const Duration landDuration = Duration(milliseconds: 160);
+  static Duration get squashDuration => cubeMotion.squashDuration;
+
+  /// How far, in logical px, a drag moves before it locks to an axis.
+  static const double directionLockDistance =
+      CubeGestureRules.directionLockDistance;
+
+  /// The fraction of a quarter-turn past which a released drag flips.
+  static const double flipProgress = CubeGestureRules.flipProgress;
+
+  /// The release speed, in logical px per second, that flips however short
+  /// the drag.
+  static const double flingVelocity = CubeGestureRules.flingVelocity;
 
   /// How long the ring takes to light up before a timer starts.
   static const Duration armDelay = Duration(milliseconds: 1500);
