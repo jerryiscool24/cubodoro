@@ -6,6 +6,11 @@ Run before each release on at least one real iPhone (iOS 15+) and one real Andro
 Each milestone adds the checks for what it ships. Leave a section's placeholder in place until
 its feature exists.
 
+## Before you start
+
+- [ ] Integration tests pass on iOS and Android (`flutter test integration_test -d <device-id>`;
+  see "Integration tests" in CONTRIBUTING.md)
+
 ## Release record
 
 | Field | Value |
