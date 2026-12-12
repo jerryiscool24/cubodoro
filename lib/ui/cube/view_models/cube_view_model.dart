@@ -292,12 +292,15 @@ class CubeViewModel extends ChangeNotifier {
   /// Springs the turn toward [direction] from [from] to [to] (0 rest, 1 the
   /// next face) starting at [velocity] quarter-turns per second; on reaching
   /// the next face, lands and squashes.
+  ///
+  /// A [passing] turn, one on the way through to another face, only moves
+  /// the cube on: it neither lands nor squashes.
   Future<void> _snap(
     FlipDirection direction, {
     required double from,
     required double to,
     double velocity = 0,
-    bool arms = true,
+    bool passing = false,
   }) async {
     _phase = _Phase.snapping;
     _snapDirection = direction;
@@ -310,7 +313,11 @@ class CubeViewModel extends ChangeNotifier {
         _timer.restoreArm();
         return;
       }
-      _land(direction, arms: arms);
+      if (passing) {
+        _orientation = _orientation.flip(direction);
+        return;
+      }
+      _land(direction);
       _phase = _Phase.squashing;
       _controller.value = 0;
       await _controller.animateTo(1, duration: _motion.squashDuration).orCancel;
@@ -336,16 +343,15 @@ class CubeViewModel extends ChangeNotifier {
     }
   }
 
-  /// Commits the flip in [direction]: the new face is active and upright,
-  /// and armed unless [arms] is false.
-  void _land(FlipDirection direction, {bool arms = true}) {
+  /// Commits the flip in [direction]: the new face is active, upright and
+  /// armed.
+  void _land(FlipDirection direction) {
     _orientation = _orientation.flip(direction);
     _landedAxis = direction.axis;
     _turn = CubeGestureRules.rest;
     notifyListeners();
     _landed.add(activeFace);
     unawaited(_haptics.lightTick());
-    if (!arms) return;
     // Arms the face landed on, stopping whatever was timed on the last.
     _timer.arm(faceIn(activeFace));
   }
@@ -478,13 +484,13 @@ class CubeViewModel extends ChangeNotifier {
   }
 
   /// Rolls the cube by itself until [slot] is in front, with the same
-  /// animation as a manual flip; only the final landing arms. Gives up if
+  /// animation as a manual flip; only the final turn lands. Gives up if
   /// the cube is moving or a finger is on it.
   Future<void> _rollTo(FaceSlot slot) async {
     final flips = _orientation.flipsToFront(slot);
     for (final (i, direction) in flips.indexed) {
       if (_disposed || !acceptsInput || _drag != null) return;
-      await _snap(direction, from: 0, to: 1, arms: i == flips.length - 1);
+      await _snap(direction, from: 0, to: 1, passing: i < flips.length - 1);
     }
   }
 
