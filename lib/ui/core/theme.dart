@@ -18,6 +18,10 @@ abstract final class AppTheme {
   /// the cube look bigger.
   static const double cubePerspective = 0.0012;
 
+  /// How dark a cube face gets, as the opacity of a black overlay, as it
+  /// turns edge-on during a drag. A face straight on is not darkened.
+  static const double cubeEdgeShade = 0.55;
+
   /// The cube's edge as a fraction of the screen's shorter side, so it fills
   /// a phone and scales up on tablets.
   static const double cubeScreenFraction = 0.8;

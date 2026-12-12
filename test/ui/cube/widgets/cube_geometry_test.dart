@@ -58,4 +58,66 @@ void main() {
       expect(centre.dx, greaterThan(0), reason: 'the Clock swings right');
     });
   });
+
+  group('a drag turn', () {
+    for (final direction in FlipDirection.values) {
+      test(
+        'a full turn ${direction.name} shows the face that flip lands on',
+        () {
+          final geometry = CubeGeometry(
+            orientation: CubeOrientation.initial,
+            size: size,
+            turn: CubeGeometry.dragTurn(direction, 1),
+          );
+
+          expect(geometry.visibleFaces, [
+            CubeOrientation.initial.flip(direction).activeFace,
+          ]);
+        },
+      );
+    }
+
+    test('turns by progress times a quarter-turn', () {
+      final geometry = CubeGeometry(
+        orientation: CubeOrientation.initial,
+        size: size,
+        turn: CubeGeometry.dragTurn(FlipDirection.right, 1 / 3),
+      );
+
+      expect(geometry.facing(FaceSlot.clock), closeTo(math.sqrt(3) / 2, 1e-9));
+    });
+  });
+
+  group('face shade', () {
+    test('is clear for a face straight on', () {
+      final geometry = CubeGeometry(
+        orientation: CubeOrientation.initial,
+        size: size,
+      );
+
+      expect(geometry.shadeOf(FaceSlot.clock), 0);
+    });
+
+    test('darkens a face as it turns away', () {
+      double shadeAt(double progress) => CubeGeometry(
+        orientation: CubeOrientation.initial,
+        size: size,
+        turn: CubeGeometry.dragTurn(FlipDirection.up, progress),
+      ).shadeOf(FaceSlot.clock);
+
+      expect(shadeAt(0.2), greaterThan(0));
+      expect(shadeAt(0.6), greaterThan(shadeAt(0.2)));
+      expect(shadeAt(1), lessThanOrEqualTo(1));
+    });
+
+    test('brightens the incoming face as it turns in', () {
+      double shadeAt(double progress) => CubeGeometry(
+        orientation: CubeOrientation.initial,
+        size: size,
+        turn: CubeGeometry.dragTurn(FlipDirection.up, progress),
+      ).shadeOf(FaceSlot.third);
+
+      expect(shadeAt(0.8), lessThan(shadeAt(0.3)));
+    });
+  });
 }
