@@ -44,7 +44,7 @@ void main() {
   testWidgets('saving flips back to the edited face, kept after restart', (
     tester,
   ) async {
-    final prefs = InMemoryPrefs();
+    final prefs = memoryPrefs();
     await tester.pumpApp(clock: FakeClock(testNow), prefs: prefs);
     await openEditorOnFive(tester);
 

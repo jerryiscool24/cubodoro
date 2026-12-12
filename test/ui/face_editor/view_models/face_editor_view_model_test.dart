@@ -10,14 +10,14 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/helpers.dart';
 
 void main() {
-  late InMemoryPrefs storage;
+  late MockSharedPreferencesAsync storage;
   late FaceEditorViewModel editor;
 
   /// The default 25-minute focus face.
   final pomodoro = Face.defaults[2];
 
   setUp(() {
-    storage = InMemoryPrefs();
+    storage = memoryPrefs();
     editor = FaceEditorViewModel(
       face: pomodoro,
       facesRepository: FacesRepository(prefs: storage),
@@ -84,7 +84,7 @@ void main() {
     expect(editor.problems, {FaceProblem.label});
     expect(editor.canSave, isFalse);
     expect(await editor.save(), isNull);
-    expect(storage.values, isEmpty);
+    verifyNever(() => storage.setString(any(), any()));
   });
 
   test('notifies listeners on every edit', () {

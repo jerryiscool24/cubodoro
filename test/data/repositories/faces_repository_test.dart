@@ -64,7 +64,7 @@ void main() {
   });
 
   group('saveFace', () {
-    late InMemoryPrefs storage;
+    late MockSharedPreferencesAsync storage;
     late FacesRepository saving;
     final deepWork = Face.defaults[2].copyWith(
       minutes: 50,
@@ -73,7 +73,7 @@ void main() {
     );
 
     setUp(() {
-      storage = InMemoryPrefs();
+      storage = memoryPrefs();
       saving = FacesRepository(prefs: storage);
     });
 
@@ -131,7 +131,7 @@ void main() {
           FaceProblem.ringColor,
         }),
       );
-      expect(storage.values, isEmpty);
+      verifyNever(() => storage.setString(any(), any()));
     });
 
     test('rejects the Clock face', () async {
