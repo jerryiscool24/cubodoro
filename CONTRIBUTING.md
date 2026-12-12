@@ -1,0 +1,57 @@
+# Contributing
+
+`main` is always releasable. All work happens on short-lived branches merged by pull request after
+CI passes. The full rules are in [docs/PRD.md](docs/PRD.md) ("Code standards" and "Git workflow,
+CI and release").
+
+## Branch names
+
+`<type>/<short-description>` in kebab-case, using the Conventional Commits type:
+
+- `feat/cube-flip`
+- `fix/upright-after-down-swipe`
+- `chore/bump-flutter`
+- `docs/prd`
+
+## Commits
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+`<type>(<scope>): <summary>`, for example:
+
+- `feat(cube): spring snap on release`
+- `fix(timer): keep time after resume`
+
+Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark breaking changes with
+`!` or a `BREAKING CHANGE:` footer.
+
+## Pull requests
+
+- Keep them small: under about 400 changed lines.
+- Fill in the pull-request template, including the definition-of-done checklist.
+- Propose any new package in the description with the reason.
+- Update golden files only in a dedicated commit, with before and after screenshots.
+- PRs are **squash-merged**, so the PR title becomes the commit on `main`: write it as a
+  Conventional Commit.
+- Requirement changes are made by editing `docs/PRD.md` in a pull request.
+
+## Tests
+
+- Read the time only through the injected `Clock` (`lib/data/services/clock.dart`). A test in
+  `test/architecture/` fails if `DateTime.now` appears anywhere in `lib/` other than the real
+  implementation, `lib/data/services/system_clock.dart`. Another fails if anything under
+  `lib/domain/` imports Flutter. Tests control time with `FakeClock`; shared helpers live in
+  `test/helpers/` (import `helpers.dart`).
+- Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. Generate or
+  update goldens on Linux, for example in an x86-64 container (matching the ubuntu CI runner) with
+  the pinned Flutter version, from the repo root:
+
+  ```sh
+  docker run --rm --platform linux/amd64 -v "$PWD":/app -w /app \
+    ghcr.io/cirruslabs/flutter:3.50.2 \
+    sh -c 'flutter pub get && flutter test --update-goldens'
+  ```
+
+## Releases
+
+Bump `version:` in `pubspec.yaml` (semantic versioning, `1.0.0+1`), add a `CHANGELOG.md` entry,
+run [docs/qa-checklist.md](docs/qa-checklist.md) on real devices, and tag `vX.Y.Z`.
