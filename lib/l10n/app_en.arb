@@ -11,5 +11,9 @@
   "timerStarting": "starting",
   "@timerStarting": {
     "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."
+  },
+  "timerPaused": "paused",
+  "@timerPaused": {
+    "description": "Shown above a duration face's digits while its session is paused; tapping the face resumes it."
   }
 }

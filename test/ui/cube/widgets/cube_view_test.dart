@@ -136,6 +136,70 @@ void main() {
     });
   });
 
+  group('a running session', () {
+    late FakeClock clock;
+
+    /// Lands on the 5-minute face and lets its session start.
+    Future<void> runFiveMinutes(WidgetTester tester) async {
+      clock = FakeClock(testNow);
+      await tester.pumpApp(clock: clock);
+      await swipe(tester, const Offset(-120, 0));
+      clock.advance(const Duration(milliseconds: 1500));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    /// Moves the clock on by [duration] and draws a frame.
+    Future<void> elapse(WidgetTester tester, Duration duration) async {
+      clock.advance(duration);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    Future<void> tapCube(WidgetTester tester) async {
+      await tester.tap(find.byType(CubeView));
+      await tester.pump();
+    }
+
+    testWidgets('pauses when tapped, saying so and holding its time', (
+      tester,
+    ) async {
+      await runFiveMinutes(tester);
+      await elapse(tester, const Duration(minutes: 1, seconds: 15));
+      expect(find.text('paused'), findsNothing);
+
+      await tapCube(tester);
+      await elapse(tester, const Duration(minutes: 2));
+
+      expect(find.text('paused'), findsOneWidget);
+      expect(digitsOn(tester, '5'), '03:45');
+    });
+
+    testWidgets('resumes when tapped again', (tester) async {
+      await runFiveMinutes(tester);
+      await elapse(tester, const Duration(minutes: 1, seconds: 15));
+      await tapCube(tester);
+      await elapse(tester, const Duration(minutes: 2));
+
+      await tapCube(tester);
+      await elapse(tester, const Duration(seconds: 45));
+
+      expect(find.text('paused'), findsNothing);
+      expect(digitsOn(tester, '5'), '03:00');
+    });
+
+    testWidgets('stops when the cube flips to the Clock face', (tester) async {
+      await runFiveMinutes(tester);
+      await elapse(tester, const Duration(minutes: 1));
+
+      await swipe(tester, const Offset(120, 0));
+      await elapse(tester, const Duration(minutes: 1));
+      expectFrontFace(_clock);
+
+      await swipe(tester, const Offset(-120, 0));
+      expect(digitsOn(tester, '5'), '05:00');
+      expect(find.text('starting'), findsOneWidget);
+    });
+  });
+
   testWidgets('a tiny drag does not flip the cube', (tester) async {
     await tester.pumpApp(clock: FakeClock(testNow));
 

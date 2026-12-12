@@ -12,7 +12,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A face being timed passes [ringLit], which lights its ring and repaints
 /// only the ring as it changes, and may show a [status] above the digits
-/// that fades out as the ring lights.
+/// that fades out as the ring lights. A [paused] face keeps its [status]
+/// and dims its digits, so it reads as paused by more than colour.
 class FaceWidget extends StatelessWidget {
   /// Creates a face of edge [size] showing [label].
   ///
@@ -25,6 +26,7 @@ class FaceWidget extends StatelessWidget {
     this.time,
     this.ringLit,
     this.status,
+    this.paused = false,
     this.quarterTurns = 0,
     super.key,
   }) : assert(
@@ -50,6 +52,10 @@ class FaceWidget extends StatelessWidget {
   /// A word shown above a duration face's digits, such as "starting",
   /// fading out as [ringLit] rises; nothing when null.
   final String? status;
+
+  /// Whether the face's session is paused: its [status] stays rather than
+  /// fading, and its digits are dimmed.
+  final bool paused;
 
   /// Clockwise quarter-turns that make the content read upright.
   final int quarterTurns;
@@ -122,7 +128,9 @@ class FaceWidget extends StatelessWidget {
             child: CustomPaint(
               painter: SevenSegmentPainter(
                 text: _mmss(shown),
-                color: AppTheme.digitColor(colors),
+                color: paused
+                    ? AppTheme.pausedDigitColor(colors)
+                    : AppTheme.digitColor(colors),
                 offColor: AppTheme.digitOffColor(colors),
               ),
             ),
@@ -169,7 +177,8 @@ class FaceWidget extends StatelessWidget {
         : SegmentRingPainter.live(lit: lit, color: ring, trackColor: track);
   }
 
-  /// [status] in caption type, fading out as [ringLit] rises.
+  /// [status] in caption type, fading out as [ringLit] rises unless
+  /// [paused].
   Widget _status(ColorScheme colors, String status) {
     final text = FittedBox(
       fit: BoxFit.scaleDown,
@@ -184,7 +193,7 @@ class FaceWidget extends StatelessWidget {
       ),
     );
     final lit = ringLit;
-    if (lit == null) return text;
+    if (lit == null || paused) return text;
     return ValueListenableBuilder<double>(
       valueListenable: lit,
       builder: (context, value, child) =>

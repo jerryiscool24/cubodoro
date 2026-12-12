@@ -14,7 +14,8 @@ import 'package:provider/provider.dart';
 
 /// The one screen of the app: the cube, sized to the screen.
 ///
-/// Forwards swipes to [CubeViewModel] and draws what it exposes.
+/// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
+/// A tap pauses or resumes the running face.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
   const new({super.key});
@@ -35,6 +36,11 @@ class CubeView extends StatelessWidget {
                     GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
                       PanGestureRecognizer.new,
                       (pan) => _configureDrag(pan, viewModel, size),
+                    ),
+                TapGestureRecognizer:
+                    GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                      TapGestureRecognizer.new,
+                      (tap) => tap.onTap = viewModel.togglePause,
                     ),
               },
               child: Center(child: _Cube(size: size)),
@@ -219,6 +225,7 @@ class _Face extends StatelessWidget {
       Duration time, {
       ValueListenable<double>? ringLit,
       String? status,
+      bool paused = false,
     }) => FaceWidget(
       label: face.label,
       size: size,
@@ -226,6 +233,7 @@ class _Face extends StatelessWidget {
       time: time,
       ringLit: ringLit,
       status: status,
+      paused: paused,
       quarterTurns: quarterTurns,
     );
     return switch (timer) {
@@ -235,10 +243,16 @@ class _Face extends StatelessWidget {
         ringLit: viewModel.ringLit,
         status: AppLocalizations.of(context).timerStarting,
       ),
-      TimerRunning() || TimerPaused() => ValueListenableBuilder<Duration>(
+      TimerRunning() => ValueListenableBuilder<Duration>(
         valueListenable: viewModel.remaining,
         builder: (context, remaining, _) =>
             faceShowing(remaining, ringLit: viewModel.ringLit),
+      ),
+      TimerPaused() => faceShowing(
+        viewModel.remaining.value,
+        ringLit: viewModel.ringLit,
+        status: AppLocalizations.of(context).timerPaused,
+        paused: true,
       ),
       TimerFinished() => faceShowing(Duration.zero),
     };
