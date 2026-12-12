@@ -1,3 +1,4 @@
+import 'package:cubodoro/domain/models/carry_over.dart';
 import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
@@ -163,6 +164,63 @@ void main() {
           ],
         ).session,
         (number: 2, of: 3),
+      );
+    });
+  });
+
+  group('carry-over', () {
+    final yesterday = now.subtract(const Duration(days: 1));
+
+    /// [write] as left open yesterday, after [rounds] focus rounds on it.
+    ({CarryOver offer, List<SessionRecord> records}) leftOpen(int rounds) {
+      final records = [
+        for (var i = 0; i < rounds; i++) session(yesterday, taskId: write.id),
+      ];
+      final yesterdays = PlanProgress(
+        plan: const DayPlan(date: '2026-12-11', tasks: [write]),
+        records: records,
+        fixedGoal: 8,
+        now: yesterday,
+      );
+      return (
+        offer: CarryOver(
+          from: '2026-12-11',
+          task: write,
+          roundsDone: yesterdays.roundsDoneOn(write),
+        ),
+        records: records,
+      );
+    }
+
+    test("adds what is left of the task's estimate to today's goal", () {
+      final (:offer, :records) = leftOpen(1);
+      final carried = offer.taskAt(1).copyWith(id: 9);
+
+      final p = progress(tasks: [carried, review], records: records);
+
+      expect(p.goal, 1 + 3);
+      expect(p.done, 0);
+    });
+
+    test('starts the carried task again at session 1', () {
+      final (:offer, :records) = leftOpen(1);
+      final carried = offer.taskAt(1).copyWith(id: 9);
+
+      expect(progress(tasks: [carried], records: records).session, (
+        number: 1,
+        of: 1,
+      ));
+    });
+
+    test('carries at least one Pomodoro when the estimate was used up', () {
+      final (:offer, :records) = leftOpen(3);
+
+      expect(
+        progress(
+          tasks: [offer.taskAt(1).copyWith(id: 9)],
+          records: records,
+        ).goal,
+        1,
       );
     });
   });

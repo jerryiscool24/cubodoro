@@ -355,5 +355,13 @@
     "placeholders": {
       "count": {"type": "int"}
     }
+  },
+  "intentionCarryOverHeading": "From earlier days",
+  "@intentionCarryOverHeading": {
+    "description": "Heading on Today's intention over the unfinished tasks from the last seven days; tapping one adds it to today."
+  },
+  "intentionCarryOverHint": "add to today",
+  "@intentionCarryOverHint": {
+    "description": "Screen-reader hint of an unfinished task from an earlier day on Today's intention: what tapping it does."
   }
 }

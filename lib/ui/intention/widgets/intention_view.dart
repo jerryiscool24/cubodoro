@@ -1,3 +1,4 @@
+import 'package:cubodoro/domain/models/carry_over.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/painters/tomato_painter.dart';
@@ -8,6 +9,9 @@ import 'package:provider/provider.dart';
 
 /// Today's intention: the screen where the user plans up to three tasks
 /// for the day, each with a title and an estimate of 1 to 4 Pomodoros.
+///
+/// Open tasks from the last seven days are offered under the plan while
+/// it has room; tapping one adds it to today.
 ///
 /// Every edit is stored at once through its own [IntentionViewModel]. Skip
 /// is always visible; Start focusing shows once a task is planned. Both
@@ -60,6 +64,15 @@ class _IntentionScreen extends StatelessWidget {
             for (final task in viewModel.tasks)
               _TaskRow(key: ValueKey(task.id), task: task),
             if (viewModel.canAdd) const _NewTaskField(),
+            if (viewModel.offers.isNotEmpty) ...[
+              const SizedBox(height: AppTheme.sheetPadding),
+              Text(
+                strings.intentionCarryOverHeading,
+                style: textTheme.titleSmall,
+              ),
+              for (final offer in viewModel.offers)
+                _CarryOverTile(key: ValueKey(offer.task.id), offer: offer),
+            ],
             if (viewModel.tasks.isNotEmpty) ...[
               const SizedBox(height: AppTheme.sheetPadding),
               FilledButton(
@@ -207,6 +220,30 @@ class _Tomato extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// An open task from an earlier day, with the Pomodoros left of it:
+/// tapping it adds it to today.
+class _CarryOverTile extends StatelessWidget {
+  const new({required this.offer, super.key});
+
+  final CarryOver offer;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return Semantics(
+      onTapHint: strings.intentionCarryOverHint,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        minTileHeight: AppTheme.minTapTarget,
+        title: Text(offer.task.title),
+        subtitle: Text(strings.intentionPomodoros(offer.estimate)),
+        trailing: const Icon(Icons.add),
+        onTap: () => context.read<IntentionViewModel>().carryOver(offer),
       ),
     );
   }
