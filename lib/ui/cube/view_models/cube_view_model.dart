@@ -257,8 +257,10 @@ class CubeViewModel extends ChangeNotifier {
   /// The cube was long-pressed: opens the active face's editor if
   /// [canEdit], leaving the face idle while it is edited (an arm is
   /// cancelled, a finished session cleared). Does nothing otherwise, as on
-  /// the Clock face.
+  /// the Clock face, where it asks for the settings sheet instead
+  /// ([settingsRequested]).
   void longPress() {
+    if (canOpenSettings) return _settingsRequested.add(null);
     if (!canEdit) return;
     _rearmAfterEdit = _timer.state is TimerArming;
     _timer.arm(null);
@@ -393,6 +395,7 @@ class CubeViewModel extends ChangeNotifier {
     _controller.dispose();
     _timer.dispose();
     unawaited(_landed.close());
+    unawaited(_settingsRequested.close());
     super.dispose();
   }
 
@@ -485,7 +488,20 @@ class CubeViewModel extends ChangeNotifier {
     }
   }
 
-  // Daily goal (#22): set from the settings sheet.
+  // Settings (#22): a long-press on the Clock face opens the settings sheet.
+
+  final _settingsRequested = StreamController<void>.broadcast();
+
+  /// Fires each time a long-press asks for the settings sheet.
+  Stream<void> get settingsRequested => _settingsRequested.stream;
+
+  /// Whether a long-press would ask for the settings sheet: the Clock face
+  /// is in front and the cube is at rest.
+  bool get canOpenSettings =>
+      acceptsInput &&
+      _drag == null &&
+      _editing == null &&
+      activeFace == FaceSlot.clock;
 
   int _dailyGoal = SettingsRepository.defaultDailyGoal;
 
