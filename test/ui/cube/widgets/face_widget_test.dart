@@ -423,4 +423,67 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
     expect(painterOf<SegmentRingPainter>(tester).glow, closeTo(0, 0.01));
   });
+
+  group('with Reduce Motion on, a face counting down', () {
+    setUp(() {
+      TestWidgetsFlutterBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+    });
+    tearDown(
+      () => TestWidgetsFlutterBinding.instance.platformDispatcher
+          .clearAccessibilityFeaturesTestValue(),
+    );
+
+    /// A 25-minute face counting down with [time] left.
+    FaceWidget countingDown(ValueListenable<double> lit, Duration time) =>
+        FaceWidget(
+          label: '25',
+          size: _size,
+          ringColor: _red,
+          time: time,
+          ringLit: lit,
+          countingDown: true,
+          lastMinute: time <= AppTheme.lastMinute,
+        );
+
+    testWidgets('does not pulse its ring', (tester) async {
+      final lit = ValueNotifier<double>(0.5);
+      addTearDown(lit.dispose);
+      await pumpFace(
+        tester,
+        countingDown(lit, const Duration(minutes: 12, seconds: 30)),
+      );
+
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(painterOf<SegmentRingPainter>(tester).glow, isNull);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('does not pulse its digits in the last minute, though the '
+        'ring still turns warm', (tester) async {
+      final lit = ValueNotifier<double>(42 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(tester, countingDown(lit, const Duration(seconds: 42)));
+      final digits = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.painter is SevenSegmentPainter,
+      );
+      final rest = tester.getRect(digits).width;
+
+      await pumpFace(tester, countingDown(lit, const Duration(seconds: 41)));
+      await tester.pump(AppTheme.lastMinutePulse ~/ 2);
+
+      expect(tester.getRect(digits).width, rest);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(
+        painterOf<SegmentRingPainter>(tester).color,
+        AppTheme.lastMinuteRingColor,
+      );
+    });
+  });
 }
