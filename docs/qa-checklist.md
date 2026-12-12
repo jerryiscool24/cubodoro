@@ -82,6 +82,11 @@ permission prompts appear. Tip: edit nothing; use the 5-minute face to keep runs
 8. Start a session, swipe the app away (kill it), relaunch before the end: no notification fires
    at the old end (it is cancelled on launch).
 9. Relaunch and start a session: no permission prompt appears again.
+10. Flip to a face and lock the phone within 1.5 s, while it is still arming: the notification
+    still arrives at the end.
+11. Android 12+: start a first session with exact alarms denied, allow them in Settings, return to
+    the app: the notification now arrives on time.
+12. Start a session, then restart the phone: no notification arrives for that session.
 
 - [ ] Permission is requested on the first session start, not at launch, and only once
 - [ ] iOS: notification arrives on time with the phone locked
@@ -94,6 +99,10 @@ permission prompts appear. Tip: edit nothing; use the 5-minute face to keep runs
 - [ ] Stopping a session cancels its pending notification
 - [ ] A notification scheduled before the app was killed is cancelled on the next launch
 - [ ] A session ending with the app open chimes and vibrates, with no duplicate notification sound
+- [ ] iOS: a session ending with the app open shows no banner
+- [ ] Locking the phone while a face is still arming still delivers the end notification
+- [ ] Android 12+: allowing exact alarms after the first start makes the running session exact on return
+- [ ] Restarting the phone mid-session leaves no notification for that session
 
 ## Reduce Motion
 
@@ -110,4 +119,5 @@ _Checks added as UI lands (M1 onwards). Test with VoiceOver and TalkBack._
 - [ ] Each face reads its label, e.g. "25 minute focus, 24 minutes 13 seconds left"
 - [ ] Flip actions are available as custom actions
 - [ ] Every interactive element has a label and a tap target of at least 48x48
+- [ ] The running face reads "Pause timer" and the paused face "Resume timer", and activating it works
 - [ ] Colour is never the only signal
