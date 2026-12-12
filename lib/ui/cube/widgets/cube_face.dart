@@ -1,4 +1,5 @@
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
@@ -132,7 +133,8 @@ class _TimedFace extends StatelessWidget {
   }
 }
 
-/// [face] drawn as a [FaceWidget] showing [time].
+/// [face] drawn as a [FaceWidget] showing [time], and whether it times
+/// focus or a break.
 class _DurationFace extends StatelessWidget {
   const new({
     required this.face,
@@ -158,6 +160,10 @@ class _DurationFace extends StatelessWidget {
     size: size,
     ringColor: Color(face.ringColor),
     time: time,
+    kind: switch (face.kind) {
+      FaceKind.focus => AppLocalizations.of(context).faceKindFocus,
+      FaceKind.breakTime => AppLocalizations.of(context).faceKindBreak,
+    },
     ringLit: ringLit,
     status: status,
     phase: phase,

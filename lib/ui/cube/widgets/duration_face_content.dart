@@ -138,7 +138,6 @@ class _Readout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final size = face.size;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -162,20 +161,33 @@ class _Readout extends StatelessWidget {
           ],
         ),
         SizedBox(height: size * AppTheme.faceCaptionGapFraction),
-        SizedBox(
-          width: size * AppTheme.faceDigitsWidthFraction,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              face.label,
-              maxLines: 1,
-              style: AppTheme.faceCaptionStyle(colors, size),
-            ),
-          ),
-        ),
+        _Caption(face.label, size: size),
+        if (face.kind case final kind?) _Caption(kind, size: size),
       ],
     );
   }
+}
+
+/// [text] in caption type under a duration face's digits, on a cube of
+/// edge [size], shrunk to fit as wide as the digits.
+class _Caption extends StatelessWidget {
+  const new(this.text, {required this.size});
+
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size * AppTheme.faceDigitsWidthFraction,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: AppTheme.faceCaptionStyle(Theme.of(context).colorScheme, size),
+      ),
+    ),
+  );
 }
 
 /// [status] in caption type above a duration [face]'s digits, fading out

@@ -16,6 +16,14 @@
       "goal": {"type": "int"}
     }
   },
+  "faceKindFocus": "focus",
+  "@faceKindFocus": {
+    "description": "Shown under a focus face's label, so focus and break faces differ by more than their ring colour."
+  },
+  "faceKindBreak": "break",
+  "@faceKindBreak": {
+    "description": "Shown under a break face's label, so focus and break faces differ by more than their ring colour."
+  },
   "timerStarting": "starting",
   "@timerStarting": {
     "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."

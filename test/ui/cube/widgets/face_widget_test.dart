@@ -146,6 +146,33 @@ void main() {
       }
     });
 
+    testWidgets('shows its kind under its label, inside the ring', (
+      tester,
+    ) async {
+      await pumpFace(
+        tester,
+        const FaceWidget(
+          label: '25',
+          size: faceSize,
+          ringColor: faceRed,
+          time: Duration(minutes: 25),
+          kind: 'focus',
+        ),
+      );
+
+      final ring = tester.getRect(findPainter<SegmentRingPainter>());
+      final label = tester.getRect(find.text('25'));
+      final kind = tester.getRect(find.text('focus'));
+      expect(kind.top, greaterThanOrEqualTo(label.bottom));
+      expect(kind.center.dx, closeTo(ring.center.dx, 0.5));
+      final innerRadius =
+          ring.shortestSide / 2 -
+          ring.shortestSide * SegmentRingPainter.thicknessFraction;
+      for (final corner in [kind.bottomLeft, kind.bottomRight]) {
+        expect((corner - ring.center).distance, lessThan(innerRadius));
+      }
+    });
+
     testWidgets('keeps its label inside the ring, below the digits', (
       tester,
     ) async {

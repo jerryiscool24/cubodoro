@@ -10,7 +10,8 @@ import 'package:material_ui/material_ui.dart';
 /// The Clock face shows its [label], above today's rounds as dots if given
 /// [dailyRounds]. A duration face (one with a
 /// [ringColor]) shows [time] as MM:SS in seven-segment digits inside a
-/// 24-segment ring of its colour, with its [label] underneath.
+/// 24-segment ring of its colour, with its [label] underneath and its
+/// [kind] under that, so focus and break faces differ by more than colour.
 ///
 /// A face being timed passes [ringLit], which lights its ring and repaints
 /// only the ring as it changes, and may show a [status] above the digits
@@ -38,6 +39,7 @@ class FaceWidget extends StatelessWidget {
     required this.size,
     this.ringColor,
     this.time,
+    this.kind,
     this.ringLit,
     this.status,
     this.phase = const FaceStill(),
@@ -60,6 +62,10 @@ class FaceWidget extends StatelessWidget {
 
   /// The time a duration face shows, or null for the Clock face.
   final Duration? time;
+
+  /// A word for what a duration face times, such as "focus", shown under
+  /// its [label]; nothing when null.
+  final String? kind;
 
   /// How much of a duration face's ring is lit, 0 to 1; unlit when null.
   final ValueListenable<double>? ringLit;
