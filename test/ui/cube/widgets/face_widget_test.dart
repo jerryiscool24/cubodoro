@@ -4,6 +4,7 @@ import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'face_widget_harness.dart';
 
@@ -57,14 +58,14 @@ void main() {
         ),
       );
 
-      testWidgets("draws a dot per goal slot in the theme's text colour", (
-        tester,
-      ) async {
-        await pumpFace(tester, withRounds, theme: AppTheme.dark);
+      testWidgets('draws a dot per goal slot: rounds done in the tomato '
+          "accent, the rest in the theme's text colour", (tester) async {
+        await pumpFace(tester, withRounds);
 
         final dots = painterOf<DailyDotsPainter>(tester);
         expect((dots.rounds, dots.goal), (3, 8));
-        expect(dots.color, AppTheme.dark.colorScheme.onSurface);
+        expect(dots.doneColor, const Color(0xFFFF6A3D));
+        expect(dots.color, AppTheme.theme.colorScheme.onSurface);
       });
 
       testWidgets('puts the dots below the label, inside the corners', (
@@ -129,21 +130,13 @@ void main() {
       expect(ring.trackColor.a, lessThan(1));
     });
 
-    testWidgets("draws its digits in the theme's text colour, light and "
-        'dark', (tester) async {
-      for (final theme in [AppTheme.light, AppTheme.dark]) {
-        await pumpFace(
-          tester,
-          durationFace('25', const Duration(minutes: 25)),
-          theme: theme,
-        );
-        await tester.pumpAndSettle(); // MaterialApp animates theme changes.
+    testWidgets("draws its digits in the theme's text colour", (tester) async {
+      await pumpFace(tester, durationFace('25', const Duration(minutes: 25)));
 
-        expect(
-          painterOf<SevenSegmentPainter>(tester).color,
-          theme.colorScheme.onSurface,
-        );
-      }
+      expect(
+        painterOf<SevenSegmentPainter>(tester).color,
+        AppTheme.theme.colorScheme.onSurface,
+      );
     });
 
     testWidgets('shows its kind under its label, inside the ring', (

@@ -37,3 +37,20 @@ flutter:
     # Placeholder session-end chime, generated (two decaying sine tones);
     # swap the file to change the sound.
     - assets/audio/chime.wav
+    # The fonts' SIL Open Font License texts, shown on the licence page
+    # (lib/ui/core/fonts.dart).
+    - assets/fonts/space_grotesk/OFL.txt
+    - assets/fonts/inter/OFL.txt
+
+  # Bundled so text renders offline; nothing is fetched at runtime. Both are
+  # the variable fonts from github.com/google/fonts (ofl/spacegrotesk,
+  # ofl/inter), which carries no static TTFs for them: one file covers every
+  # weight. Renamed from SpaceGrotesk[wght].ttf and Inter[opsz,wght].ttf to
+  # keep brackets out of asset keys.
+  fonts:
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/space_grotesk/SpaceGrotesk-Variable.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Variable.ttf

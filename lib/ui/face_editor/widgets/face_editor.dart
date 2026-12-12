@@ -12,7 +12,8 @@ import 'package:provider/provider.dart';
 ///
 /// Calls [onDone] with the stored face once saved, or with null on cancel.
 /// Its text scales with the system text size, scrolling within the face
-/// when it no longer fits, and every control is at least 48 x 48.
+/// when it no longer fits, and every control is at least 44 x 44 (48 x 48
+/// on Android).
 class FaceEditor extends StatelessWidget {
   /// Creates an editor for [face] on a cube of edge [size].
   const new({
@@ -273,7 +274,7 @@ class _ColourChoices extends StatelessWidget {
             child: InkResponse(
               onTap: () => editor.setRingColor(colour),
               child: SizedBox.square(
-                dimension: AppTheme.minTapTarget,
+                dimension: AppTheme.swatchTarget,
                 child: Center(
                   child: CircleAvatar(
                     radius: AppTheme.swatchRadius,

@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 /// The root widget: exposes [providers] to the tree and opens on the cube
-/// screen with the light or dark theme.
+/// screen in the app theme.
 class CubodoroApp extends StatelessWidget {
   /// Creates the app with the dependencies built by the composition root.
   const new({required this.providers, super.key});
@@ -20,8 +20,7 @@ class CubodoroApp extends StatelessWidget {
       providers: providers,
       child: MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
+        theme: AppTheme.theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const CubeView(),
