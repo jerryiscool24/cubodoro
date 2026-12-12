@@ -94,6 +94,14 @@ class TimerController extends ChangeNotifier {
     );
   }
 
+  /// The cube started to move off an arming face: cancels the arm, so no
+  /// session starts. Returns whether there was an arm to cancel.
+  bool cancelArm() {
+    if (_state is! TimerArming) return false;
+    _set(const TimerIdle(), now: _clock.now());
+    return true;
+  }
+
   /// Pauses a running session, or resumes a paused one with the time it
   /// had left. Does nothing otherwise.
   void togglePause() {

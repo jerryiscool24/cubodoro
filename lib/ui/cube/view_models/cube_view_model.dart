@@ -75,6 +75,10 @@ class CubeViewModel extends ChangeNotifier {
   FlipAxis? _landedAxis;
   bool _disposed = false;
 
+  /// Whether the drag in progress cancelled an arm, to re-arm the face if
+  /// the cube springs back onto it.
+  bool _armCancelled = false;
+
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
 
@@ -128,8 +132,12 @@ class CubeViewModel extends ChangeNotifier {
 
   /// A finger touched down on a cube of edge [cubeSize] logical px. Ignored,
   /// along with the rest of that drag, while the cube is snapping.
+  ///
+  /// Cancels an arm at once, so a swipe that lands after the arm would have
+  /// ended does not start a session on the face it leaves.
   void dragStart({required double cubeSize}) {
     if (!acceptsInput) return;
+    _armCancelled = _timer.cancelArm();
     _dragging = true;
     _cubeSize = cubeSize;
     _travel = Offset.zero;
@@ -161,6 +169,7 @@ class CubeViewModel extends ChangeNotifier {
     final direction = turn.direction;
     if (axis == null || direction == null) {
       _setTurn(CubeGestureRules.rest);
+      _rearm();
       return;
     }
     final speed = direction.towards(CubeGestureRules.alongAxis(axis, velocity));
@@ -185,12 +194,14 @@ class CubeViewModel extends ChangeNotifier {
     _dragging = false;
     _axis = null;
     _setTurn(CubeGestureRules.rest);
+    _rearm();
   }
 
   /// Snaps the cube a quarter-turn in [direction] and lands on the new face,
   /// as a released swipe would. Ignored while the cube is snapping.
   void flip(FlipDirection direction) {
     if (!acceptsInput || _dragging) return;
+    _timer.cancelArm();
     unawaited(_snap(direction, from: 0, to: 1));
   }
 
@@ -219,7 +230,10 @@ class CubeViewModel extends ChangeNotifier {
       await _controller
           .animateWith(_motion.snap(from: from, to: to, velocity: velocity))
           .orCancel;
-      if (to == 0) return;
+      if (to == 0) {
+        _rearm();
+        return;
+      }
       _land(direction);
       _phase = _Phase.squashing;
       _controller.value = 0;
@@ -246,8 +260,17 @@ class CubeViewModel extends ChangeNotifier {
     }
   }
 
+  /// The cube came back to rest on the face it left: arms it again if the
+  /// drag cancelled its arm.
+  void _rearm() {
+    if (!_armCancelled) return;
+    _armCancelled = false;
+    _timer.arm(faceIn(activeFace));
+  }
+
   /// Commits the flip in [direction]: the new face is active and upright.
   void _land(FlipDirection direction) {
+    _armCancelled = false;
     _orientation = _orientation.flip(direction);
     _landedAxis = direction.axis;
     _turn = CubeGestureRules.rest;
