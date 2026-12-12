@@ -36,6 +36,7 @@ class ClockFaceContent extends StatelessWidget {
         label,
         textAlign: TextAlign.center,
         style: TextStyle(
+          fontFamily: AppTheme.headingFont,
           fontSize: size * AppTheme.faceLabelFraction,
           fontWeight: AppTheme.faceFontWeight,
           color: ink,
@@ -84,6 +85,7 @@ class _Dots extends StatelessWidget {
             rounds: rounds.rounds,
             goal: rounds.goal,
             color: color,
+            doneColor: AppTheme.completedRoundColor,
           ),
         ),
       ),

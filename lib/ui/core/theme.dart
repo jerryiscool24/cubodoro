@@ -2,19 +2,45 @@ import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The single home of Cubodoro's colours, sizes and timings, with light and
-/// dark variants.
+/// The single home of Cubodoro's colours, type, shapes, sizes and timings:
+/// the Phase 2 design language, as one dark theme.
 ///
 /// Widgets read values from here instead of using literal numbers or colours.
 abstract final class AppTheme {
-  /// Brand seed colour the light and dark colour schemes are derived from.
-  static const Color seed = Color(0xFF3D5AFE);
+  /// The near-black ground behind everything.
+  static const Color ground = Color(0xFF0E0F12);
 
-  /// Background behind the cube in the light theme.
-  static const Color lightBackground = Color(0xFFF5F5F7);
+  /// Sheets, cards and cube faces, one step up from the [ground].
+  static const Color sheet = Color(0xFF17191D);
 
-  /// Background behind the cube in the dark theme.
-  static const Color darkBackground = Color(0xFF101114);
+  /// Dividers, outlines and the edges of sheets.
+  static const Color hairline = Color(0xFF2A2D33);
+
+  /// The tomato accent, used only for the primary action, the current
+  /// selection and completed-Pomodoro dots.
+  static const Color accent = Color(0xFFFF6A3D);
+
+  /// A completed Pomodoro in today's dots.
+  static const Color completedRoundColor = accent;
+
+  /// Text and icons on the [ground] and on [sheet]s.
+  static const Color ink = Color(0xFFF2F3F5);
+
+  /// Secondary text and icons: captions, hints, unselected controls.
+  static const Color mutedInk = Color(0xFF9EA2AA);
+
+  /// The font family of headings and numbers in the UI, bundled in
+  /// `assets/fonts/space_grotesk`.
+  static const String headingFont = 'Space Grotesk';
+
+  /// The font family of body text, bundled in `assets/fonts/inter`.
+  static const String bodyFont = 'Inter';
+
+  /// The corner radius of a card or sheet.
+  static const double cardRadius = 16;
+
+  /// The corner radius of a button.
+  static const double buttonRadius = 12;
 
   /// Perspective entry of the cube's `Matrix4`: how strongly nearer parts of
   /// the cube look bigger.
@@ -64,6 +90,7 @@ abstract final class AppTheme {
   /// edge [size].
   static TextStyle faceCaptionStyle(ColorScheme scheme, double size) =>
       TextStyle(
+        fontFamily: headingFont,
         fontSize: size * faceCaptionFraction,
         fontWeight: faceFontWeight,
         color: scheme.onSurfaceVariant,
@@ -161,15 +188,21 @@ abstract final class AppTheme {
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);
 
-  /// The smallest tap target, in logical px, on each side.
-  static const double minTapTarget = 48;
+  /// The smallest tap target, in logical px, on each side: the design
+  /// language's floor, which every button theme enforces.
+  static const double minTapTarget = 44;
+
+  /// The tap target of a ring colour swatch in the face editor: Android's
+  /// 48 x 48, above the [minTapTarget] floor, as Material's own controls
+  /// are on Android.
+  static const double swatchTarget = 48;
 
   /// The gap between groups of controls in the face editor.
   static const double editorGap = 8;
 
   /// The radius of a ring colour swatch in the face editor: well inside
-  /// its [minTapTarget].
-  static const double swatchRadius = minTapTarget * 0.35;
+  /// its [swatchTarget].
+  static const double swatchRadius = swatchTarget * 0.35;
 
   /// The tick on the chosen ring colour swatch, light on every palette
   /// colour.
@@ -178,19 +211,111 @@ abstract final class AppTheme {
   /// How far the settings sheet's content keeps in from its edges.
   static const double sheetPadding = 16;
 
-  /// Light theme for the whole app.
-  static ThemeData get light => _build(Brightness.light, lightBackground);
-
-  /// Dark theme for the whole app.
-  static ThemeData get dark => _build(Brightness.dark, darkBackground);
-
-  static ThemeData _build(Brightness brightness, Color background) {
-    return ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: seed,
-        brightness: brightness,
+  /// The theme of the whole app.
+  static ThemeData get theme {
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: accent,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: accent,
+          onPrimary: ground,
+          surface: sheet,
+          onSurface: ink,
+          onSurfaceVariant: mutedInk,
+          surfaceContainerLowest: ground,
+          surfaceContainerLow: sheet,
+          surfaceContainer: sheet,
+          surfaceContainerHigh: sheet,
+          surfaceContainerHighest: sheet,
+          outline: mutedInk,
+          outlineVariant: hairline,
+        );
+    final base = ThemeData(colorScheme: scheme, fontFamily: bodyFont);
+    final text = base.textTheme;
+    TextStyle? heading(TextStyle? style) =>
+        style?.copyWith(fontFamily: headingFont);
+    return base.copyWith(
+      scaffoldBackgroundColor: ground,
+      canvasColor: ground,
+      dividerColor: hairline,
+      textTheme: text.copyWith(
+        displayLarge: heading(text.displayLarge),
+        displayMedium: heading(text.displayMedium),
+        displaySmall: heading(text.displaySmall),
+        headlineLarge: heading(text.headlineLarge),
+        headlineMedium: heading(text.headlineMedium),
+        headlineSmall: heading(text.headlineSmall),
+        titleLarge: heading(text.titleLarge),
+        titleMedium: heading(text.titleMedium),
+        titleSmall: heading(text.titleSmall),
       ),
-      scaffoldBackgroundColor: background,
+      dividerTheme: const DividerThemeData(color: hairline),
+      cardTheme: const CardThemeData(
+        color: sheet,
+        shape: RoundedRectangleBorder(borderRadius: _cardCorners),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: sheet,
+        modalBackgroundColor: sheet,
+        dragHandleColor: hairline,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius)),
+        ),
+      ),
+      filledButtonTheme: const FilledButtonThemeData(
+        style: ButtonStyle(minimumSize: _minimumSize, shape: _buttonShape),
+      ),
+      textButtonTheme: const TextButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: _minimumSize,
+          shape: _buttonShape,
+          foregroundColor: WidgetStatePropertyAll(ink),
+        ),
+      ),
+      outlinedButtonTheme: const OutlinedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: _minimumSize,
+          shape: _buttonShape,
+          foregroundColor: WidgetStatePropertyAll(ink),
+          side: WidgetStatePropertyAll(BorderSide(color: hairline)),
+        ),
+      ),
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(minimumSize: _minimumSize),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: _minimumSize,
+          shape: _buttonShape,
+          side: const WidgetStatePropertyAll(BorderSide(color: hairline)),
+          backgroundColor: _whenSelected(accent, null),
+          foregroundColor: _whenSelected(ground, ink),
+          iconColor: _whenSelected(ground, ink),
+        ),
+      ),
     );
   }
+
+  static const BorderRadius _cardCorners = BorderRadius.all(
+    Radius.circular(cardRadius),
+  );
+
+  static const WidgetStatePropertyAll<Size> _minimumSize =
+      WidgetStatePropertyAll(Size.square(minTapTarget));
+
+  static const WidgetStatePropertyAll<OutlinedBorder> _buttonShape =
+      WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(buttonRadius)),
+        ),
+      );
+
+  /// [selected] for a selected control, [otherwise] for the rest.
+  static WidgetStateProperty<Color?> _whenSelected(
+    Color selected,
+    Color? otherwise,
+  ) => WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? selected : otherwise,
+  );
 }

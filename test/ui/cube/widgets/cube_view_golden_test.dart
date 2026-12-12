@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/helpers.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('cube screen matches its golden', (tester) async {
     tester.view
       ..physicalSize = const Size(390, 844)

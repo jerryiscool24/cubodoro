@@ -11,19 +11,16 @@ const faceSize = 200.0;
 /// The ring colour of the duration faces under test.
 const faceRed = Color(0xFFEF5350);
 
-/// Pumps [face] alone, [faceSize] square, in [theme] (light by default).
-Future<void> pumpFace(
-  WidgetTester tester,
-  FaceWidget face, {
-  ThemeData? theme,
-}) => tester.pumpWidget(
-  MaterialApp(
-    theme: theme ?? AppTheme.light,
-    home: Center(
-      child: SizedBox.square(dimension: faceSize, child: face),
-    ),
-  ),
-);
+/// Pumps [face] alone, [faceSize] square, in the app theme.
+Future<void> pumpFace(WidgetTester tester, FaceWidget face) =>
+    tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.theme,
+        home: Center(
+          child: SizedBox.square(dimension: faceSize, child: face),
+        ),
+      ),
+    );
 
 /// An idle duration face labelled [label] showing [time].
 FaceWidget durationFace(String label, Duration time) =>
