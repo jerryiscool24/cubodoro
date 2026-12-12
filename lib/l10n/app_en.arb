@@ -8,6 +8,14 @@
   "@clockFace": {
     "description": "Placeholder label on the cube's Clock face, until it shows the time."
   },
+  "clockDailyRounds": "{rounds} of {goal} focus {goal, plural, =1{round} other{rounds}} today",
+  "@clockDailyRounds": {
+    "description": "Screen-reader label for the dots on the Clock face: focus rounds completed today against the daily goal.",
+    "placeholders": {
+      "rounds": {"type": "int"},
+      "goal": {"type": "int"}
+    }
+  },
   "timerStarting": "starting",
   "@timerStarting": {
     "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."
