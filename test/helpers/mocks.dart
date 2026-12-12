@@ -1,5 +1,6 @@
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Shared mocktail mocks for services. Add one per platform service as it
 // lands (notifications, alerts, prefs) so every test stubs the same type.
@@ -8,3 +9,15 @@ import 'package:mocktail/mocktail.dart';
 ///
 /// Prefer `FakeClock` when a test only needs to control time.
 class MockClock extends Mock implements Clock;
+
+/// A mocktail [SharedPreferencesAsync], so tests never touch the platform.
+///
+/// Use `emptyPrefs()` for one that has nothing stored.
+class MockSharedPreferencesAsync extends Mock implements SharedPreferencesAsync;
+
+/// Preferences with nothing stored, as on a fresh install.
+MockSharedPreferencesAsync emptyPrefs() {
+  final prefs = MockSharedPreferencesAsync();
+  when(() => prefs.getString(any())).thenAnswer((_) async => null);
+  return prefs;
+}

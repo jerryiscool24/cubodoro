@@ -14,6 +14,24 @@ abstract final class AppTheme {
   /// Background behind the cube in the dark theme.
   static const Color darkBackground = Color(0xFF101114);
 
+  /// Perspective entry of the cube's `Matrix4`: how strongly nearer parts of
+  /// the cube look bigger.
+  static const double cubePerspective = 0.0012;
+
+  /// The cube's edge as a fraction of the screen's shorter side, so it fills
+  /// a phone and scales up on tablets.
+  static const double cubeScreenFraction = 0.8;
+
+  /// Corner radius of a cube face, as a fraction of the cube's edge.
+  static const double faceCornerFraction = 0.08;
+
+  /// Width of a duration face's ring outline, as a fraction of the cube's
+  /// edge.
+  static const double faceRingFraction = 0.02;
+
+  /// Height of a face's label, as a fraction of the cube's edge.
+  static const double faceLabelFraction = 0.28;
+
   /// Spring snap to the nearest face after a drag is released.
   static const Duration snapDuration = Duration(milliseconds: 450);
 
