@@ -46,7 +46,8 @@ import 'package:flutter/foundation.dart';
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over.
 class CubeViewModel extends ChangeNotifier {
-  /// Creates the view model and starts loading the faces and settings.
+  /// Creates the view model and starts loading the faces and settings,
+  /// loading them again each time [dataReplaced] fires (after an import).
   new({
     required FacesRepository facesRepository,
     required Haptics haptics,
@@ -56,6 +57,7 @@ class CubeViewModel extends ChangeNotifier {
     required SettingsRepository settingsRepository,
     required SessionRepository sessionRepository,
     CubeMotion motion = CubeMotion.standard,
+    Stream<void>? dataReplaced,
   }) : _timer = TimerController(
          clock: clock,
          notifications: notifications,
@@ -83,6 +85,7 @@ class CubeViewModel extends ChangeNotifier {
     _stoppedLogging = _timer.stopped.listen(_onStopped);
     _progress.addListener(notifyListeners);
     _autoCycle.addListener(notifyListeners);
+    _reloading = dataReplaced?.listen((_) => _reload());
   }
 
   late final CubeFaces _faces;
@@ -92,6 +95,7 @@ class CubeViewModel extends ChangeNotifier {
   final AutoCycle _autoCycle;
   final Clock _clock;
   late final StreamSubscription<Session> _stoppedLogging;
+  late final StreamSubscription<void>? _reloading;
   final _settingsRequested = StreamController<void>.broadcast();
 
   /// The last finished session seen, so each is acted on once.
@@ -229,6 +233,14 @@ class CubeViewModel extends ChangeNotifier {
   /// and refills. A focus session, which so counts as one of today's
   /// rounds, also rolls the cube with auto cycle on to the break face it
   /// picks once the hop is over.
+  /// Loads the faces, today's rounds, the goal and auto cycle again, as
+  /// after an import replaced them.
+  void _reload() {
+    unawaited(_faces.reload());
+    unawaited(_progress.reload());
+    unawaited(_autoCycle.reload());
+  }
+
   Future<void> _onFinished(TimerFinished finish) async {
     final session = finish.session;
     unawaited(
@@ -310,6 +322,7 @@ class CubeViewModel extends ChangeNotifier {
     _turner.dispose();
     _faces.dispose();
     unawaited(_stoppedLogging.cancel());
+    unawaited(_reloading?.cancel());
     _timer.dispose();
     _progress.dispose();
     _autoCycle.dispose();

@@ -28,4 +28,8 @@ abstract interface class FileShareService {
   /// [origin] is the area, in global coordinates, of the control that asked
   /// for the share; on iPad the sheet points at it.
   Future<void> shareFile(FileData file, {Rect? origin});
+
+  /// Opens the system file picker and reads the file the user picks.
+  /// Completes with null if they pick none.
+  Future<FileData?> pickFile();
 }

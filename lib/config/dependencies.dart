@@ -85,6 +85,7 @@ List<SingleChildWidget> buildProviders({
         database: context.read<DatabaseService>(),
         clock: context.read<Clock>(),
       ),
+      dispose: (_, backups) => backups.dispose(),
     ),
     Provider<BackupViewModel>(
       create: (context) => BackupViewModel(
@@ -108,6 +109,7 @@ List<SingleChildWidget> buildProviders({
         alerts: context.read<Alerts>(),
         settingsRepository: context.read<SettingsRepository>(),
         sessionRepository: context.read<SessionRepository>(),
+        dataReplaced: context.read<BackupRepository>().restored,
       ),
     ),
   ];

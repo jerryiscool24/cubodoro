@@ -180,6 +180,46 @@
   "@settingsExportFailed": {
     "description": "Message shown when the export file could not be written or handed to the share sheet."
   },
+  "settingsImport": "Import",
+  "@settingsImport": {
+    "description": "Settings button that replaces all the app's data with a backup file the user picks."
+  },
+  "settingsImportDetail": "Restore your data from a backup file",
+  "@settingsImportDetail": {
+    "description": "Explanation under the Import button in settings."
+  },
+  "importConfirmTitle": "Replace your data?",
+  "@importConfirmTitle": {
+    "description": "Title of the dialog asking before an import replaces the app's data."
+  },
+  "importConfirmBody": "Everything in Cubodoro on this phone is replaced by the backup. This can't be undone.",
+  "@importConfirmBody": {
+    "description": "Body of the dialog asking before an import replaces the app's data."
+  },
+  "importConfirmCancel": "Cancel",
+  "@importConfirmCancel": {
+    "description": "Dialog button that keeps the current data and imports nothing."
+  },
+  "importConfirmReplace": "Replace",
+  "@importConfirmReplace": {
+    "description": "Dialog button that replaces the app's data with the backup."
+  },
+  "settingsImportDone": "Backup imported",
+  "@settingsImportDone": {
+    "description": "Message shown when a backup replaced the app's data."
+  },
+  "settingsImportNewer": "This backup is from a newer version of Cubodoro. Update the app, then try again.",
+  "@settingsImportNewer": {
+    "description": "Message shown when the picked backup was written by a newer version of the app, which this one cannot read. Nothing changed."
+  },
+  "settingsImportNotABackup": "This file isn't a Cubodoro backup, or it's damaged. Nothing was changed.",
+  "@settingsImportNotABackup": {
+    "description": "Message shown when the picked file is not a Cubodoro backup or is damaged. Nothing changed."
+  },
+  "settingsImportFailed": "Couldn't open the file",
+  "@settingsImportFailed": {
+    "description": "Message shown when the file picker failed to open or the picked file could not be read."
+  },
   "settingsDataOnDevice": "Deleting the app deletes your data",
   "@settingsDataOnDevice": {
     "description": "Note in the settings Data section: data lives only on this device, so the user should export before deleting the app."
