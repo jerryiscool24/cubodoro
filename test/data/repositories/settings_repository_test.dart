@@ -28,9 +28,8 @@ void main() {
     });
 
     test('falls back to on when storage fails', () async {
-      when(
-        () => prefs.getBool('autoCycle'),
-      ).thenThrow(PlatformException(code: 'io'));
+      when(() => prefs.getBool('autoCycle'))
+          .thenThrow(PlatformException(code: 'io'));
 
       expect(await repository.loadAutoCycle(), isTrue);
     });
