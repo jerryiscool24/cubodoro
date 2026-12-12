@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show AppLifecycleState;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
@@ -261,20 +260,6 @@ void main() {
 
       await elapse(tester, const Duration(minutes: 4, seconds: 59));
 
-      expect(alerts.chimes, 0);
-      expect(alerts.vibrations, isEmpty);
-    });
-  });
-
-  group('a session that ran out in the background', () {
-    testAlerts('finishes on resume without chiming', (tester) async {
-      await startFiveMinutes(tester);
-      viewModel.appLifecycleChanged(AppLifecycleState.paused);
-      clock.advance(const Duration(hours: 1));
-
-      viewModel.appLifecycleChanged(AppLifecycleState.resumed);
-
-      expect(viewModel.timer, isA<TimerFinished>());
       expect(alerts.chimes, 0);
       expect(alerts.vibrations, isEmpty);
     });

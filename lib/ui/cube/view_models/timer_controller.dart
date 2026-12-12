@@ -53,6 +53,10 @@ class TimerController extends ChangeNotifier {
   TimerState _state = const TimerIdle();
   bool _inBackground = false;
   bool _permissionAsked = false;
+
+  /// Whether a notification is pending for the session the current arm
+  /// will start, scheduled because the app left the foreground mid-arm.
+  bool _armNotified = false;
   bool _disposed = false;
 
   /// Where the timer is: idle, arming a face, or running, paused or
@@ -119,19 +123,32 @@ class TimerController extends ChangeNotifier {
   /// The app moved to lifecycle [state].
   ///
   /// Any state but [AppLifecycleState.resumed] puts the timer in the
-  /// background: its ticker stops, so nothing runs in the user's pocket. On
-  /// resume the timer is recomputed from the [Clock], finishing a session
-  /// whose end passed while away, and the ticker restarts if still live.
+  /// background: its ticker stops, so nothing runs in the user's pocket.
+  /// An arm left mid-way completes on the [Clock] all the same, so its
+  /// session's notification is scheduled now.
+  ///
+  /// On resume the timer is recomputed from the [Clock], finishing a
+  /// session whose end passed while away, and the ticker restarts if still
+  /// live. A session still running has its notification rescheduled, which
+  /// upgrades it to an exact alarm if the user allowed one while away.
   void appLifecycleChanged(AppLifecycleState state) {
     final background = state != AppLifecycleState.resumed;
     if (background == _inBackground) return;
     _inBackground = background;
     if (background) {
       _ticker.stop();
+      if (_state case final TimerArming arming) {
+        _armNotified = true;
+        unawaited(_notifications.scheduleSessionEnd(arming.start()));
+      }
     } else {
+      final wasRunning = _state is TimerRunning;
       // A session that ran out while away has already been notified.
       _sync(alert: false);
       _updateTicker();
+      if (_state case TimerRunning(:final session) when wasRunning) {
+        unawaited(_scheduleEnd(session));
+      }
     }
   }
 
@@ -175,12 +192,21 @@ class TimerController extends ChangeNotifier {
   /// from [previous] to [next], and, if [alert], chimes and vibrates for a
   /// session that just finished.
   void _alertOn(TimerState previous, TimerState next, {required bool alert}) {
+    if (previous is TimerArming) {
+      final armNotified = _armNotified;
+      _armNotified = false;
+      if (armNotified && (next is TimerIdle || next is TimerArming)) {
+        // The arm scheduled for its session will never start it.
+        unawaited(_notifications.cancelSessionEnd());
+      }
+    }
     switch ((previous, next)) {
       case (TimerArming() || TimerPaused(), TimerRunning(:final session)):
         unawaited(_scheduleEnd(session));
       case (TimerRunning(), TimerPaused()):
         unawaited(_notifications.cancelSessionEnd());
-      case (TimerRunning(), TimerFinished(:final session)) when alert:
+      case (TimerArming() || TimerRunning(), TimerFinished(:final session))
+          when alert:
         // The chime takes over from the notification due now.
         unawaited(_notifications.cancelSessionEnd());
         unawaited(_alerts.playChime());
