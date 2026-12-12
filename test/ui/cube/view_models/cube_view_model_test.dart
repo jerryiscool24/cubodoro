@@ -1,5 +1,6 @@
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
@@ -7,7 +8,6 @@ import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/helpers.dart';
 
@@ -26,14 +26,18 @@ void main() {
     CubeMotion motion = CubeMotion.standard,
   }) {
     final model = CubeViewModel(
-      facesRepository: FacesRepository(prefs: prefs ?? emptyPrefs()),
+      facesRepository: FacesRepository(
+        database: deviceDatabase(prefs ?? emptyPrefs()),
+      ),
       haptics: haptics,
       clock: FakeClock(testNow),
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
-      settingsRepository: SettingsRepository(prefs: emptyPrefs()),
-      dailyStatsRepository: DailyStatsRepository(
-        prefs: memoryPrefs(),
+      settingsRepository: SettingsRepository(
+        database: deviceDatabase(emptyPrefs()),
+      ),
+      sessionRepository: SessionRepository(
+        database: deviceDatabase(memoryPrefs()),
         clock: FakeClock(testNow),
       ),
       motion: motion,
@@ -91,12 +95,11 @@ void main() {
   });
 
   testCube('shows the faces from the repository', (tester) async {
-    final prefs = MockSharedPreferencesAsync();
-    when(() => prefs.getString(any())).thenAnswer(
-      (_) async =>
+    final prefs = memoryPrefs({
+      Phase1Keys.faces:
           '[{"slot":"third","minutes":30,"label":"Deep work", '
           '"ringColor":4278190335,"kind":"focus"}]',
-    );
+    });
     final model = build(prefs: prefs);
 
     await tester.pump();

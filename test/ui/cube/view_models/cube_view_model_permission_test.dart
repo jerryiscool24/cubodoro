@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/timer/session.dart';
@@ -20,14 +20,18 @@ void main() {
   late CubeViewModel viewModel;
 
   CubeViewModel build({MockSharedPreferencesAsync? prefs}) => CubeViewModel(
-    facesRepository: FacesRepository(prefs: prefs ?? emptyPrefs()),
+    facesRepository: FacesRepository(
+      database: deviceDatabase(prefs ?? emptyPrefs()),
+    ),
     haptics: FakeHaptics(),
     clock: clock,
     notifications: notifications,
     alerts: alerts,
-    settingsRepository: SettingsRepository(prefs: emptyPrefs()),
-    dailyStatsRepository: DailyStatsRepository(
-      prefs: memoryPrefs(),
+    settingsRepository: SettingsRepository(
+      database: deviceDatabase(emptyPrefs()),
+    ),
+    sessionRepository: SessionRepository(
+      database: deviceDatabase(memoryPrefs()),
       clock: clock,
     ),
   );

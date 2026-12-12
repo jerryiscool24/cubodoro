@@ -1,7 +1,8 @@
 import 'dart:convert';
 
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
@@ -11,7 +12,6 @@ import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/helpers.dart';
 
@@ -30,14 +30,18 @@ void main() {
   final sessionStart = testNow.add(TimerArming.duration);
 
   CubeViewModel build({MockSharedPreferencesAsync? prefs}) => CubeViewModel(
-    facesRepository: FacesRepository(prefs: prefs ?? emptyPrefs()),
+    facesRepository: FacesRepository(
+      database: deviceDatabase(prefs ?? emptyPrefs()),
+    ),
     haptics: FakeHaptics(),
     clock: clock,
     notifications: notifications,
     alerts: alerts,
-    settingsRepository: SettingsRepository(prefs: emptyPrefs()),
-    dailyStatsRepository: DailyStatsRepository(
-      prefs: memoryPrefs(),
+    settingsRepository: SettingsRepository(
+      database: deviceDatabase(emptyPrefs()),
+    ),
+    sessionRepository: SessionRepository(
+      database: deviceDatabase(memoryPrefs()),
       clock: clock,
     ),
   );
@@ -227,7 +231,6 @@ void main() {
 /// Storage whose first face (a left flip from the Clock face) is a 1-minute
 /// focus face.
 MockSharedPreferencesAsync _focusFirstPrefs() {
-  final prefs = MockSharedPreferencesAsync();
   final focus = Face(
     slot: Face.defaults.first.slot,
     minutes: 1,
@@ -235,8 +238,8 @@ MockSharedPreferencesAsync _focusFirstPrefs() {
     ringColor: Face.defaults.first.ringColor,
     kind: FaceKind.focus,
   );
-  when(() => prefs.getString(any())).thenAnswer(
-    (_) async => jsonEncode([
+  return memoryPrefs({
+    Phase1Keys.faces: jsonEncode([
       {
         'slot': focus.slot.name,
         'minutes': focus.minutes,
@@ -245,6 +248,5 @@ MockSharedPreferencesAsync _focusFirstPrefs() {
         'kind': focus.kind.name,
       },
     ]),
-  );
-  return prefs;
+  });
 }

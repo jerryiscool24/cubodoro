@@ -164,6 +164,74 @@
   "@settingsMoreRounds": {
     "description": "Tooltip of the settings button that raises the daily goal by one round."
   },
+  "settingsData": "Data",
+  "@settingsData": {
+    "description": "Heading of the settings section about the user's data: export and where it is kept."
+  },
+  "settingsExport": "Export",
+  "@settingsExport": {
+    "description": "Settings button that saves all the app's data to one file through the system share sheet."
+  },
+  "settingsExportDetail": "Save all your data to a file",
+  "@settingsExportDetail": {
+    "description": "Explanation under the Export button in settings."
+  },
+  "settingsExportFailed": "Couldn't export your data",
+  "@settingsExportFailed": {
+    "description": "Message shown when the export file could not be written or handed to the share sheet."
+  },
+  "settingsImport": "Import",
+  "@settingsImport": {
+    "description": "Settings button that replaces all the app's data with a backup file the user picks."
+  },
+  "settingsImportDetail": "Restore your data from a backup file",
+  "@settingsImportDetail": {
+    "description": "Explanation under the Import button in settings."
+  },
+  "importConfirmTitle": "Replace your data?",
+  "@importConfirmTitle": {
+    "description": "Title of the dialog asking before an import replaces the app's data."
+  },
+  "importConfirmBody": "Everything in Cubodoro on this phone is replaced by the backup. This can't be undone.",
+  "@importConfirmBody": {
+    "description": "Body of the dialog asking before an import replaces the app's data."
+  },
+  "importConfirmCancel": "Cancel",
+  "@importConfirmCancel": {
+    "description": "Dialog button that keeps the current data and imports nothing."
+  },
+  "importConfirmReplace": "Replace",
+  "@importConfirmReplace": {
+    "description": "Dialog button that replaces the app's data with the backup."
+  },
+  "settingsImportDone": "Backup imported",
+  "@settingsImportDone": {
+    "description": "Message shown when a backup replaced the app's data."
+  },
+  "settingsImportNewer": "This backup is from a newer version of Cubodoro. Update the app, then try again.",
+  "@settingsImportNewer": {
+    "description": "Message shown when the picked backup was written by a newer version of the app, which this one cannot read. Nothing changed."
+  },
+  "settingsImportOlder": "This backup is from an older version of Cubodoro that this version can't read. Nothing was changed.",
+  "@settingsImportOlder": {
+    "description": "Message shown when the picked backup was written by a version of the app too old for this one to upgrade. Nothing changed."
+  },
+  "settingsImportNotABackup": "This file isn't a Cubodoro backup, or it's damaged. Nothing was changed.",
+  "@settingsImportNotABackup": {
+    "description": "Message shown when the picked file is not a Cubodoro backup or is damaged. Nothing changed."
+  },
+  "settingsImportNotImported": "Couldn't import your data. Nothing was changed.",
+  "@settingsImportNotImported": {
+    "description": "Message shown when a valid backup could not be written to the app's storage. Nothing changed."
+  },
+  "settingsImportFailed": "Couldn't open the file",
+  "@settingsImportFailed": {
+    "description": "Message shown when the file picker failed to open or the picked file could not be read."
+  },
+  "settingsDataOnDevice": "Deleting the app deletes your data",
+  "@settingsDataOnDevice": {
+    "description": "Note in the settings Data section: data lives only on this device, so the user should export before deleting the app."
+  },
   "faceSemanticsParts": "{first}, {rest}",
   "@faceSemanticsParts": {
     "description": "Joins two parts of what a screen reader says about the front face, such as '25 minute focus' and '24 minutes 13 seconds left'.",

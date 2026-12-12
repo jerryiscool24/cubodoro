@@ -1,10 +1,88 @@
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Expected values come from the PRD's "Interaction and animation spec" and
-// "Gesture rules".
+// "Gesture rules", and the Phase 2 PRD's "Design language" (#48).
 void main() {
+  group('AppTheme follows the Phase 2 design language', () {
+    final theme = AppTheme.theme;
+    final scheme = theme.colorScheme;
+
+    test('a near-black ground, with sheets and hairlines', () {
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.scaffoldBackgroundColor, const Color(0xFF0E0F12));
+      expect(scheme.surface, const Color(0xFF17191D));
+      expect(theme.bottomSheetTheme.backgroundColor, const Color(0xFF17191D));
+      expect(scheme.outlineVariant, const Color(0xFF2A2D33));
+      expect(theme.dividerColor, const Color(0xFF2A2D33));
+    });
+
+    test('the tomato accent is the primary action colour', () {
+      expect(scheme.primary, const Color(0xFFFF6A3D));
+      expect(AppTheme.accent, const Color(0xFFFF6A3D));
+    });
+
+    test('secondary buttons stay off the accent', () {
+      final text = theme.textButtonTheme.style!.foregroundColor!.resolve({});
+      expect(text, isNot(const Color(0xFFFF6A3D)));
+      expect(text, scheme.onSurface);
+    });
+
+    test('cards have a 16 px radius', () {
+      expect(
+        theme.cardTheme.shape,
+        const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+      );
+    });
+
+    test('buttons have a 12 to 14 px radius', () {
+      for (final style in [
+        theme.filledButtonTheme.style!,
+        theme.textButtonTheme.style!,
+        theme.outlinedButtonTheme.style!,
+        theme.segmentedButtonTheme.style!,
+      ]) {
+        final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+        final radius = (shape.borderRadius as BorderRadius).topLeft.x;
+        expect(radius, inInclusiveRange(12, 14));
+      }
+    });
+
+    test('every button is at least 44 x 44', () {
+      expect(AppTheme.minTapTarget, 44);
+      for (final style in [
+        theme.filledButtonTheme.style!,
+        theme.textButtonTheme.style!,
+        theme.outlinedButtonTheme.style!,
+        theme.iconButtonTheme.style!,
+        theme.segmentedButtonTheme.style!,
+      ]) {
+        final size = style.minimumSize!.resolve({})!;
+        expect(size.width, greaterThanOrEqualTo(44));
+        expect(size.height, greaterThanOrEqualTo(44));
+      }
+    });
+
+    test('Space Grotesk for headings, Inter for body text', () {
+      final text = theme.textTheme;
+      for (final style in [
+        text.displayLarge,
+        text.headlineMedium,
+        text.titleLarge,
+        text.titleMedium,
+      ]) {
+        expect(style!.fontFamily, 'Space Grotesk');
+      }
+      for (final style in [text.bodyLarge, text.bodyMedium, text.labelLarge]) {
+        expect(style!.fontFamily, 'Inter');
+      }
+    });
+  });
+
   group('AppTheme timings match the PRD', () {
     test('cube motion', () {
       expect(AppTheme.snapDuration, const Duration(milliseconds: 450));

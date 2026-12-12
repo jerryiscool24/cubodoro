@@ -16,7 +16,7 @@ import 'package:flutter/foundation.dart';
 class AutoCycle extends ChangeNotifier {
   /// Creates the auto cycle, on until its stored setting is loaded.
   new({required this._settingsRepository, required this._clock}) {
-    unawaited(_load());
+    unawaited(reload());
   }
 
   /// Focus rounds that finish before a long break.
@@ -67,7 +67,8 @@ class AutoCycle extends ChangeNotifier {
     );
   }
 
-  Future<void> _load() async {
+  /// Loads the stored values again, as after a backup replaced them.
+  Future<void> reload() async {
     final on = await _settingsRepository.loadAutoCycle();
     if (_disposed) return;
     _isOn = on;

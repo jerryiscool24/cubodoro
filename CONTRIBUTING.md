@@ -28,7 +28,8 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
 
 - Keep them small: under about 400 changed lines.
 - Fill in the pull-request template, including the definition-of-done checklist.
-- Propose any new package in the description with the reason.
+- Propose any new package in the description with the reason, and say if it fetches anything
+  over the network at build time (see [Database](#database) for the one that does).
 - Update golden files only in a dedicated commit, with before and after screenshots.
 - PRs are **squash-merged**, so the PR title becomes the commit on `main`: write it as a
   Conventional Commit.
@@ -48,8 +49,46 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   Download it with `gh run download <run-id> -n goldens -D test` and commit the images in a
   dedicated commit, with before and after screenshots in the PR.
 - The golden matrix (`test/ui/cube/widgets/face_widget_golden_test.dart`) covers every face in
-  light and dark: the Clock face, and each duration face idle, arming, running and in its last
-  60 s, saved as `goldens/face_<minutes>_<state>_<theme>.png`.
+  the app's one dark theme: the Clock face, and each duration face idle, arming, running and in
+  its last 60 s, saved as `goldens/face_<minutes>_<state>.png`. Golden tests call
+  `loadAppFonts()` (from `test/helpers/`) so text renders in the bundled Space Grotesk and Inter;
+  other tests use the test font.
+
+### Database
+
+All app data lives in one local drift (SQLite) database behind `DatabaseService`
+(`lib/data/database/`), which only repositories call. A test in `test/architecture/` fails if
+anything else under `lib/` imports drift or SQLite. Repository tests run over
+`DatabaseService.inMemory()`; `pumpApp` and view-model tests use `deviceDatabase(prefs)` from
+`test/helpers/`, an in-memory database that survives a simulated restart and migrates any Phase 1
+values in `prefs` on first open.
+
+**Builds download SQLite once.** The app makes no network calls, but the build does: the build
+hook of `package:sqlite3` (3.x, under drift and drift_flutter) downloads a precompiled SQLite
+library for each target from the package's GitHub releases, checks it against sha256 hashes
+pinned in the package, and caches it in `.dart_tool/hooks_runner/shared/sqlite3/`. So the first
+`flutter test`, `flutter run` or `flutter build` after a clean checkout (or a `sqlite3` upgrade)
+needs network access; later builds reuse the cache. The hook's user-defines (`hooks:
+user_defines: sqlite3:` in `pubspec.yaml`, see the package's `doc/hook.md`) can avoid it, but
+none is a clean fit, so we use the default:
+
+- `source: system` loads the OS's SQLite, which Android does not offer to apps.
+- `source: source` compiles a vendored `sqlite3.c` amalgamation (about 9 MB) that we would have
+  to commit and keep up to date, with every platform's C toolchain.
+- `url_pattern` points the download at an internal mirror, which we don't have.
+
+The generated code is committed, so tests need no code generation. After changing a table:
+
+1. Bump `schemaVersion` in `lib/data/database/app_database.dart` and add the upgrade step to
+   `lib/data/database/migrations.dart`.
+2. Regenerate: `dart run build_runner build`, then `dart run drift_dev make-migrations`, which
+   snapshots the new schema in `drift_schemas/` and writes its test helpers to `test/drift/`.
+3. Make sure `test/drift/app/migration_test.dart` upgrades every earlier version.
+4. Let Import read backups of the old version: add its loader to `_olderBackups` in
+   `migrations.dart` (create the old tables from the generated per-version schema, insert the
+   rows, set `user_version`), so the backup is upgraded by the same steps. Add a test in
+   `test/data/repositories/backup_repository_test.dart` that imports a backup of every earlier
+   version.
 
 ### Integration tests
 

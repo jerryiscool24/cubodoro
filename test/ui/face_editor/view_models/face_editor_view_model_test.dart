@@ -1,9 +1,9 @@
+import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_problem.dart';
 import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -20,7 +20,7 @@ void main() {
     storage = memoryPrefs();
     editor = FaceEditorViewModel(
       face: pomodoro,
-      facesRepository: FacesRepository(prefs: storage),
+      facesRepository: FacesRepository(database: deviceDatabase(storage)),
     );
   });
 
@@ -46,7 +46,7 @@ void main() {
     );
     expect(saved, expected);
     expect(
-      await FacesRepository(prefs: storage).loadFaces(),
+      await FacesRepository(database: deviceDatabase(storage)).loadFaces(),
       contains(expected),
     );
   });
@@ -100,13 +100,11 @@ void main() {
   });
 
   test('reports a failed save and lets the user try again', () async {
-    final prefs = MockSharedPreferencesAsync();
-    when(() => prefs.getString(any())).thenAnswer((_) async => null);
-    when(() => prefs.setString(any(), any()))
-        .thenThrow(PlatformException(code: 'io'));
+    final database = DatabaseService.inMemory();
+    await database.close();
     final failing = FaceEditorViewModel(
       face: pomodoro,
-      facesRepository: FacesRepository(prefs: prefs),
+      facesRepository: FacesRepository(database: database),
     );
 
     expect(await failing.save(), isNull);

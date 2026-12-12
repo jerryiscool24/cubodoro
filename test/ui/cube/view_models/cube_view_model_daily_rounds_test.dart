@@ -1,8 +1,12 @@
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/session_outcome.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,25 +26,35 @@ void main() {
   late CubeViewModel viewModel;
 
   CubeViewModel build() => CubeViewModel(
-    facesRepository: FacesRepository(prefs: prefs),
+    facesRepository: FacesRepository(database: deviceDatabase(prefs)),
     haptics: FakeHaptics(),
     clock: clock,
     notifications: FakeNotifications(),
     alerts: FakeAlerts(),
-    settingsRepository: SettingsRepository(prefs: prefs),
-    dailyStatsRepository: DailyStatsRepository(prefs: prefs, clock: clock),
+    settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
+    sessionRepository: SessionRepository(
+      database: deviceDatabase(prefs),
+      clock: clock,
+    ),
   );
+
+  /// The session log the view model writes to.
+  SessionRepository log() =>
+      SessionRepository(database: deviceDatabase(prefs), clock: clock);
 
   setUp(() {
     clock = FakeClock(testNow);
     prefs = memoryPrefs();
-    viewModel = build();
   });
 
-  /// A widget test that disposes the view model at the end of [body], so
+  /// A widget test over a fresh view model, disposed at the end of [body] so
   /// its ticker is not left running past the test.
+  ///
+  /// The view model is built inside the test, where the test controls time,
+  /// so its loads from the database finish there.
   void testRounds(String description, WidgetTesterCallback body) {
     testWidgets(description, (tester) async {
+      viewModel = build();
       try {
         await body(tester);
       } finally {
@@ -84,7 +98,7 @@ void main() {
   testRounds('starts with the rounds stored for today', (tester) async {
     viewModel.dispose();
     prefs = memoryPrefs({
-      DailyStatsRepository.storageKey: '{"date":"2026-12-12","rounds":3}',
+      Phase1Keys.dailyStats: '{"date":"2026-12-12","rounds":3}',
     });
     viewModel = build();
     await tester.pump();
@@ -99,7 +113,7 @@ void main() {
 
     expect(viewModel.roundsToday, 1);
     expect(
-      await DailyStatsRepository(prefs: prefs, clock: clock).loadRoundsToday(),
+      await log().completedFocusRoundsToday(),
       1,
       reason: 'the count survives a restart',
     );
@@ -159,5 +173,71 @@ void main() {
     clock.setTo(DateTime(2026, 12, 13, 0, 1));
 
     expect(viewModel.roundsToday, 0);
+  });
+
+  group('the session log', () {
+    testRounds('records a completed focus session once', (tester) async {
+      await flipToFocus(tester);
+      final start = clock.now().add(TimerArming.duration);
+      await runToEnd(tester);
+      await elapse(tester, const Duration(minutes: 1));
+      await tester.pump();
+
+      expect(await log().recordsOn(testNow), [
+        SessionRecord(
+          slot: FaceSlot.third,
+          kind: FaceKind.focus,
+          startedAt: start,
+          endedAt: start.add(const Duration(minutes: 25)),
+          planned: const Duration(minutes: 25),
+          outcome: SessionOutcome.completed,
+        ),
+      ]);
+    });
+
+    testRounds('records a completed break', (tester) async {
+      await flip(tester, FlipDirection.left);
+      await runToEnd(tester);
+      await tester.pump();
+
+      final [record] = await log().recordsOn(testNow);
+      expect(
+        (record.slot, record.kind, record.outcome),
+        (FaceSlot.first, FaceKind.breakTime, SessionOutcome.completed),
+      );
+    });
+
+    testRounds('records a session stopped by a flip, when it stopped', (
+      tester,
+    ) async {
+      await flipToFocus(tester);
+      final start = clock.now().add(TimerArming.duration);
+      await elapse(tester, TimerArming.duration);
+      await elapse(tester, const Duration(minutes: 20));
+      final stoppedAt = clock.now();
+      await flip(tester, FlipDirection.down);
+      await tester.pump();
+
+      expect(await log().recordsOn(testNow), [
+        SessionRecord(
+          slot: FaceSlot.third,
+          kind: FaceKind.focus,
+          startedAt: start,
+          endedAt: stoppedAt,
+          planned: const Duration(minutes: 25),
+          outcome: SessionOutcome.stopped,
+        ),
+      ]);
+    });
+
+    testRounds('records nothing for an arm cancelled before it ran', (
+      tester,
+    ) async {
+      await flipToFocus(tester);
+      await flip(tester, FlipDirection.down);
+      await tester.pump();
+
+      expect(await log().recordsOn(testNow), isEmpty);
+    });
   });
 }

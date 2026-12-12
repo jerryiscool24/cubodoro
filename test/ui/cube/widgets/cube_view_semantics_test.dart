@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -155,7 +155,7 @@ void main() {
     await tester.pumpApp(
       clock: FakeClock(testNow),
       prefs: memoryPrefs({
-        FacesRepository.storageKey: jsonEncode([
+        Phase1Keys.faces: jsonEncode([
           for (final face in faces)
             {
               'slot': face.slot.name,

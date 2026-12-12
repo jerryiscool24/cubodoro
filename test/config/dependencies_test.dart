@@ -1,4 +1,6 @@
 import 'package:cubodoro/config/dependencies.dart';
+import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/notifications.dart';
@@ -48,5 +50,28 @@ void main() {
 
     expect(notifications, isA<SystemNotifications>());
     expect(alerts, isA<SystemAlerts>());
+  });
+
+  testWidgets('the composition root stores settings in the database it is '
+      'given, and closes it with the app', (tester) async {
+    final database = DatabaseService.inMemory();
+    late SettingsRepository settings;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: buildProviders(prefs: emptyPrefs(), database: database),
+        child: Builder(
+          builder: (context) {
+            settings = context.read<SettingsRepository>();
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    await settings.saveDailyGoal(5);
+    expect(await SettingsRepository(database: database).loadDailyGoal(), 5);
+
+    await tester.pumpWidget(const SizedBox());
+    await expectLater(database.setting('dailyGoal'), throwsStateError);
   });
 }

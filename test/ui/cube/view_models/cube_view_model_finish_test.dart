@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
@@ -25,14 +25,14 @@ void main() {
       clock = FakeClock(testNow);
       final prefs = emptyPrefs();
       viewModel = CubeViewModel(
-        facesRepository: FacesRepository(prefs: prefs),
+        facesRepository: FacesRepository(database: deviceDatabase(prefs)),
         haptics: FakeHaptics(),
         clock: clock,
         notifications: FakeNotifications(),
         alerts: FakeAlerts(),
-        settingsRepository: SettingsRepository(prefs: prefs),
-        dailyStatsRepository: DailyStatsRepository(
-          prefs: memoryPrefs(),
+        settingsRepository: SettingsRepository(database: deviceDatabase(prefs)),
+        sessionRepository: SessionRepository(
+          database: deviceDatabase(memoryPrefs()),
           clock: clock,
         ),
       );

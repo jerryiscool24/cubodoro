@@ -17,7 +17,7 @@ import 'package:flutter/foundation.dart';
 class CubeFaces extends ChangeNotifier {
   /// Creates the faces and starts loading them.
   new({required this._facesRepository, required this._timer}) {
-    unawaited(_load());
+    unawaited(reload());
   }
 
   final FacesRepository _facesRepository;
@@ -59,7 +59,8 @@ class CubeFaces extends ChangeNotifier {
     _rearm = false;
   }
 
-  Future<void> _load() async {
+  /// Loads the stored values again, as after a backup replaced them.
+  Future<void> reload() async {
     final faces = await _facesRepository.loadFaces();
     if (_disposed) return;
     _faces = Face.bySlot(faces);

@@ -1,28 +1,30 @@
 import 'dart:async';
 
-import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/day_count.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:flutter/foundation.dart';
 
 /// Today's focus rounds against the daily goal. Owned by `CubeViewModel`,
-/// which tells it when a focus round completes.
+/// which hands it each session that ends.
 ///
-/// The rounds live in the [DailyStatsRepository] and the goal in the
-/// [SettingsRepository]; both start loading when this is created.
+/// The rounds are counted from the session log in the [SessionRepository]
+/// and the goal lives in the [SettingsRepository]; both start loading when
+/// this is created.
 class DailyProgress extends ChangeNotifier {
   /// Creates the progress and starts loading it.
   new({
-    required this._dailyStatsRepository,
+    required this._sessionRepository,
     required this._settingsRepository,
     required this._clock,
   }) {
-    unawaited(_load());
+    unawaited(reload());
   }
 
-  final DailyStatsRepository _dailyStatsRepository;
+  final SessionRepository _sessionRepository;
   final SettingsRepository _settingsRepository;
   final Clock _clock;
 
@@ -38,9 +40,12 @@ class DailyProgress extends ChangeNotifier {
   /// How many focus rounds the user aims for each day.
   int get goal => _goal;
 
-  /// Counts one more completed focus round today, and stores it.
-  Future<void> recordFocusRound() async =>
-      _setRounds(await _dailyStatsRepository.recordFocusRound());
+  /// Adds [record] of a session that ended to the log, then counts today's
+  /// rounds from it again.
+  Future<void> record(SessionRecord record) async {
+    await _sessionRepository.record(record);
+    _setRounds(await _sessionRepository.completedFocusRoundsToday());
+  }
 
   /// Sets the goal; it applies at once and is stored. Throws an
   /// [ArgumentError] for a goal outside [DailyGoal.min] to [DailyGoal.max],
@@ -53,9 +58,10 @@ class DailyProgress extends ChangeNotifier {
     return saving;
   }
 
-  Future<void> _load() async {
+  /// Loads the stored values again, as after a backup replaced them.
+  Future<void> reload() async {
     final goal = await _settingsRepository.loadDailyGoal();
-    final rounds = await _dailyStatsRepository.loadRoundsToday();
+    final rounds = await _sessionRepository.completedFocusRoundsToday();
     if (_disposed) return;
     _goal = goal;
     _setRounds(rounds);
