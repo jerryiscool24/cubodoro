@@ -28,6 +28,16 @@ final class CubeMotion {
     this.easedSnap,
   });
 
+  /// How long a finish takes, with or without reduced motion.
+  static const Duration finish = Duration(milliseconds: 600);
+
+  /// How long every snap takes when Reduce Motion is on.
+  static const Duration reducedSnap = Duration(milliseconds: 250);
+
+  /// How every snap eases when Reduce Motion is on: gently in and out, with
+  /// no overshoot.
+  static const Curve reducedCurve = Curves.easeInOut;
+
   /// The PRD's snap: a spring (stiffness 300, damping ratio 0.6) that
   /// overshoots slightly and settles in about 450 ms, then a 160 ms squash
   /// of 1.04 / 0.96; a finish hops the cube 6% of its edge over 600 ms.
@@ -40,7 +50,7 @@ final class CubeMotion {
     snapDuration: Duration(milliseconds: 450),
     squashDuration: Duration(milliseconds: 160),
     squash: 0.04,
-    finishDuration: Duration(milliseconds: 600),
+    finishDuration: finish,
     hop: 0.06,
   );
 
@@ -54,12 +64,12 @@ final class CubeMotion {
     settleDistance: 0.01,
     settleSpeed: 0.2,
     maxSnapSpeed: 6,
-    snapDuration: Duration(milliseconds: 250),
+    snapDuration: reducedSnap,
     squashDuration: Duration.zero,
     squash: 0,
-    finishDuration: Duration(milliseconds: 600),
+    finishDuration: finish,
     hop: 0,
-    easedSnap: Curves.easeInOut,
+    easedSnap: reducedCurve,
   );
 
   /// The snap spring's stiffness, for a mass of 1.

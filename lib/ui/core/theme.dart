@@ -138,22 +138,25 @@ abstract final class AppTheme {
   /// The warm orange the leading segment glows in the last minute.
   static const Color lastMinuteGlowColor = Color(0xFFFF9800);
 
+  /// How many times its usual thickness a ring is in the last minute: a
+  /// change of shape, so the last minute shows without colour or motion,
+  /// paused and under Reduce Motion too.
+  static const double lastMinuteRingWeight = 1.5;
+
   /// How much bigger the digits grow at the peak of a last-minute pulse:
   /// 0.06 means 106%.
   static const double lastMinuteDigitPulse = 0.06;
 
-  /// Ring burst and cube hop when a timer finishes.
-  static Duration get finishDuration => cubeMotion.finishDuration;
-
   /// A face flipping over to its settings, and flipping back on save.
   static const Duration editFaceFlipDuration = Duration(milliseconds: 350);
 
-  /// A simple eased flip when Reduce Motion is on.
-  static const Duration reducedMotionFlipDuration = Duration(milliseconds: 250);
+  /// A simple eased flip when Reduce Motion is on: as long as a reduced
+  /// snap of the cube.
+  static const Duration reducedMotionFlipDuration = CubeMotion.reducedSnap;
 
-  /// How a flip eases when Reduce Motion is on: gently in and out, with no
-  /// overshoot.
-  static const Curve reducedMotionCurve = Curves.easeInOut;
+  /// How a flip eases when Reduce Motion is on: as a reduced snap of the
+  /// cube does, with no overshoot.
+  static const Curve reducedMotionCurve = CubeMotion.reducedCurve;
 
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);

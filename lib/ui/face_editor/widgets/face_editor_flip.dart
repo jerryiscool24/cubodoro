@@ -49,8 +49,9 @@ class _FaceEditorFlipState extends State<FaceEditorFlip>
   );
   late final _fadeOut = ReverseAnimation(_fadeIn);
 
-  /// Whether the editor fades in (Reduce Motion) rather than flipping over.
-  bool _fades = false;
+  /// How the flip looks at each point of [_flip]: fading (Reduce Motion)
+  /// or turning over.
+  _Pose Function(double t) _pose = _turning;
 
   /// The face on the editor's side, kept while flipping back.
   Face? _edited;
@@ -58,11 +59,33 @@ class _FaceEditorFlipState extends State<FaceEditorFlip>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _fades = MediaQuery.disableAnimationsOf(context);
-    _flip.duration = _fades
+    final fades = MediaQuery.disableAnimationsOf(context);
+    _pose = fades ? _fading : _turning;
+    _flip.duration = fades
         ? AppTheme.reducedMotionFlipDuration
         : AppTheme.editFaceFlipDuration;
   }
+
+  /// The cube turning away over the first half of the flip, and the
+  /// editor coming round the other side over the second.
+  static _Pose _turning(double t) => (
+    cubeAngle: t * math.pi,
+    editorAngle: t * math.pi - math.pi,
+    cubeOpacity: kAlwaysCompleteAnimation,
+    editorOpacity: kAlwaysCompleteAnimation,
+    showsCube: t <= 0.5,
+    showsEditor: t > 0.5,
+  );
+
+  /// Neither turning: the cube fading out as the editor fades in.
+  _Pose _fading(double t) => (
+    cubeAngle: 0,
+    editorAngle: 0,
+    cubeOpacity: _fadeOut,
+    editorOpacity: _fadeIn,
+    showsCube: t < 1,
+    showsEditor: t > 0,
+  );
 
   @override
   void dispose() {
@@ -103,50 +126,41 @@ class _FaceEditorFlipState extends State<FaceEditorFlip>
       },
       child: AnimatedBuilder(
         animation: _flip,
-        builder: (context, _) {
-          final t = _flip.value;
-          return _FlipFrame(
-            cubeAngle: _fades ? 0 : t * math.pi,
-            editorAngle: _fades ? 0 : t * math.pi - math.pi,
-            cubeOpacity: _fades ? _fadeOut : kAlwaysCompleteAnimation,
-            editorOpacity: _fades ? _fadeIn : kAlwaysCompleteAnimation,
-            showsCube: _fades ? t < 1 : t <= 0.5,
-            showsEditor: _fades ? t > 0 : t > 0.5,
-            locked: editing != null,
-            edited: _edited,
-            size: widget.size,
-            cube: widget.cube,
-          );
-        },
+        builder: (context, _) => _FlipFrame(
+          pose: _pose(_flip.value),
+          locked: editing != null,
+          edited: _edited,
+          size: widget.size,
+          cube: widget.cube,
+        ),
       ),
     );
   }
 }
 
-/// One frame of the flip: [cube] turned by [cubeAngle] radians, or past a
-/// quarter-turn the [edited] face's editor coming round the other side by
-/// [editorAngle]. When fading, neither turns and both show at once, at
-/// [cubeOpacity] and [editorOpacity].
+/// How the flip looks at one point: the cube and the editor each turned by
+/// an angle in radians, at an opacity, and shown or not.
+typedef _Pose = ({
+  double cubeAngle,
+  double editorAngle,
+  Animation<double> cubeOpacity,
+  Animation<double> editorOpacity,
+  bool showsCube,
+  bool showsEditor,
+});
+
+/// One frame of the flip: [cube] and the [edited] face's editor as [pose]
+/// has them.
 class _FlipFrame extends StatelessWidget {
   const new({
-    required this.cubeAngle,
-    required this.editorAngle,
-    required this.cubeOpacity,
-    required this.editorOpacity,
-    required this.showsCube,
-    required this.showsEditor,
+    required this.pose,
     required this.locked,
     required this.edited,
     required this.size,
     required this.cube,
   });
 
-  final double cubeAngle;
-  final double editorAngle;
-  final Animation<double> cubeOpacity;
-  final Animation<double> editorOpacity;
-  final bool showsCube;
-  final bool showsEditor;
+  final _Pose pose;
 
   /// Whether the cube ignores touches: true while an editor is open.
   final bool locked;
@@ -161,21 +175,21 @@ class _FlipFrame extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Offstage(
-          offstage: !showsCube,
+          offstage: !pose.showsCube,
           child: IgnorePointer(
             ignoring: locked,
             child: FadeTransition(
-              opacity: cubeOpacity,
-              child: _Turned(angle: cubeAngle, child: cube),
+              opacity: pose.cubeOpacity,
+              child: _Turned(angle: pose.cubeAngle, child: cube),
             ),
           ),
         ),
-        if (showsEditor && edited != null)
+        if (pose.showsEditor && edited != null)
           Center(
             child: FadeTransition(
-              opacity: editorOpacity,
+              opacity: pose.editorOpacity,
               child: _Turned(
-                angle: editorAngle,
+                angle: pose.editorAngle,
                 child: FaceEditor(
                   key: ValueKey(edited.slot),
                   face: edited,

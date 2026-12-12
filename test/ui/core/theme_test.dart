@@ -10,7 +10,10 @@ void main() {
       expect(AppTheme.snapDuration, const Duration(milliseconds: 450));
       expect(AppTheme.squashDuration, const Duration(milliseconds: 160));
       expect(AppTheme.editFaceFlipDuration, const Duration(milliseconds: 350));
-      expect(AppTheme.finishDuration, const Duration(milliseconds: 600));
+      expect(
+        AppTheme.cubeMotion.finishDuration,
+        const Duration(milliseconds: 600),
+      );
       expect(
         AppTheme.reducedMotionFlipDuration,
         const Duration(milliseconds: 250),

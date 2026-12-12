@@ -225,7 +225,7 @@ void main() {
       clock.advance(const Duration(milliseconds: 1500 + 5 * 60 * 1000));
       await tester.pump(const Duration(milliseconds: 16));
 
-      await tester.pump(AppTheme.finishDuration ~/ 2);
+      await tester.pump(AppTheme.cubeMotion.finishDuration ~/ 2);
       expect(faceTop(tester), lessThan(rest - 1));
 
       await tester.pumpUntilCubeRests();
@@ -237,7 +237,7 @@ void main() {
     ) async {
       await runOutFiveMinutes(tester);
 
-      await tester.pump(AppTheme.finishDuration ~/ 2);
+      await tester.pump(AppTheme.cubeMotion.finishDuration ~/ 2);
       expect(ring(tester).lit, closeTo(0.5, 0.1));
       expect(ring(tester).burst, closeTo(0.5, 0.1));
 

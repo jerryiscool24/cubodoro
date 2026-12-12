@@ -40,6 +40,21 @@ void main() {
     expect(digitsOn(tester, '5'), '05:00');
   });
 
+  testWidgets('a landed duration face says whether it times focus or a '
+      'break, not only by its colour', (tester) async {
+    await tester.pumpApp(clock: FakeClock(testNow));
+
+    await swipe(tester, const Offset(0, -120));
+    expectFrontFace('25');
+    expect(find.text('focus'), findsOneWidget);
+    expect(find.text('break'), findsNothing);
+
+    await swipe(tester, const Offset(-120, 0));
+    expectFrontFace('5');
+    expect(find.text('break'), findsOneWidget);
+    expect(find.text('focus'), findsNothing);
+  });
+
   testWidgets('a tiny drag does not flip the cube', (tester) async {
     await tester.pumpApp(clock: FakeClock(testNow));
 

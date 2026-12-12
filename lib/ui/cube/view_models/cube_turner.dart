@@ -21,7 +21,7 @@ import 'package:flutter/scheduler.dart';
 /// rest, then, on landing, squashes the cube ([squashScale]), ticks the
 /// [Haptics] and calls [_onLand]. A turn that springs back calls
 /// [_onReturn]. When a session finishes it [hop]s the cube ([hopHeight],
-/// [hopProgress]). How it all moves comes from [CubeMotion].
+/// [finishProgress]). How it all moves comes from [CubeMotion].
 class CubeTurner extends ChangeNotifier {
   /// Creates a turner at rest in [CubeOrientation.initial].
   new({
@@ -55,7 +55,7 @@ class CubeTurner extends ChangeNotifier {
   _Phase _phase = _Phase.idle;
   FlipDirection? _snapDirection;
   FlipAxis? _landedAxis;
-  final _hopProgress = ValueNotifier<double>(1);
+  final _finishProgress = ValueNotifier<double>(1);
   bool _disposed = false;
 
   /// How the cube moves: snaps, squashes and hops from now on use it.
@@ -94,7 +94,7 @@ class CubeTurner extends ChangeNotifier {
 
   /// How far through the last [hop] the cube is, 0 to 1: 1 once it is
   /// over. Changes every frame of a hop.
-  ValueListenable<double> get hopProgress => _hopProgress;
+  ValueListenable<double> get finishProgress => _finishProgress;
 
   /// Hops the cube up and back down over [CubeMotion.finishDuration], taking
   /// no swipes meanwhile. Skips straight to the end if the cube is moving or
@@ -102,11 +102,11 @@ class CubeTurner extends ChangeNotifier {
   Future<void> hop() async {
     if (_disposed) return;
     if (!isIdle) {
-      _hopProgress.value = 1;
+      _finishProgress.value = 1;
       return;
     }
     _phase = _Phase.hopping;
-    _hopProgress.value = 0;
+    _finishProgress.value = 0;
     try {
       _controller.value = 0;
       await _controller.animateTo(1, duration: motion.finishDuration).orCancel;
@@ -115,7 +115,7 @@ class CubeTurner extends ChangeNotifier {
     } finally {
       if (!_disposed) {
         _phase = _Phase.idle;
-        _hopProgress.value = 1;
+        _finishProgress.value = 1;
         notifyListeners();
       }
     }
@@ -244,7 +244,7 @@ class CubeTurner extends ChangeNotifier {
       case _Phase.squashing:
         notifyListeners();
       case _Phase.hopping:
-        _hopProgress.value = _controller.value;
+        _finishProgress.value = _controller.value;
         notifyListeners();
       case _Phase.idle:
         break;
@@ -261,7 +261,7 @@ class CubeTurner extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _controller.dispose();
-    _hopProgress.dispose();
+    _finishProgress.dispose();
     unawaited(_landed.close());
     super.dispose();
   }

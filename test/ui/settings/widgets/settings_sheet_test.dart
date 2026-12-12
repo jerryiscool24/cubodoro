@@ -121,13 +121,15 @@ void main() {
     expect(button(tester, 'Fewer rounds').onPressed, isNotNull);
   });
 
-  testWidgets('the sheet gives every control a 48 x 48 tap target', (
+  testWidgets('every sheet control meets the tap target and label guidelines', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     await openSettings(tester, memoryPrefs());
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
   });
 

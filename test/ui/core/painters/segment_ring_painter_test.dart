@@ -51,6 +51,54 @@ void main() {
     });
   });
 
+  group('SegmentRingPainter weight', () {
+    // On a 100 px canvas a ring is 6 px thick (6%).
+    const size = Size.square(100);
+
+    test('draws its segments at its usual thickness by default', () {
+      const painter = SegmentRingPainter(
+        lit: 0.5,
+        color: _red,
+        trackColor: _faintRed,
+      );
+
+      expect(
+        (Canvas canvas) => painter.paint(canvas, size),
+        paints..arc(strokeWidth: 6),
+      );
+    });
+
+    test('draws its segments weight times as thick', () {
+      const painter = SegmentRingPainter(
+        lit: 0.5,
+        color: _red,
+        trackColor: _faintRed,
+        weight: 1.5,
+      );
+
+      expect(
+        (Canvas canvas) => painter.paint(canvas, size),
+        paints..arc(strokeWidth: 9),
+      );
+    });
+
+    test('repaints when its weight changes', () {
+      const light = SegmentRingPainter(
+        lit: 0.5,
+        color: _red,
+        trackColor: _faintRed,
+      );
+      const heavy = SegmentRingPainter(
+        lit: 0.5,
+        color: _red,
+        trackColor: _faintRed,
+        weight: 1.5,
+      );
+
+      expect(heavy.shouldRepaint(light), isTrue);
+    });
+  });
+
   group('SegmentRingPainter.live', () {
     test('lights as much of the ring as its listenable says', () {
       final lit = ValueNotifier<double>(0.25);

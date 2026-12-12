@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// Paints a ring of [segmentCount] arcs filling the canvas, lit clockwise
 /// from 12 o'clock for the [lit] fraction of the way round.
 ///
-/// A segment on the boundary is lit only in part, so the ring can fill and
+/// Its segments are [weight] times their usual thickness. A segment on
+/// the boundary is lit only in part, so the ring can fill and
 /// drain smoothly rather than a segment at a time. A ring made with
 /// [SegmentRingPainter.live] follows a listenable and repaints itself as it
 /// changes, without its widget rebuilding. It may also follow a [glow]
@@ -19,6 +20,7 @@ class SegmentRingPainter extends CustomPainter {
     required double lit,
     required this.color,
     required this.trackColor,
+    this.weight = 1,
   }) : assert(lit >= 0 && lit <= 1, 'lit must be between 0 and 1'),
        _fixedLit = lit,
        _liveLit = null,
@@ -40,6 +42,7 @@ class SegmentRingPainter extends CustomPainter {
     ValueListenable<double>? glow,
     this.glowColor,
     ValueListenable<double>? burst,
+    this.weight = 1,
   }) : _fixedLit = 0,
        _liveLit = lit,
        _glow = glow,
@@ -95,9 +98,13 @@ class SegmentRingPainter extends CustomPainter {
   /// Colour of the leading segment's glow; [color] when null.
   final Color? glowColor;
 
+  /// How many times its usual thickness ([thicknessFraction]) the ring is
+  /// drawn. It thickens inward, keeping its outer edge.
+  final double weight;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final thickness = size.shortestSide * thicknessFraction;
+    final thickness = size.shortestSide * thicknessFraction * weight;
     final rect = Rect.fromCircle(
       center: size.center(Offset.zero),
       radius: (size.shortestSide - thickness) / 2,
@@ -167,5 +174,6 @@ class SegmentRingPainter extends CustomPainter {
       lit != oldDelegate.lit ||
       color != oldDelegate.color ||
       trackColor != oldDelegate.trackColor ||
-      glowColor != oldDelegate.glowColor;
+      glowColor != oldDelegate.glowColor ||
+      weight != oldDelegate.weight;
 }

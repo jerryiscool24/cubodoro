@@ -65,8 +65,15 @@ generated (with the command above) in a dedicated commit with before and after s
 - `face_5_*`, `face_15_*`, `face_45_*` and `face_60_*`, each `{idle,arming,running,last_minute}`
   in `{light,dark}` (32 files)
 
-`face_25_idle_*` and `face_25_arming_*` are the earlier `duration_face_idle_*` and
-`duration_face_arming_*` images, renamed. Delete this list once the images are committed.
+These committed goldens are stale: each duration face now shows its kind ("focus" or "break")
+under its label, so they no longer match and must be regenerated too:
+
+- `face_25_idle_{light,dark}.png` and `face_25_arming_{light,dark}.png` (the earlier
+  `duration_face_idle_*` and `duration_face_arming_*` images, renamed)
+- `duration_face_paused_{light,dark}.png`
+
+The `last_minute` goldens, when generated, show the ring heavier as well as warm. Delete this list
+once the images are committed.
 
 ### Integration tests
 
