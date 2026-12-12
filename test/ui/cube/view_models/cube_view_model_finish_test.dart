@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
@@ -105,6 +107,48 @@ void main() {
 
     await tester.pump(finish ~/ 2 + frame);
     expect(viewModel.finishProgress.value, 1);
+  });
+
+  group('with Reduce Motion', () {
+    testFinish('the cube does not hop, but the ring still refills', (
+      tester,
+    ) async {
+      viewModel.motion = CubeMotion.reduced;
+      await runOut(tester, FaceSlot.third);
+
+      await tester.pump(finish ~/ 2);
+      expect(viewModel.hopHeight, 0);
+      expect(viewModel.finishProgress.value, closeTo(0.5, 0.1));
+      expect(viewModel.activeFace, FaceSlot.third);
+    });
+
+    testFinish('the auto-roll is an eased 250 ms turn, with no squash', (
+      tester,
+    ) async {
+      await runOut(tester, FaceSlot.third);
+      // Switched mid-session, as when the setting changes in the app.
+      viewModel.motion = CubeMotion.reduced;
+      await tester.pump(finish + frame);
+
+      var furthest = 0.0;
+      final squashes = <({double x, double y})>{};
+      void watch() {
+        furthest = math.max(furthest, viewModel.dragProgress);
+        squashes.add(viewModel.squashScale);
+      }
+
+      viewModel.addListener(watch);
+      await tester.pump(const Duration(milliseconds: 230));
+      expect(viewModel.dragDirection, isNotNull, reason: 'still turning');
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump(frame);
+      viewModel.removeListener(watch);
+
+      expect(viewModel.activeFace, FaceSlot.first);
+      expect(viewModel.acceptsInput, isTrue);
+      expect(furthest, lessThanOrEqualTo(1));
+      expect(squashes, {(x: 1.0, y: 1.0)});
+    });
   });
 
   testFinish('a break face hops too, and stays put', (tester) async {

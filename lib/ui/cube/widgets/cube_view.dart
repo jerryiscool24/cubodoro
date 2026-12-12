@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
+import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_semantics.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_stack.dart';
@@ -22,24 +23,26 @@ class CubeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ForwardLifecycle(
-    child: _ShowSettings(
-      child: Scaffold(
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final size =
-                  constraints.biggest.shortestSide *
-                  AppTheme.cubeScreenFraction;
-              return FaceEditorFlip(
-                size: size,
-                cube: _CubeGestures(
+    child: _ForwardMotion(
+      child: _ShowSettings(
+        child: Scaffold(
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final size =
+                    constraints.biggest.shortestSide *
+                    AppTheme.cubeScreenFraction;
+                return FaceEditorFlip(
                   size: size,
-                  child: Center(
-                    child: CubeSemantics(child: CubeStack(size: size)),
+                  cube: _CubeGestures(
+                    size: size,
+                    child: Center(
+                      child: CubeSemantics(child: CubeStack(size: size)),
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -112,6 +115,33 @@ class _ShowSettingsState extends State<_ShowSettings> {
   void dispose() {
     unawaited(_requests.cancel());
     super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Gives [CubeViewModel] the cube's motion profile: [CubeMotion.reduced]
+/// while the device asks for reduced motion
+/// ([MediaQuery.disableAnimationsOf]), otherwise [CubeMotion.standard].
+class _ForwardMotion extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ForwardMotion> createState() => _ForwardMotionState();
+}
+
+class _ForwardMotionState extends State<_ForwardMotion> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    context
+        .read<CubeViewModel>()
+        .motion = MediaQuery.disableAnimationsOf(context)
+        ? CubeMotion.reduced
+        : CubeMotion.standard;
   }
 
   @override

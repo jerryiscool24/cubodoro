@@ -10,7 +10,9 @@ import 'package:provider/provider.dart';
 
 /// Flips the front face over on its own vertical axis to its [FaceEditor]
 /// while [CubeViewModel.editing], and back when editing ends, each in
-/// [AppTheme.editFaceFlipDuration], or with Reduce Motion on an eased
+/// [AppTheme.editFaceFlipDuration]. With Reduce Motion on
+/// ([MediaQuery.disableAnimationsOf]) nothing turns: the cube fades out
+/// and the editor fades in, and back, over an eased
 /// [AppTheme.reducedMotionFlipDuration].
 ///
 /// [cube] stays mounted (offstage) while the editor shows, so the cube
@@ -33,15 +35,22 @@ class FaceEditorFlip extends StatefulWidget {
 class _FaceEditorFlipState extends State<FaceEditorFlip>
     with SingleTickerProviderStateMixin {
   // Timed here, not scaled down by the platform, so Reduce Motion gets
-  // the gentler flip it asks for rather than none.
+  // the gentle fade it asks for rather than a jump.
   late final _flip = AnimationController(
     vsync: this,
     duration: AppTheme.editFaceFlipDuration,
     animationBehavior: AnimationBehavior.preserve,
   );
 
-  /// How the flip eases: evenly, or gently in and out for Reduce Motion.
-  Curve _curve = Curves.linear;
+  /// How far the editor has faded in, when it fades rather than flips.
+  late final _fadeIn = CurvedAnimation(
+    parent: _flip,
+    curve: AppTheme.reducedMotionCurve,
+  );
+  late final _fadeOut = ReverseAnimation(_fadeIn);
+
+  /// Whether the editor fades in (Reduce Motion) rather than flipping over.
+  bool _fades = false;
 
   /// The face on the editor's side, kept while flipping back.
   Face? _edited;
@@ -49,15 +58,15 @@ class _FaceEditorFlipState extends State<FaceEditorFlip>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _flip.duration = reduceMotion
+    _fades = MediaQuery.disableAnimationsOf(context);
+    _flip.duration = _fades
         ? AppTheme.reducedMotionFlipDuration
         : AppTheme.editFaceFlipDuration;
-    _curve = reduceMotion ? AppTheme.reducedMotionCurve : Curves.linear;
   }
 
   @override
   void dispose() {
+    _fadeIn.dispose();
     _flip.dispose();
     super.dispose();
   }
@@ -94,30 +103,50 @@ class _FaceEditorFlipState extends State<FaceEditorFlip>
       },
       child: AnimatedBuilder(
         animation: _flip,
-        builder: (context, _) => _FlipFrame(
-          angle: _curve.transform(_flip.value) * math.pi,
-          locked: editing != null,
-          edited: _edited,
-          size: widget.size,
-          cube: widget.cube,
-        ),
+        builder: (context, _) {
+          final t = _flip.value;
+          return _FlipFrame(
+            cubeAngle: _fades ? 0 : t * math.pi,
+            editorAngle: _fades ? 0 : t * math.pi - math.pi,
+            cubeOpacity: _fades ? _fadeOut : kAlwaysCompleteAnimation,
+            editorOpacity: _fades ? _fadeIn : kAlwaysCompleteAnimation,
+            showsCube: _fades ? t < 1 : t <= 0.5,
+            showsEditor: _fades ? t > 0 : t > 0.5,
+            locked: editing != null,
+            edited: _edited,
+            size: widget.size,
+            cube: widget.cube,
+          );
+        },
       ),
     );
   }
 }
 
-/// One frame of the flip: [cube] turned by [angle] radians, or past a
-/// quarter-turn the [edited] face's editor coming round the other side.
+/// One frame of the flip: [cube] turned by [cubeAngle] radians, or past a
+/// quarter-turn the [edited] face's editor coming round the other side by
+/// [editorAngle]. When fading, neither turns and both show at once, at
+/// [cubeOpacity] and [editorOpacity].
 class _FlipFrame extends StatelessWidget {
   const new({
-    required this.angle,
+    required this.cubeAngle,
+    required this.editorAngle,
+    required this.cubeOpacity,
+    required this.editorOpacity,
+    required this.showsCube,
+    required this.showsEditor,
     required this.locked,
     required this.edited,
     required this.size,
     required this.cube,
   });
 
-  final double angle;
+  final double cubeAngle;
+  final double editorAngle;
+  final Animation<double> cubeOpacity;
+  final Animation<double> editorOpacity;
+  final bool showsCube;
+  final bool showsEditor;
 
   /// Whether the cube ignores touches: true while an editor is open.
   final bool locked;
@@ -127,27 +156,32 @@ class _FlipFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showsEditor = angle > math.pi / 2;
     final edited = this.edited;
     return Stack(
       fit: StackFit.expand,
       children: [
         Offstage(
-          offstage: showsEditor,
+          offstage: !showsCube,
           child: IgnorePointer(
             ignoring: locked,
-            child: _Turned(angle: angle, child: cube),
+            child: FadeTransition(
+              opacity: cubeOpacity,
+              child: _Turned(angle: cubeAngle, child: cube),
+            ),
           ),
         ),
         if (showsEditor && edited != null)
           Center(
-            child: _Turned(
-              angle: angle - math.pi,
-              child: FaceEditor(
-                key: ValueKey(edited.slot),
-                face: edited,
-                size: size,
-                onDone: context.read<CubeViewModel>().finishEditing,
+            child: FadeTransition(
+              opacity: editorOpacity,
+              child: _Turned(
+                angle: editorAngle,
+                child: FaceEditor(
+                  key: ValueKey(edited.slot),
+                  face: edited,
+                  size: size,
+                  onDone: context.read<CubeViewModel>().finishEditing,
+                ),
               ),
             ),
           ),

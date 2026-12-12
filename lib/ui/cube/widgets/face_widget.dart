@@ -22,8 +22,9 @@ import 'package:material_ui/material_ui.dart';
 /// While [countingDown], the ring's leading segment glows, pulsing every
 /// [AppTheme.countdownPulse]. In the [lastMinute] the ring turns warm red
 /// and orange, and the digits of a face counting down pulse each time they
-/// change. A face that has just [finish]ed bursts its ring and refills it
-/// as the finish runs from 0 to 1.
+/// change. With Reduce Motion on ([MediaQuery.disableAnimationsOf]) nothing
+/// pulses: no glow and no digit pulse. A face that has just [finish]ed
+/// bursts its ring and refills it as the finish runs from 0 to 1.
 class FaceWidget extends StatelessWidget {
   /// Creates a face of edge [size] showing [label].
   ///
@@ -135,9 +136,13 @@ class _DurationContentState extends State<_DurationContent>
     duration: AppTheme.countdownPulse,
   );
 
+  /// Whether the leading segment glows: while counting down, unless the
+  /// device asks for reduced motion.
+  bool _glows = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _updateGlow();
   }
 
@@ -148,7 +153,9 @@ class _DurationContentState extends State<_DurationContent>
   }
 
   void _updateGlow() {
-    if (widget.face.countingDown) {
+    _glows =
+        widget.face.countingDown && !MediaQuery.disableAnimationsOf(context);
+    if (_glows) {
       if (!_glow.isAnimating) _glow.repeat();
     } else {
       _glow
@@ -206,7 +213,7 @@ class _DurationContentState extends State<_DurationContent>
       lit: lit,
       color: ring,
       trackColor: track,
-      glow: face.countingDown ? _glow : null,
+      glow: _glows ? _glow : null,
       glowColor: face.lastMinute ? AppTheme.lastMinuteGlowColor : null,
     );
   }
@@ -280,12 +287,21 @@ class _DigitsState extends State<_Digits> with SingleTickerProviderStateMixin {
     duration: AppTheme.lastMinutePulse,
   );
 
-  bool get _pulses => widget.face.countingDown && widget.face.lastMinute;
+  bool get _pulses =>
+      widget.face.countingDown &&
+      widget.face.lastMinute &&
+      !MediaQuery.disableAnimationsOf(context);
 
   @override
-  void initState() {
-    super.initState();
-    if (_pulses) _pulse.forward();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_pulses) {
+      if (!_pulse.isAnimating) _pulse.forward(from: 0);
+    } else {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
   }
 
   @override
