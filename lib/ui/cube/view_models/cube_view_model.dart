@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
@@ -9,6 +10,7 @@ import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
@@ -43,22 +45,29 @@ class CubeViewModel extends ChangeNotifier {
     required Clock clock,
     required Notifications notifications,
     required Alerts alerts,
+    required this._settingsRepository,
     this._motion = CubeMotion.standard,
-  }) : _timer = TimerController(
+  }) : _clock = clock,
+       _timer = TimerController(
          clock: clock,
          notifications: notifications,
          alerts: alerts,
        ) {
     _controller = AnimationController.unbounded(vsync: const _Vsync())
       ..addListener(_onTick);
-    _timer.addListener(notifyListeners);
+    _timer
+      ..addListener(notifyListeners)
+      ..addListener(_onTimerChanged);
     unawaited(_loadFaces());
+    unawaited(_loadSettings());
   }
 
   final FacesRepository _facesRepository;
   final Haptics _haptics;
   final CubeMotion _motion;
   final TimerController _timer;
+  final SettingsRepository _settingsRepository;
+  final Clock _clock;
   final _landed = StreamController<FaceSlot>.broadcast();
 
   /// Drives the snap (turn progress) and then the squash (0 to 1).
@@ -261,6 +270,7 @@ class CubeViewModel extends ChangeNotifier {
     required double from,
     required double to,
     double velocity = 0,
+    bool arms = true,
   }) async {
     _phase = _Phase.snapping;
     _snapDirection = direction;
@@ -273,7 +283,7 @@ class CubeViewModel extends ChangeNotifier {
         _timer.restoreArm();
         return;
       }
-      _land(direction);
+      _land(direction, arms: arms);
       _phase = _Phase.squashing;
       _controller.value = 0;
       await _controller.animateTo(1, duration: _motion.squashDuration).orCancel;
@@ -299,14 +309,16 @@ class CubeViewModel extends ChangeNotifier {
     }
   }
 
-  /// Commits the flip in [direction]: the new face is active and upright.
-  void _land(FlipDirection direction) {
+  /// Commits the flip in [direction]: the new face is active and upright,
+  /// and armed unless [arms] is false.
+  void _land(FlipDirection direction, {bool arms = true}) {
     _orientation = _orientation.flip(direction);
     _landedAxis = direction.axis;
     _turn = CubeGestureRules.rest;
     notifyListeners();
     _landed.add(activeFace);
     unawaited(_haptics.lightTick());
+    if (!arms) return;
     // Arms the face landed on, stopping whatever was timed on the last.
     _timer.arm(faceIn(activeFace));
   }
@@ -331,6 +343,86 @@ class CubeViewModel extends ChangeNotifier {
     if (_disposed) return;
     _faces = Face.bySlot(faces);
     notifyListeners();
+  }
+
+  // Auto cycle (#19): a finished focus session rolls the cube to a break.
+
+  /// Focus rounds that finish before a long break.
+  static const roundsPerLongBreak = 4;
+
+  bool _autoCycle = true;
+  TimerState _seenTimer = const TimerIdle();
+
+  /// Focus rounds completed since the last long break, today.
+  int _rounds = 0;
+
+  /// The local day [_rounds] counts, or null before the first round.
+  DateTime? _roundsDay;
+
+  /// Whether a finished focus session rolls the cube to a break face.
+  bool get autoCycle => _autoCycle;
+
+  /// Turns auto cycle on or off, and stores the choice.
+  Future<void> setAutoCycle(bool on) async {
+    _autoCycle = on;
+    notifyListeners();
+    await _settingsRepository.saveAutoCycle(on);
+  }
+
+  Future<void> _loadSettings() async {
+    final autoCycle = await _settingsRepository.loadAutoCycle();
+    if (_disposed) return;
+    _autoCycle = autoCycle;
+    notifyListeners();
+  }
+
+  void _onTimerChanged() {
+    final previous = _seenTimer;
+    _seenTimer = _timer.state;
+    if (_seenTimer case TimerFinished(:final face)
+        when previous != _seenTimer && face.kind == FaceKind.focus) {
+      _onFocusFinished();
+    }
+  }
+
+  /// Counts the round and rolls to the short break face, or to the long one
+  /// after every [roundsPerLongBreak]th round. The count starts afresh at
+  /// local midnight and after a long break.
+  void _onFocusFinished() {
+    if (!_autoCycle) return;
+    final now = _clock.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (_roundsDay != today) _rounds = 0;
+    _roundsDay = today;
+    _rounds++;
+    final long = _rounds >= roundsPerLongBreak;
+    if (long) _rounds = 0;
+    final target = _breakFace(longest: long);
+    if (target != null) unawaited(_rollTo(target.slot));
+  }
+
+  /// The break-kind face with the longest (or shortest) duration, or null
+  /// if there is no break face.
+  Face? _breakFace({required bool longest}) {
+    final breaks = _faces.values.where((f) => f.kind == FaceKind.breakTime);
+    if (breaks.isEmpty) return null;
+    return breaks.reduce(
+      (best, face) =>
+          (longest ? face.minutes > best.minutes : face.minutes < best.minutes)
+          ? face
+          : best,
+    );
+  }
+
+  /// Rolls the cube by itself until [slot] is in front, with the same
+  /// animation as a manual flip; only the final landing arms. Gives up if
+  /// the cube is moving or a finger is on it.
+  Future<void> _rollTo(FaceSlot slot) async {
+    final flips = _orientation.flipsToFront(slot);
+    for (final (i, direction) in flips.indexed) {
+      if (_disposed || !acceptsInput || _drag != null) return;
+      await _snap(direction, from: 0, to: 1, arms: i == flips.length - 1);
+    }
   }
 }
 

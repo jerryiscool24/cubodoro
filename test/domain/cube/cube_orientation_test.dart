@@ -122,6 +122,60 @@ void main() {
       }
     });
   });
+
+  group('flipsToFront', () {
+    test('needs no flips for the face already in front', () {
+      expect(CubeOrientation.initial.flipsToFront(FaceSlot.clock), isEmpty);
+    });
+
+    test('takes one flip to a neighbouring face', () {
+      expect(CubeOrientation.initial.flipsToFront(FaceSlot.first), [
+        FlipDirection.left,
+      ]);
+    });
+
+    test('takes two flips to the far side', () {
+      expect(
+        CubeOrientation.initial.flipsToFront(FaceSlot.fifth),
+        hasLength(2),
+      );
+    });
+
+    test('brings any face to front upright in at most two flips, from every '
+        'orientation', () {
+      final orientations = _allOrientations();
+      expect(orientations, hasLength(24));
+      for (final start in orientations) {
+        for (final target in FaceSlot.values) {
+          final flips = start.flipsToFront(target);
+          final landed = flips.fold(start, (o, d) => o.flip(d));
+
+          expect(flips.length, lessThanOrEqualTo(2), reason: '$start $target');
+          expect(landed.activeFace, target, reason: '$start $flips');
+          expect(
+            _screenUpOfContent(landed),
+            IntVector3.up,
+            reason: '$start $flips',
+          );
+        }
+      }
+    });
+  });
+}
+
+/// Every orientation the cube can rest in, found by flipping from the start.
+Set<CubeOrientation> _allOrientations() {
+  final seen = {CubeOrientation.initial};
+  var frontier = [CubeOrientation.initial];
+  while (frontier.isNotEmpty) {
+    frontier = [
+      for (final orientation in frontier)
+        for (final direction in FlipDirection.values)
+          if (seen.add(orientation.flip(direction)))
+            orientation.flip(direction),
+    ];
+  }
+  return seen;
 }
 
 /// Where the active face's content "up" points on screen once the face's

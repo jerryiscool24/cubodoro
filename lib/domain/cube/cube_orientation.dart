@@ -24,6 +24,20 @@ final class CubeOrientation {
   CubeOrientation flip(FlipDirection direction) =>
       CubeOrientation._(_multiply(direction.quarterTurn, _matrix));
 
+  /// The flips that bring [slot] toward the viewer: none if it is already
+  /// there, one if it is a neighbour, two if it is on the far side.
+  ///
+  /// The face lands upright either way: [uprightQuarterTurns] turns its
+  /// content, as for any manual flip.
+  List<FlipDirection> flipsToFront(FaceSlot slot) {
+    if (activeFace == slot) return const [];
+    for (final first in FlipDirection.values) {
+      if (flip(first).activeFace == slot) return [first];
+    }
+    // The far side: any two flips the same way reach it.
+    return const [FlipDirection.left, FlipDirection.left];
+  }
+
   /// The face whose outward normal points most toward the viewer.
   FaceSlot get activeFace => FaceSlot.values.reduce(
     (best, slot) => normalOf(slot).z > normalOf(best).z ? slot : best,
