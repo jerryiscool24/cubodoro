@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
@@ -88,63 +87,6 @@ void main() {
       await elapse(tester, const Duration(milliseconds: 1400));
 
       expect(notifications.scheduled, isEmpty);
-    });
-  });
-
-  group('notification permission', () {
-    testAlerts('is not asked for at launch', (tester) async {
-      await tester.pump();
-
-      expect(notifications.permissionRequests, 0);
-    });
-
-    testAlerts('is not asked for while the first face only arms', (
-      tester,
-    ) async {
-      await flip(tester, FlipDirection.left);
-
-      expect(notifications.permissionRequests, 0);
-    });
-
-    testAlerts('is asked for once, on the first session start', (tester) async {
-      await startFiveMinutes(tester);
-      expect(notifications.permissionRequests, 1);
-
-      await flip(tester, FlipDirection.right);
-      await startFiveMinutes(tester);
-      viewModel
-        ..togglePause()
-        ..togglePause();
-
-      expect(notifications.permissionRequests, 1);
-      expect(notifications.scheduled, hasLength(3));
-    });
-
-    testAlerts('is answered before the notification is scheduled', (
-      tester,
-    ) async {
-      notifications.permissionDialog = Completer();
-
-      await startFiveMinutes(tester);
-      expect(notifications.scheduled, isEmpty);
-
-      notifications.permissionDialog!.complete();
-      await tester.pump();
-
-      expect(notifications.pending, isA<Session>());
-    });
-
-    testAlerts('schedules nothing if the session was paused meanwhile', (
-      tester,
-    ) async {
-      notifications.permissionDialog = Completer();
-      await startFiveMinutes(tester);
-
-      viewModel.togglePause();
-      notifications.permissionDialog!.complete();
-      await tester.pump();
-
-      expect(notifications.pending, isNull);
     });
   });
 

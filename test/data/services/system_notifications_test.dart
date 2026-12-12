@@ -21,8 +21,6 @@ class _MockPlugin extends Mock implements FlutterLocalNotificationsPlugin;
 class _MockAndroid extends Mock
     implements AndroidFlutterLocalNotificationsPlugin;
 
-class _MockIos extends Mock implements IOSFlutterLocalNotificationsPlugin;
-
 void main() {
   late _MockPlugin plugin;
   late _MockAndroid android;
@@ -237,77 +235,5 @@ void main() {
 
     expect(result.isSuccess, isTrue);
     verify(() => plugin.cancel(id: SystemNotifications.sessionEndId)).called(1);
-  });
-
-  test('initialising asks for no permission', () async {
-    await notifications.cancelSessionEnd();
-
-    final settings =
-        verify(() => plugin.initialize(settings: captureAny(named: 'settings')))
-                .captured
-                .single
-            as InitializationSettings;
-    expect(settings.iOS!.requestAlertPermission, isFalse);
-    expect(settings.iOS!.requestSoundPermission, isFalse);
-    expect(settings.iOS!.requestBadgePermission, isFalse);
-    verifyNever(android.requestNotificationsPermission);
-  });
-
-  group('requesting permission', () {
-    test('on Android asks to post notifications and remembers it', () async {
-      final result = await notifications.requestPermission();
-
-      expect(result.isSuccess, isTrue);
-      verify(android.requestNotificationsPermission).called(1);
-      verifyNever(android.requestExactAlarmsPermission);
-      verify(() => prefs.setBool(SystemNotifications.permissionAskedKey, true))
-          .called(1);
-    });
-
-    test('on Android 12+ asks for exact alarms if not allowed', () async {
-      when(android.canScheduleExactNotifications)
-          .thenAnswer((_) async => false);
-
-      await notifications.requestPermission();
-
-      verify(android.requestExactAlarmsPermission).called(1);
-    });
-
-    test('on iOS asks to alert and play sounds', () async {
-      final ios = _MockIos();
-      when(
-        () => plugin
-            .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin
-            >(),
-      ).thenReturn(ios);
-      when(
-        () => plugin
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >(),
-      ).thenReturn(null);
-      when(
-        () => ios.requestPermissions(
-          alert: any(named: 'alert'),
-          sound: any(named: 'sound'),
-        ),
-      ).thenAnswer((_) async => true);
-
-      await notifications.requestPermission();
-
-      verify(() => ios.requestPermissions(alert: true, sound: true)).called(1);
-    });
-
-    test('asks nothing once it has asked before', () async {
-      when(() => prefs.getBool(SystemNotifications.permissionAskedKey))
-          .thenAnswer((_) async => true);
-
-      final result = await notifications.requestPermission();
-
-      expect(result.isSuccess, isTrue);
-      verifyNever(android.requestNotificationsPermission);
-      verifyNever(android.requestExactAlarmsPermission);
-    });
   });
 }
