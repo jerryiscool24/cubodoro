@@ -1,4 +1,5 @@
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
@@ -45,6 +46,10 @@ List<SingleChildWidget> buildProviders({
       create: (context) =>
           FacesRepository(prefs: context.read<SharedPreferencesAsync>()),
     ),
+    Provider<SettingsRepository>(
+      create: (context) =>
+          SettingsRepository(prefs: context.read<SharedPreferencesAsync>()),
+    ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(
         facesRepository: context.read<FacesRepository>(),
@@ -52,6 +57,7 @@ List<SingleChildWidget> buildProviders({
         clock: context.read<Clock>(),
         notifications: context.read<Notifications>(),
         alerts: context.read<Alerts>(),
+        settingsRepository: context.read<SettingsRepository>(),
       ),
     ),
   ];
