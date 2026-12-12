@@ -2,8 +2,8 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/service_result.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/timer/session.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -83,12 +83,12 @@ final class SystemNotifications implements Notifications {
       _inOrder(() async {
         await _initialize();
         final exact = await _android?.canScheduleExactNotifications() ?? true;
-        final (title, body) = switch (session.face.kind) {
-          FaceKind.focus => (
+        final (title, body) = switch (session.end) {
+          SessionEnd.focusOver => (
             _strings.notificationFocusOverTitle,
             _strings.notificationFocusOverBody,
           ),
-          FaceKind.breakTime => (
+          SessionEnd.breakOver => (
             _strings.notificationBreakOverTitle,
             _strings.notificationBreakOverBody,
           ),

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
-import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/timer/session.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -219,7 +219,7 @@ void main() {
 
       expect(viewModel.timer, isA<TimerFinished>());
       expect(alerts.chimes, 1);
-      expect(alerts.vibrations, [VibrationPattern.breakOver]);
+      expect(alerts.vibrations, [SessionEnd.breakOver]);
     });
 
     testAlerts('vibrates focus-over for a focus session', (tester) async {
@@ -231,7 +231,7 @@ void main() {
       await elapse(tester, const Duration(minutes: 1));
 
       expect(viewModel.timer, isA<TimerFinished>());
-      expect(alerts.vibrations, [VibrationPattern.focusOver]);
+      expect(alerts.vibrations, [SessionEnd.focusOver]);
     });
 
     testAlerts('clears its notification, which the chime replaces', (

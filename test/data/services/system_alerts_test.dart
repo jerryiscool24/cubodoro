@@ -1,8 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/service_result.dart';
 import 'package:cubodoro/data/services/system_alerts.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -82,7 +81,7 @@ void main() {
     List<Object?> buzzes() => [for (final call in calls) call.arguments];
 
     testWidgets('focus-over is three long vibrations', (tester) async {
-      final done = SystemAlerts().vibrate(VibrationPattern.focusOver);
+      final done = SystemAlerts().vibrate(SessionEnd.focusOver);
       await tester.pump(const Duration(seconds: 2));
 
       expect((await done).isSuccess, isTrue);
@@ -91,7 +90,7 @@ void main() {
     });
 
     testWidgets('break-over is two heavy taps', (tester) async {
-      final done = SystemAlerts().vibrate(VibrationPattern.breakOver);
+      final done = SystemAlerts().vibrate(SessionEnd.breakOver);
       await tester.pump(const Duration(seconds: 2));
 
       expect((await done).isSuccess, isTrue);
@@ -104,7 +103,7 @@ void main() {
     testWidgets('the patterns take time, so they feel distinct', (
       tester,
     ) async {
-      final done = SystemAlerts().vibrate(VibrationPattern.focusOver);
+      final done = SystemAlerts().vibrate(SessionEnd.focusOver);
 
       await tester.pump();
       expect(calls, hasLength(1));
@@ -114,13 +113,5 @@ void main() {
       expect(calls, hasLength(3));
       await done;
     });
-  });
-
-  test('focus and break sessions end with different patterns', () {
-    expect(VibrationPattern.endOf(FaceKind.focus), VibrationPattern.focusOver);
-    expect(
-      VibrationPattern.endOf(FaceKind.breakTime),
-      VibrationPattern.breakOver,
-    );
   });
 }

@@ -210,7 +210,7 @@ class TimerController extends ChangeNotifier {
         // The chime takes over from the notification due now.
         unawaited(_notifications.cancelSessionEnd());
         unawaited(_alerts.playChime());
-        unawaited(_alerts.vibrate(VibrationPattern.endOf(session.face.kind)));
+        unawaited(_alerts.vibrate(session.end));
       default:
         break;
     }

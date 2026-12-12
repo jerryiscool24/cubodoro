@@ -1,4 +1,5 @@
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:meta/meta.dart';
 
 /// One timed run of a duration face, pinned to wall-clock timestamps.
@@ -36,6 +37,9 @@ final class Session {
 
   /// The session's full length: the face's duration.
   Duration get total => face.duration;
+
+  /// How the session ends: what its end means for the user.
+  SessionEnd get end => SessionEnd.of(face.kind);
 
   /// Whether the session is paused.
   bool get isPaused => pausedRemaining != null;

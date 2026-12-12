@@ -1,20 +1,5 @@
 import 'package:cubodoro/data/services/service_result.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
-
-/// A named vibration, so the user can tell by feel which session ended.
-enum VibrationPattern {
-  /// A focus session ended: time for a break.
-  focusOver,
-
-  /// A break ended: time to focus.
-  breakOver;
-
-  /// The pattern for the end of a session on a face of [kind].
-  static VibrationPattern endOf(FaceKind kind) => switch (kind) {
-    FaceKind.focus => focusOver,
-    FaceKind.breakTime => breakOver,
-  };
-}
+import 'package:cubodoro/domain/timer/session_end.dart';
 
 /// The chime and vibration played when a session ends with the app open.
 ///
@@ -25,6 +10,7 @@ abstract interface class Alerts {
   /// Plays the session-end chime.
   Future<ServiceResult<void>> playChime();
 
-  /// Vibrates the device in [pattern].
-  Future<ServiceResult<void>> vibrate(VibrationPattern pattern);
+  /// Vibrates the device in the pattern for [end], different for each so
+  /// the user can tell by feel which session ended.
+  Future<ServiceResult<void>> vibrate(SessionEnd end);
 }
