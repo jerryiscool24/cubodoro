@@ -177,7 +177,7 @@ void main() {
         for (var i = 0; i < rounds; i++) session(yesterday, taskId: write.id),
       ];
       final yesterdays = PlanProgress(
-        plan: DayPlan(date: '2026-12-11', tasks: [write]),
+        plan: const DayPlan(date: '2026-12-11', tasks: [write]),
         records: records,
         fixedGoal: 8,
         now: yesterday,

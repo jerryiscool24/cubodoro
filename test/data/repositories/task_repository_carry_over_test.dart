@@ -68,7 +68,7 @@ void main() {
   ];
 
   test('open tasks from earlier days are offered, oldest first', () async {
-    await planned('Yesterday', days: 1);
+    await planned('Yesterday');
     await planned('Last week', days: 7);
     final done = await planned('Finished', days: 2);
     await tasks.saveTask(done.copyWith(status: TaskStatus.done));
