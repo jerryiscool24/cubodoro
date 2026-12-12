@@ -41,39 +41,15 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   implementation, `lib/data/services/system_clock.dart`. Another fails if anything under
   `lib/domain/` imports Flutter. Tests control time with `FakeClock`; shared helpers live in
   `test/helpers/` (import `helpers.dart`).
-- Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. Generate or
-  update goldens on Linux, for example in an x86-64 container (matching the ubuntu CI runner) with
-  the pinned Flutter version, from the repo root:
-
-  ```sh
-  docker run --rm --platform linux/amd64 -v "$PWD":/app -w /app \
-    ghcr.io/cirruslabs/flutter:3.50.2 \
-    sh -c 'flutter pub get && flutter test --update-goldens'
-  ```
-
+- Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. To generate
+  or update goldens, run the **Update goldens** workflow on your branch, from the Actions tab or
+  with `gh workflow run update-goldens.yml --ref <branch>`. It runs `flutter test --update-goldens`
+  on the CI runner with the pinned Flutter and uploads the images as the `goldens` artifact.
+  Download it with `gh run download <run-id> -n goldens -D test` and commit the images in a
+  dedicated commit, with before and after screenshots in the PR.
 - The golden matrix (`test/ui/cube/widgets/face_widget_golden_test.dart`) covers every face in
   light and dark: the Clock face, and each duration face idle, arming, running and in its last
   60 s, saved as `goldens/face_<minutes>_<state>_<theme>.png`.
-
-### Goldens still to generate
-
-These goldens are written but have no committed image yet; on Linux they fail as missing until
-generated (with the command above) in a dedicated commit with before and after screenshots:
-
-- `face_clock_idle_{light,dark}.png`
-- `face_25_running_{light,dark}.png` and `face_25_last_minute_{light,dark}.png`
-- `face_5_*`, `face_15_*`, `face_45_*` and `face_60_*`, each `{idle,arming,running,last_minute}`
-  in `{light,dark}` (32 files)
-
-These committed goldens are stale: each duration face now shows its kind ("focus" or "break")
-under its label, so they no longer match and must be regenerated too:
-
-- `face_25_idle_{light,dark}.png` and `face_25_arming_{light,dark}.png` (the earlier
-  `duration_face_idle_*` and `duration_face_arming_*` images, renamed)
-- `duration_face_paused_{light,dark}.png`
-
-The `last_minute` goldens, when generated, show the ring heavier as well as warm. Delete this list
-once the images are committed.
 
 ### Integration tests
 
