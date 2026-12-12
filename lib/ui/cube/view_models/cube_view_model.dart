@@ -8,6 +8,7 @@ import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
@@ -54,6 +55,7 @@ class CubeViewModel extends ChangeNotifier {
   final Clock _clock;
   final CubeMotion _motion;
   final _landed = StreamController<FaceSlot>.broadcast();
+  final _stopped = StreamController<Session>.broadcast();
 
   /// Drives the snap (turn progress) and then the squash (0 to 1).
   late final AnimationController _controller;
@@ -110,6 +112,11 @@ class CubeViewModel extends ChangeNotifier {
 
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _landed.stream;
+
+  /// Fires with each session stopped before its end, as it was when the
+  /// cube landed on another face: it ended incomplete and does not count as
+  /// done. A session that ran out finishes instead ([TimerFinished]).
+  Stream<Session> get stopped => _stopped.stream;
 
   /// The way the drag in progress is turning the cube, or null before the
   /// finger has moved far enough to lock to an axis.
@@ -201,6 +208,31 @@ class CubeViewModel extends ChangeNotifier {
     unawaited(_snap(direction, from: 0, to: 1));
   }
 
+  /// The running face was tapped: pauses a running session, or resumes a
+  /// paused one with the time it had left. Does nothing otherwise.
+  void togglePause() {
+    switch (_timer) {
+      case TimerRunning(:final session):
+        _pause(session);
+      case TimerPaused(:final session):
+        _resume(session);
+      case TimerIdle() || TimerArming() || TimerFinished():
+        return;
+    }
+  }
+
+  /// Pauses [session], holding the time it has left on the [Clock].
+  void _pause(Session session) {
+    final now = _clock.now();
+    _setTimer(TimerPaused(session.pauseAt(now)), now: now);
+  }
+
+  /// Resumes [session], ending once its held time has run from now.
+  void _resume(Session session) {
+    final now = _clock.now();
+    _setTimer(TimerRunning(session.resumeAt(now)), now: now);
+  }
+
   /// Springs the turn toward [direction] from [from] to [to] (0 rest, 1 the
   /// next face) starting at [velocity] quarter-turns per second; on reaching
   /// the next face, lands and squashes.
@@ -256,21 +288,27 @@ class CubeViewModel extends ChangeNotifier {
   }
 
   /// Arms the face the cube just landed on, cancelling any arm on the face
-  /// it left; landing on the Clock face just cancels.
+  /// it left and stopping any session there; landing on the Clock face
+  /// arms nothing.
   void _armActiveFace() {
+    // Catch up first, so a session that ran out finishes rather than stops.
+    _syncTimer();
+    final now = _clock.now();
     switch (_timer) {
-      case TimerRunning() || TimerPaused():
-        // Stopping a session by flipping away arrives with #16.
-        return;
+      case TimerRunning(:final session) || TimerPaused(:final session):
+        _stop(session);
       case TimerIdle() || TimerArming() || TimerFinished():
-        final face = faceIn(activeFace);
-        _setTimer(
-          face == null
-              ? const TimerIdle()
-              : TimerArming(face: face, since: _clock.now()),
-        );
+        break;
     }
+    final face = faceIn(activeFace);
+    _setTimer(
+      face == null ? const TimerIdle() : TimerArming(face: face, since: now),
+      now: now,
+    );
   }
+
+  /// Stops [session] before its end, as incomplete ([stopped]).
+  void _stop(Session session) => _stopped.add(session);
 
   /// The app moved to lifecycle [state].
   ///
@@ -367,6 +405,7 @@ class CubeViewModel extends ChangeNotifier {
     _ringLit.dispose();
     _remaining.dispose();
     unawaited(_landed.close());
+    unawaited(_stopped.close());
     super.dispose();
   }
 

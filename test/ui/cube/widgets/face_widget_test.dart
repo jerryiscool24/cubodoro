@@ -253,5 +253,32 @@ void main() {
 
       expect(opacity(), 0);
     });
+
+    testWidgets('when paused, keeps its status in full and dims its digits', (
+      tester,
+    ) async {
+      await pumpFace(
+        tester,
+        FaceWidget(
+          label: '25',
+          size: _size,
+          ringColor: _red,
+          time: const Duration(minutes: 25),
+          ringLit: lit,
+          status: 'paused',
+          paused: true,
+        ),
+      );
+      final scheme = Theme.of(tester.element(find.byType(FaceWidget)))
+          .colorScheme;
+
+      expect(find.text('paused'), findsOneWidget);
+      expect(
+        find.ancestor(of: find.text('paused'), matching: find.byType(Opacity)),
+        findsNothing,
+      );
+      final digits = painterOf<SevenSegmentPainter>(tester).color;
+      expect(digits.a, lessThan(scheme.onSurface.a));
+    });
   });
 }

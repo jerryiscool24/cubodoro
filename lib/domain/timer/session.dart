@@ -52,6 +52,22 @@ final class Session {
     return left.isNegative ? Duration.zero : left;
   }
 
+  /// This session paused at [now], holding the time it had left then.
+  Session pauseAt(DateTime now) => Session(
+    face: face,
+    startedAt: startedAt,
+    endsAt: endsAt,
+    pausedRemaining: remainingAt(now),
+  );
+
+  /// This session resumed at [now]: it ends once the time it held while
+  /// paused has run from [now].
+  Session resumeAt(DateTime now) => Session(
+    face: face,
+    startedAt: startedAt,
+    endsAt: now.add(remainingAt(now)),
+  );
+
   /// Whether a running session has reached [endsAt] by [now]. A paused
   /// session is never over.
   bool isOverAt(DateTime now) => !isPaused && !now.isBefore(endsAt);

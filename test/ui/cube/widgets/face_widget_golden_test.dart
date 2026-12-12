@@ -101,5 +101,31 @@ void main() {
         matchesGoldenFile('goldens/duration_face_running_$name.png'),
       );
     });
+
+    testWidgets('a paused duration face matches its $name golden', (
+      tester,
+    ) async {
+      // Paused with 9:22 left: the ring holds, the digits dim.
+      final lit = ValueNotifier<double>(562 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(
+        tester,
+        theme,
+        FaceWidget(
+          label: '25',
+          size: _size,
+          ringColor: _red,
+          time: const Duration(minutes: 9, seconds: 22),
+          ringLit: lit,
+          status: 'paused',
+          paused: true,
+        ),
+      );
+
+      await expectLater(
+        find.byType(FaceWidget),
+        matchesGoldenFile('goldens/duration_face_paused_$name.png'),
+      );
+    });
   }
 }

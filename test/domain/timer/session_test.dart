@@ -52,4 +52,33 @@ void main() {
     );
     expect(paused.isOverAt(DateTime(2026, 12, 12, 12)), isFalse);
   });
+
+  group('pausing at 9:10 and resuming at 9:40', () {
+    final session = Session.start(face, at: start);
+    final paused = session.pauseAt(DateTime(2026, 12, 12, 9, 10));
+    final resumed = paused.resumeAt(DateTime(2026, 12, 12, 9, 40));
+
+    test('holds the 15 minutes that were left while paused', () {
+      expect(paused.isPaused, isTrue);
+      expect(
+        paused.remainingAt(DateTime(2026, 12, 12, 9, 30)),
+        const Duration(minutes: 15),
+      );
+    });
+
+    test('runs on from 15 minutes left, ending at 9:55', () {
+      expect(resumed.isPaused, isFalse);
+      expect(resumed.endsAt, DateTime(2026, 12, 12, 9, 55));
+      expect(
+        resumed.remainingAt(DateTime(2026, 12, 12, 9, 45)),
+        const Duration(minutes: 10),
+      );
+    });
+
+    test('keeps the face, start and full length', () {
+      expect(resumed.face, face);
+      expect(resumed.startedAt, start);
+      expect(resumed.total, const Duration(minutes: 25));
+    });
+  });
 }

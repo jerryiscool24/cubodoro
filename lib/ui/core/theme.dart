@@ -67,6 +67,13 @@ abstract final class AppTheme {
   /// Colour of lit seven-segment digits in [scheme].
   static Color digitColor(ColorScheme scheme) => scheme.onSurface;
 
+  /// How opaque a paused face's digits are, so they read as held.
+  static const double pausedDigitsOpacity = 0.45;
+
+  /// A paused face's lit digit segments.
+  static Color pausedDigitColor(ColorScheme scheme) =>
+      digitColor(scheme).withValues(alpha: pausedDigitsOpacity);
+
   /// Colour of unlit seven-segment digit segments in [scheme].
   static Color digitOffColor(ColorScheme scheme) =>
       scheme.onSurface.withValues(alpha: segmentOffOpacity);
