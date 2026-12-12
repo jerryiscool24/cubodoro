@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:math' as math;
+import 'dart:ui' show AppLifecycleState, Offset;
 
 import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
@@ -16,105 +16,97 @@ import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
-import 'package:cubodoro/ui/cube/cube_drag.dart';
-import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
+import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
+import 'package:cubodoro/ui/cube/view_models/cube_turner.dart';
+import 'package:cubodoro/ui/cube/view_models/daily_progress.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
-import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 
 /// The hub of the cube screen: the only thing the cube widgets talk to.
 ///
-/// Owns the committed [orientation] and the drag in progress, and combines
-/// the faces from [FacesRepository] with the cube maths. The active face is
-/// always derived from [orientation], never stored.
+/// Combines the faces from [FacesRepository] with the cube maths. The
+/// active face is always derived from [orientation], never stored. It
+/// decides what landings and long-presses mean; collaborators it owns and
+/// forwards do the rest:
 ///
-/// While a finger drags, the cube turns with it ([dragDirection],
-/// [dragProgress]). On release one [AnimationController] springs the turn on
-/// to the next face or back to rest, then, on landing, squashes the cube
-/// ([squashScale]) and ticks the [Haptics]. Input is ignored until both
-/// finish ([acceptsInput]). How it all moves comes from [CubeMotion].
-///
-/// Landing on a duration face arms it, and flipping away from a timed face
-/// stops it: the timer itself ([timer], [ringLit], [remaining], [stopped])
-/// lives in a [TimerController] this view model owns and forwards.
-///
-/// Each focus session that runs to its end counts as one of today's
-/// rounds ([roundsToday]) in the [DailyStatsRepository].
+/// - a [CubeTurner] turns the cube with a finger and between faces
+///   ([orientation], [dragDirection], [dragProgress], [squashScale],
+///   [landed]); input is ignored while it moves ([acceptsInput]);
+/// - a [TimerController] times the face landed on ([timer], [ringLit],
+///   [remaining], [stopped]); flipping away from a timed face stops it;
+/// - a [DailyProgress] counts each focus session that runs to its end as
+///   one of today's rounds ([roundsToday]) against the [dailyGoal];
+/// - an [AutoCycle] picks the break face a finished focus session rolls
+///   the cube to ([autoCycle]).
 class CubeViewModel extends ChangeNotifier {
-  /// Creates the view model and starts loading the faces.
+  /// Creates the view model and starts loading the faces and settings.
   new({
     required this._facesRepository,
-    required this._haptics,
+    required Haptics haptics,
     required Clock clock,
     required Notifications notifications,
     required Alerts alerts,
-    required this._settingsRepository,
-    required this._dailyStatsRepository,
-    this._motion = CubeMotion.standard,
-  }) : _clock = clock,
-       _timer = TimerController(
+    required SettingsRepository settingsRepository,
+    required DailyStatsRepository dailyStatsRepository,
+    CubeMotion motion = CubeMotion.standard,
+  }) : _timer = TimerController(
          clock: clock,
          notifications: notifications,
          alerts: alerts,
+       ),
+       _progress = DailyProgress(
+         dailyStatsRepository: dailyStatsRepository,
+         settingsRepository: settingsRepository,
+         clock: clock,
+       ),
+       _autoCycle = AutoCycle(
+         settingsRepository: settingsRepository,
+         clock: clock,
        ) {
-    _controller = AnimationController.unbounded(vsync: const _Vsync())
-      ..addListener(_onTick);
+    _turner = CubeTurner(
+      haptics: haptics,
+      motion: motion,
+      onLand: (slot) => _timer.arm(faceIn(slot)),
+      onReturn: _timer.restoreArm,
+    )..addListener(notifyListeners);
     _timer.addListener(_onTimerChanged);
+    _progress.addListener(notifyListeners);
+    _autoCycle.addListener(notifyListeners);
     unawaited(_loadFaces());
-    unawaited(_loadSettings());
-    unawaited(_loadRoundsToday());
   }
 
   final FacesRepository _facesRepository;
-  final Haptics _haptics;
-  final CubeMotion _motion;
+  late final CubeTurner _turner;
   final TimerController _timer;
-  final SettingsRepository _settingsRepository;
-  final DailyStatsRepository _dailyStatsRepository;
-  final Clock _clock;
-  final _landed = StreamController<FaceSlot>.broadcast();
+  final DailyProgress _progress;
+  final AutoCycle _autoCycle;
+  final _settingsRequested = StreamController<void>.broadcast();
 
-  /// Drives the snap (turn progress) and then the squash (0 to 1).
-  late final AnimationController _controller;
-
-  CubeOrientation _orientation = CubeOrientation.initial;
   Map<FaceSlot, Face> _faces = Face.bySlot(Face.defaults);
-  CubeTurn _turn = CubeGestureRules.rest;
 
-  /// The drag in progress, or null when no finger is turning the cube.
-  CubeDrag? _drag;
-  _Phase _phase = _Phase.idle;
-  FlipDirection? _snapDirection;
-  FlipAxis? _landedAxis;
-  bool _disposed = false;
-
-  /// Focus rounds completed on [_roundsDay], as last read or recorded.
-  int _rounds = 0;
-  DateTime? _roundsDay;
-
-  /// The last finished session counted, so each counts once.
-  TimerFinished? _countedFinish;
+  /// The last finished session seen, so each is acted on once.
+  TimerFinished? _lastFinish;
 
   /// The face whose editor is open (#21).
   FaceSlot? _editing;
 
   /// Whether the edited face was arming when its editor opened.
   bool _rearmAfterEdit = false;
+  bool _disposed = false;
 
   /// Which way the cube currently rests.
-  CubeOrientation get orientation => _orientation;
+  CubeOrientation get orientation => _turner.orientation;
 
   /// The face toward the viewer: the selected face.
-  FaceSlot get activeFace => _orientation.activeFace;
+  FaceSlot get activeFace => orientation.activeFace;
 
   /// The duration face in [slot], or null for the Clock face.
   Face? faceIn(FaceSlot slot) => _faces[slot];
 
   /// Clockwise quarter-turns that make [slot]'s content read upright.
   int uprightQuarterTurns(FaceSlot slot) =>
-      _orientation.uprightQuarterTurns(slot);
+      orientation.uprightQuarterTurns(slot);
 
   /// Where the timer is ([TimerController.state]).
   TimerState get timer => _timer.state;
@@ -125,21 +117,11 @@ class CubeViewModel extends ChangeNotifier {
   /// The time to show on the timed face ([TimerController.remaining]).
   ValueListenable<Duration> get remaining => _timer.remaining;
 
-  /// Focus rounds completed today: 0 until any are, and again from local
-  /// midnight.
-  int get roundsToday {
-    final day = _roundsDay;
-    final now = _clock.now();
-    final today =
-        day != null &&
-        day.year == now.year &&
-        day.month == now.month &&
-        day.day == now.day;
-    return today ? _rounds : 0;
-  }
+  /// Focus rounds completed today ([DailyProgress.roundsToday]).
+  int get roundsToday => _progress.roundsToday;
 
   /// Fires with the active face each time the cube lands on a face.
-  Stream<FaceSlot> get landed => _landed.stream;
+  Stream<FaceSlot> get landed => _turner.landed;
 
   /// Fires with each session stopped as incomplete when the cube landed on
   /// another face ([TimerController.stopped]).
@@ -147,25 +129,22 @@ class CubeViewModel extends ChangeNotifier {
 
   /// The way the drag in progress is turning the cube, or null before the
   /// finger has moved far enough to lock to an axis.
-  FlipDirection? get dragDirection => _turn.direction;
+  FlipDirection? get dragDirection => _turner.turn.direction;
 
   /// How far the drag in progress has turned the cube toward
   /// [dragDirection], as a fraction of a quarter-turn: 0 at rest, capped at 1
   /// while dragging. During the snap it springs a little past its target.
-  double get dragProgress => _turn.progress;
+  double get dragProgress => _turner.turn.progress;
 
   /// Whether the cube takes swipes: false while it snaps and squashes.
-  bool get acceptsInput => _phase == _Phase.idle;
+  bool get acceptsInput => !_turner.isMoving;
 
-  /// How much to scale the cube's width and height: 1 at rest; while it
-  /// lands it squashes along the flip and stretches across it.
-  ({double x, double y}) get squashScale {
-    if (_phase != _Phase.squashing) return (x: 1, y: 1);
-    final amount = math.sin(_controller.value * math.pi) * _motion.squash;
-    return _landedAxis == FlipAxis.horizontal
-        ? (x: 1 - amount, y: 1 + amount)
-        : (x: 1 + amount, y: 1 - amount);
-  }
+  /// How much to scale the cube's width and height
+  /// ([CubeTurner.squashScale]).
+  ({double x, double y}) get squashScale => _turner.squashScale;
+
+  /// Whether the cube is at rest with no finger on it and no editor open.
+  bool get _idle => _turner.isIdle && _editing == null;
 
   /// A finger touched down on a cube of edge [cubeSize] logical px. Ignored,
   /// along with the rest of that drag, while the cube is snapping.
@@ -173,73 +152,65 @@ class CubeViewModel extends ChangeNotifier {
   /// Cancels an arm at once, so a swipe that lands after the arm would have
   /// ended does not start a session on the face it leaves.
   void dragStart({required double cubeSize}) {
-    if (!acceptsInput || _editing != null) return;
+    if (_editing != null || !_turner.startDrag(cubeSize: cubeSize)) return;
     _timer.cancelArm();
-    _drag = CubeDrag(cubeSize: cubeSize);
-    _setTurn(CubeGestureRules.rest);
   }
 
-  /// The finger moved by [delta] logical px (y grows downward).
-  ///
-  /// Once the finger has moved [CubeGestureRules.directionLockDistance] from
-  /// where it touched down, the drag locks to the dominant axis and the cube
-  /// turns with the finger along it; movement across that axis is ignored.
-  void dragUpdate(Offset delta) {
-    if (_drag case final drag?) _setTurn(drag.moveBy(delta));
-  }
+  /// The finger moved by [delta] logical px (y grows downward); the cube
+  /// turns with it along one axis ([CubeTurner.dragBy]).
+  void dragUpdate(Offset delta) => _turner.dragBy(delta);
 
   /// The finger lifted, moving at [velocity] logical px per second: flips
-  /// if the drag passed [CubeGestureRules.flipProgress] or was flung toward
-  /// its direction, otherwise springs back to rest.
-  void dragEnd(Offset velocity) {
-    final drag = _drag;
-    if (drag == null) return;
-    _drag = null;
-    final turn = _turn;
-    final axis = drag.axis;
-    final direction = turn.direction;
-    if (axis == null || direction == null) {
-      _setTurn(CubeGestureRules.rest);
-      _timer.restoreArm();
-      return;
-    }
-    final speed = direction.towards(CubeGestureRules.alongAxis(axis, velocity));
-    final flips = CubeGestureRules.shouldFlip(
-      progress: turn.progress,
-      velocity: speed,
-    );
-    unawaited(
-      _snap(
-        direction,
-        from: turn.progress,
-        to: flips ? 1 : 0,
-        velocity: CubeGestureRules.snapVelocity(speed, cubeSize: drag.cubeSize),
-      ),
-    );
-  }
+  /// or springs back to rest ([CubeTurner.endDrag]).
+  void dragEnd(Offset velocity) => _turner.endDrag(velocity);
 
   /// The drag was taken over by another gesture or the system: the cube
   /// returns to rest without flipping.
-  void dragCancel() {
-    if (_drag == null) return;
-    _drag = null;
-    _setTurn(CubeGestureRules.rest);
-    _timer.restoreArm();
-  }
+  void dragCancel() => _turner.cancelDrag();
 
   /// Snaps the cube a quarter-turn in [direction] and lands on the new face,
   /// as a released swipe would. Ignored while the cube is snapping.
   void flip(FlipDirection direction) {
-    if (!acceptsInput || _drag != null || _editing != null) return;
+    if (!_idle) return;
     _timer.cancelArm();
-    unawaited(_snap(direction, from: 0, to: 1));
+    unawaited(_turner.flip(direction));
   }
 
   /// The running face was tapped: pauses a running session, or resumes a
   /// paused one with the time it had left. Does nothing otherwise.
   void togglePause() => _timer.togglePause();
 
-  // Face editing (#21).
+  /// The app moved to lifecycle [state]: the timer stops ticking in the
+  /// background and catches up with the clock on resume.
+  void appLifecycleChanged(AppLifecycleState state) =>
+      _timer.appLifecycleChanged(state);
+
+  /// Acts once on each session that finishes on a focus face.
+  void _onTimerChanged() {
+    if (_timer.state case final TimerFinished finish
+        when finish != _lastFinish) {
+      _lastFinish = finish;
+      if (finish.face.kind == FaceKind.focus) _onFocusFinished();
+    }
+    notifyListeners();
+  }
+
+  /// Counts the round toward today's goal and, with auto cycle on, rolls
+  /// to the break face it picks.
+  void _onFocusFinished() {
+    unawaited(_progress.recordFocusRound());
+    final slot = _autoCycle.breakAfterFocus(_faces.values);
+    if (slot != null) unawaited(_turner.rollTo(slot));
+  }
+
+  Future<void> _loadFaces() async {
+    final faces = await _facesRepository.loadFaces();
+    if (_disposed) return;
+    _faces = Face.bySlot(faces);
+    notifyListeners();
+  }
+
+  // Long-press: face editing (#21) and the settings sheet (#22).
 
   /// The duration face whose editor is open, or null when none is.
   FaceSlot? get editing => _editing;
@@ -248,21 +219,32 @@ class CubeViewModel extends ChangeNotifier {
   /// duration face, the cube is at rest, and no session is running or
   /// paused on it.
   bool get canEdit =>
-      acceptsInput &&
-      _drag == null &&
-      _editing == null &&
+      _idle &&
       faceIn(activeFace) != null &&
       _timer.state is! TimerRunning &&
       _timer.state is! TimerPaused;
 
-  /// The cube was long-pressed: opens the active face's editor if
-  /// [canEdit], leaving the face idle while it is edited (an arm is
-  /// cancelled, a finished session cleared). Does nothing otherwise, as on
-  /// the Clock face, where it asks for the settings sheet instead
-  /// ([settingsRequested]).
+  /// Whether a long-press would ask for the settings sheet: the Clock face
+  /// is in front and the cube is at rest.
+  bool get canOpenSettings => _idle && activeFace == FaceSlot.clock;
+
+  /// Fires each time a long-press asks for the settings sheet.
+  Stream<void> get settingsRequested => _settingsRequested.stream;
+
+  /// The cube was long-pressed: on the Clock face asks for the settings
+  /// sheet ([canOpenSettings]); on a duration face opens its editor
+  /// ([canEdit]). Does nothing otherwise.
   void longPress() {
-    if (canOpenSettings) return _settingsRequested.add(null);
-    if (!canEdit) return;
+    if (canOpenSettings) {
+      _settingsRequested.add(null);
+    } else if (canEdit) {
+      _openEditor();
+    }
+  }
+
+  /// Opens the active face's editor, leaving the face idle while it is
+  /// edited: an arm is cancelled, a finished session cleared.
+  void _openEditor() {
     _rearmAfterEdit = _timer.state is TimerArming;
     _timer.arm(null);
     _editing = activeFace;
@@ -285,261 +267,33 @@ class CubeViewModel extends ChangeNotifier {
     _rearmAfterEdit = false;
   }
 
-  /// The app moved to lifecycle [state]: the timer stops ticking in the
-  /// background and catches up with the clock on resume.
-  void appLifecycleChanged(AppLifecycleState state) =>
-      _timer.appLifecycleChanged(state);
+  /// Whether a finished focus session rolls the cube to a break face.
+  bool get autoCycle => _autoCycle.isOn;
 
-  /// Springs the turn toward [direction] from [from] to [to] (0 rest, 1 the
-  /// next face) starting at [velocity] quarter-turns per second; on reaching
-  /// the next face, lands and squashes.
-  ///
-  /// A [passing] turn, one on the way through to another face, only moves
-  /// the cube on: it neither lands nor squashes.
-  Future<void> _snap(
-    FlipDirection direction, {
-    required double from,
-    required double to,
-    double velocity = 0,
-    bool passing = false,
-  }) async {
-    _phase = _Phase.snapping;
-    _snapDirection = direction;
-    try {
-      _controller.value = from;
-      await _controller
-          .animateWith(_motion.snap(from: from, to: to, velocity: velocity))
-          .orCancel;
-      if (to == 0) {
-        _timer.restoreArm();
-        return;
-      }
-      if (passing) {
-        _orientation = _orientation.flip(direction);
-        return;
-      }
-      _land(direction);
-      _phase = _Phase.squashing;
-      _controller.value = 0;
-      await _controller.animateTo(1, duration: _motion.squashDuration).orCancel;
-    } on TickerCanceled {
-      return;
-    } finally {
-      if (!_disposed) {
-        _phase = _Phase.idle;
-        _setTurn(CubeGestureRules.rest);
-        notifyListeners();
-      }
-    }
-  }
+  /// Turns auto cycle on or off, and stores the choice.
+  Future<void> setAutoCycle(bool on) => _autoCycle.setOn(on);
 
-  void _onTick() {
-    switch (_phase) {
-      case _Phase.snapping:
-        _setTurn((direction: _snapDirection, progress: _controller.value));
-      case _Phase.squashing:
-        notifyListeners();
-      case _Phase.idle:
-        break;
-    }
-  }
+  /// How many focus rounds the user aims for each day.
+  int get dailyGoal => _progress.goal;
 
-  /// Commits the flip in [direction]: the new face is active, upright and
-  /// armed.
-  void _land(FlipDirection direction) {
-    _orientation = _orientation.flip(direction);
-    _landedAxis = direction.axis;
-    _turn = CubeGestureRules.rest;
-    notifyListeners();
-    _landed.add(activeFace);
-    unawaited(_haptics.lightTick());
-    // Arms the face landed on, stopping whatever was timed on the last.
-    _timer.arm(faceIn(activeFace));
-  }
+  /// Whether [dailyGoal] can go a round lower: it is above [DailyGoal.min].
+  bool get canLowerDailyGoal => dailyGoal > DailyGoal.min;
 
-  void _onTimerChanged() {
-    _countFocusRound();
-    _driveAutoCycle();
-    notifyListeners();
-  }
+  /// Whether [dailyGoal] can go a round higher: it is below [DailyGoal.max].
+  bool get canRaiseDailyGoal => dailyGoal < DailyGoal.max;
 
-  /// Counts the session that just finished as one of today's rounds, if it
-  /// timed a focus face.
-  void _countFocusRound() {
-    final state = _timer.state;
-    if (state is! TimerFinished || state == _countedFinish) return;
-    _countedFinish = state;
-    if (state.session.face.kind != FaceKind.focus) return;
-    unawaited(_recordFocusRound());
-  }
-
-  Future<void> _recordFocusRound() async {
-    final rounds = await _dailyStatsRepository.recordFocusRound();
-    _setRounds(rounds);
-  }
-
-  Future<void> _loadRoundsToday() async {
-    final rounds = await _dailyStatsRepository.loadRoundsToday();
-    _setRounds(rounds);
-  }
-
-  void _setRounds(int rounds) {
-    if (_disposed) return;
-    _rounds = rounds;
-    _roundsDay = _clock.now();
-    notifyListeners();
-  }
-
-  void _setTurn(CubeTurn turn) {
-    if (turn == _turn) return;
-    _turn = turn;
-    notifyListeners();
-  }
+  /// Sets the daily goal ([DailyProgress.setGoal]); it applies at once and
+  /// is stored.
+  Future<void> setDailyGoal(int goal) => _progress.setGoal(goal);
 
   @override
   void dispose() {
     _disposed = true;
-    _controller.dispose();
+    _turner.dispose();
     _timer.dispose();
-    unawaited(_landed.close());
+    _progress.dispose();
+    _autoCycle.dispose();
     unawaited(_settingsRequested.close());
     super.dispose();
   }
-
-  Future<void> _loadFaces() async {
-    final faces = await _facesRepository.loadFaces();
-    if (_disposed) return;
-    _faces = Face.bySlot(faces);
-    notifyListeners();
-  }
-
-  // Auto cycle (#19): a finished focus session rolls the cube to a break.
-
-  /// Focus rounds that finish before a long break.
-  static const roundsPerLongBreak = 4;
-
-  bool _autoCycle = true;
-  TimerState _seenTimer = const TimerIdle();
-
-  /// Focus rounds completed since the last long break, today.
-  int _cycleRounds = 0;
-
-  /// The local day [_cycleRounds] counts, or null before the first round.
-  DateTime? _cycleRoundsDay;
-
-  /// Whether a finished focus session rolls the cube to a break face.
-  bool get autoCycle => _autoCycle;
-
-  /// Turns auto cycle on or off, and stores the choice.
-  Future<void> setAutoCycle(bool on) async {
-    _autoCycle = on;
-    notifyListeners();
-    await _settingsRepository.saveAutoCycle(on);
-  }
-
-  Future<void> _loadSettings() async {
-    final autoCycle = await _settingsRepository.loadAutoCycle();
-    final dailyGoal = await _settingsRepository.loadDailyGoal();
-    if (_disposed) return;
-    _autoCycle = autoCycle;
-    _dailyGoal = dailyGoal;
-    notifyListeners();
-  }
-
-  void _driveAutoCycle() {
-    final previous = _seenTimer;
-    _seenTimer = _timer.state;
-    if (_seenTimer case TimerFinished(:final face)
-        when previous != _seenTimer && face.kind == FaceKind.focus) {
-      _onFocusFinished();
-    }
-  }
-
-  /// Counts the round and rolls to the short break face, or to the long one
-  /// after every [roundsPerLongBreak]th round. The count starts afresh at
-  /// local midnight and after a long break.
-  void _onFocusFinished() {
-    if (!_autoCycle) return;
-    final now = _clock.now();
-    final today = DateTime(now.year, now.month, now.day);
-    if (_cycleRoundsDay != today) _cycleRounds = 0;
-    _cycleRoundsDay = today;
-    _cycleRounds++;
-    final long = _cycleRounds >= roundsPerLongBreak;
-    if (long) _cycleRounds = 0;
-    final target = _breakFace(longest: long);
-    if (target != null) unawaited(_rollTo(target.slot));
-  }
-
-  /// The break-kind face with the longest (or shortest) duration, or null
-  /// if there is no break face.
-  Face? _breakFace({required bool longest}) {
-    final breaks = _faces.values.where((f) => f.kind == FaceKind.breakTime);
-    if (breaks.isEmpty) return null;
-    return breaks.reduce(
-      (best, face) =>
-          (longest ? face.minutes > best.minutes : face.minutes < best.minutes)
-          ? face
-          : best,
-    );
-  }
-
-  /// Rolls the cube by itself until [slot] is in front, with the same
-  /// animation as a manual flip; only the final turn lands. Gives up if
-  /// the cube is moving or a finger is on it.
-  Future<void> _rollTo(FaceSlot slot) async {
-    final flips = _orientation.flipsToFront(slot);
-    for (final (i, direction) in flips.indexed) {
-      if (_disposed || !acceptsInput || _drag != null) return;
-      await _snap(direction, from: 0, to: 1, passing: i < flips.length - 1);
-    }
-  }
-
-  // Settings (#22): a long-press on the Clock face opens the settings sheet.
-
-  final _settingsRequested = StreamController<void>.broadcast();
-
-  /// Fires each time a long-press asks for the settings sheet.
-  Stream<void> get settingsRequested => _settingsRequested.stream;
-
-  /// Whether a long-press would ask for the settings sheet: the Clock face
-  /// is in front and the cube is at rest.
-  bool get canOpenSettings =>
-      acceptsInput &&
-      _drag == null &&
-      _editing == null &&
-      activeFace == FaceSlot.clock;
-
-  int _dailyGoal = DailyGoal.standard;
-
-  /// How many focus rounds the user aims for each day.
-  int get dailyGoal => _dailyGoal;
-
-  /// Whether [dailyGoal] can go a round lower: it is above [DailyGoal.min].
-  bool get canLowerDailyGoal => _dailyGoal > DailyGoal.min;
-
-  /// Whether [dailyGoal] can go a round higher: it is below [DailyGoal.max].
-  bool get canRaiseDailyGoal => _dailyGoal < DailyGoal.max;
-
-  /// Sets the daily goal, from [DailyGoal.min] to [DailyGoal.max]; it
-  /// applies at once and is stored. Throws an [ArgumentError] for a goal
-  /// out of range, changing nothing.
-  Future<void> setDailyGoal(int goal) {
-    // Throws for a goal out of range before anything changes.
-    final saving = _settingsRepository.saveDailyGoal(goal);
-    _dailyGoal = goal;
-    notifyListeners();
-    return saving;
-  }
-}
-
-enum _Phase { idle, snapping, squashing }
-
-/// Ticks the view model's animation from the scheduler. The view model has
-/// no widget, so its ticker is not muted by `TickerMode`.
-final class _Vsync implements TickerProvider {
-  const new();
-
-  @override
-  Ticker createTicker(TickerCallback onTick) => Ticker(onTick);
 }
