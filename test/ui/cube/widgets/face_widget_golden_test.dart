@@ -33,6 +33,28 @@ void main() {
     ('light', AppTheme.light),
     ('dark', AppTheme.dark),
   ]) {
+    testWidgets('a Clock face 3 rounds into a goal of 8 matches its $name '
+        'golden', (tester) async {
+      await pumpFace(
+        tester,
+        theme,
+        const FaceWidget(
+          label: 'Clock',
+          size: _size,
+          dailyRounds: (
+            rounds: 3,
+            goal: 8,
+            semanticsLabel: '3 of 8 focus rounds today',
+          ),
+        ),
+      );
+
+      await expectLater(
+        find.byType(FaceWidget),
+        matchesGoldenFile('goldens/clock_face_partial_rounds_$name.png'),
+      );
+    });
+
     testWidgets('an idle duration face matches its $name golden', (
       tester,
     ) async {
