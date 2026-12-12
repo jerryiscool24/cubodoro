@@ -3,6 +3,8 @@ import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/session_outcome.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -96,6 +98,50 @@ class DatabaseService {
         );
   }
 
+  /// Adds [record] to the session log.
+  Future<void> addSessionRecord(SessionRecord record) async {
+    final db = await _db;
+    await db.into(db.sessions).insert(_sessionRowOf(record));
+  }
+
+  /// The session records that ended from [from] up to but not including
+  /// [to], in the order they ended.
+  Future<List<SessionRecord>> sessionRecordsEnded({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final db = await _db;
+    final rows =
+        await (db.select(db.sessions)
+              ..where((session) => _endedWithin(session, from, to))
+              ..orderBy([
+                (session) => OrderingTerm(expression: session.endedAt),
+                (session) => OrderingTerm(expression: session.id),
+              ]))
+            .get();
+    return [for (final row in rows) ?_sessionRecordOf(row)];
+  }
+
+  /// How many session records on one of [slots] ended with [outcome] from
+  /// [from] up to but not including [to].
+  Future<int> countSessionRecords({
+    required Iterable<FaceSlot> slots,
+    required SessionOutcome outcome,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final db = await _db;
+    final count = db.sessions.id.count();
+    final query = db.selectOnly(db.sessions)
+      ..addColumns([count])
+      ..where(
+        _endedWithin(db.sessions, from, to) &
+            db.sessions.outcome.equalsValue(outcome) &
+            db.sessions.faceId.isIn([for (final slot in slots) slot.index]),
+      );
+    return await query.map((row) => row.read(count)).getSingle() ?? 0;
+  }
+
   /// Closes the database. Nothing can be read or written afterwards.
   Future<void> close() async {
     _closed = true;
@@ -127,5 +173,35 @@ Face? _faceOf(FaceRow row) {
     label: row.label,
     ringColor: row.ringColor,
     kind: kind,
+  );
+}
+
+Expression<bool> _endedWithin($SessionsTable session, DateTime from, DateTime to) =>
+    session.endedAt.isBiggerOrEqualValue(from.toUtc()) &
+    session.endedAt.isSmallerThanValue(to.toUtc());
+
+/// `sessions.faceId` holds the face's slot index (its `faces.position`),
+/// not a `faces.id`: a face has a row only once edited, but every session
+/// runs on a slot. So the column has no foreign key, and 0 (the Clock
+/// face) never appears.
+SessionsCompanion _sessionRowOf(SessionRecord record) =>
+    SessionsCompanion.insert(
+      faceId: record.slot.index,
+      taskId: Value(record.taskId),
+      startedAt: record.startedAt,
+      endedAt: record.endedAt,
+      plannedSeconds: record.planned.inSeconds,
+      outcome: record.outcome,
+    );
+
+SessionRecord? _sessionRecordOf(SessionRecordRow row) {
+  if (row.faceId < 0 || row.faceId >= FaceSlot.values.length) return null;
+  return SessionRecord(
+    slot: FaceSlot.values[row.faceId],
+    taskId: row.taskId,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+    planned: Duration(seconds: row.plannedSeconds),
+    outcome: row.outcome,
   );
 }
