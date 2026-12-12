@@ -1,12 +1,14 @@
 import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
+import 'package:cubodoro/ui/cube/widgets/clock_face_content.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One square side of the cube, turned so it reads upright.
 ///
-/// The Clock face shows its [label]. A duration face (one with a
+/// The Clock face shows its [label], above today's rounds as dots if given
+/// [dailyRounds]. A duration face (one with a
 /// [ringColor]) shows [time] as MM:SS in seven-segment digits inside a
 /// 24-segment ring of its colour, with its [label] underneath.
 ///
@@ -28,6 +30,7 @@ class FaceWidget extends StatelessWidget {
     this.status,
     this.paused = false,
     this.quarterTurns = 0,
+    this.dailyRounds,
     super.key,
   }) : assert(
          (ringColor == null) == (time == null),
@@ -60,6 +63,9 @@ class FaceWidget extends StatelessWidget {
   /// Clockwise quarter-turns that make the content read upright.
   final int quarterTurns;
 
+  /// Today's focus rounds, shown as dots on the Clock face; none when null.
+  final DailyRounds? dailyRounds;
+
   @override
   Widget build(BuildContext context) {
     final ring = ringColor;
@@ -72,39 +78,15 @@ class FaceWidget extends StatelessWidget {
       child: RotatedBox(
         quarterTurns: quarterTurns,
         child: ring == null || shown == null
-            ? _ClockContent(label: label, size: size)
+            ? ClockFaceContent(
+                label: label,
+                size: size,
+                dailyRounds: dailyRounds,
+              )
             : _DurationContent(face: this, ring: ring, shown: shown),
       ),
     );
   }
-}
-
-/// The Clock face's label alone, inset past the rounded corners and shrunk
-/// if too long to fit.
-class _ClockContent extends StatelessWidget {
-  const new({required this.label, required this.size});
-
-  final String label;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(size * AppTheme.faceLabelInsetFraction),
-    child: Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: size * AppTheme.faceLabelFraction,
-            fontWeight: AppTheme.faceFontWeight,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// A duration [face]'s ring in [ring], with [shown] in digits and the

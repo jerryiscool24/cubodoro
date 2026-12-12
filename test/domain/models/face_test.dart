@@ -1,5 +1,6 @@
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/face_problem.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,5 +78,56 @@ void main() {
       FaceSlot.first: Face.defaults.first,
       FaceSlot.third: edited,
     });
+  });
+  group('problems', () {
+    final third = Face.defaults[2];
+
+    test('a default face has none', () {
+      for (final face in Face.defaults) {
+        expect(face.problems, isEmpty, reason: '$face');
+      }
+    });
+
+    test('minutes must be 1 to 120', () {
+      expect(third.copyWith(minutes: 1).problems, isEmpty);
+      expect(third.copyWith(minutes: 120).problems, isEmpty);
+      expect(third.copyWith(minutes: 0).problems, {FaceProblem.minutes});
+      expect(third.copyWith(minutes: 121).problems, {FaceProblem.minutes});
+    });
+
+    test('the label must be 1 to 16 characters', () {
+      expect(third.copyWith(label: 'Sixteen chars ok').problems, isEmpty);
+      expect(third.copyWith(label: 'Seventeen chars!!').problems, {
+        FaceProblem.label,
+      });
+      expect(third.copyWith(label: '').problems, {FaceProblem.label});
+      expect(third.copyWith(label: '   ').problems, {FaceProblem.label});
+    });
+
+    test('the ring colour must come from the palette', () {
+      for (final colour in Face.palette) {
+        expect(third.copyWith(ringColor: colour).problems, isEmpty);
+      }
+      expect(third.copyWith(ringColor: 0xFF123456).problems, {
+        FaceProblem.ringColor,
+      });
+    });
+
+    test('the Clock face cannot be a duration face', () {
+      expect(third.copyWith(slot: FaceSlot.clock).problems, {FaceProblem.slot});
+    });
+
+    test('lists every problem at once', () {
+      expect(third.copyWith(minutes: 0, label: '').problems, {
+        FaceProblem.minutes,
+        FaceProblem.label,
+      });
+    });
+  });
+
+  test('the palette holds every default ring colour', () {
+    for (final face in Face.defaults) {
+      expect(Face.palette, contains(face.ringColor));
+    }
   });
 }

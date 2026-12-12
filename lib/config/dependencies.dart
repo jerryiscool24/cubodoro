@@ -1,4 +1,6 @@
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
@@ -8,6 +10,7 @@ import 'package:cubodoro/data/services/system_clock.dart';
 import 'package:cubodoro/data/services/system_haptics.dart';
 import 'package:cubodoro/data/services/system_notifications.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,6 +48,23 @@ List<SingleChildWidget> buildProviders({
       create: (context) =>
           FacesRepository(prefs: context.read<SharedPreferencesAsync>()),
     ),
+    Provider<SettingsRepository>(
+      create: (context) =>
+          SettingsRepository(prefs: context.read<SharedPreferencesAsync>()),
+    ),
+    Provider<DailyStatsRepository>(
+      create: (context) => DailyStatsRepository(
+        prefs: context.read<SharedPreferencesAsync>(),
+        clock: context.read<Clock>(),
+      ),
+    ),
+    Provider<CreateFaceEditor>(
+      create: (context) {
+        final faces = context.read<FacesRepository>();
+        return (face) =>
+            FaceEditorViewModel(face: face, facesRepository: faces);
+      },
+    ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(
         facesRepository: context.read<FacesRepository>(),
@@ -52,6 +72,8 @@ List<SingleChildWidget> buildProviders({
         clock: context.read<Clock>(),
         notifications: context.read<Notifications>(),
         alerts: context.read<Alerts>(),
+        settingsRepository: context.read<SettingsRepository>(),
+        dailyStatsRepository: context.read<DailyStatsRepository>(),
       ),
     ),
   ];

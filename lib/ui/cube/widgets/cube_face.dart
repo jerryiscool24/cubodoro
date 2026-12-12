@@ -9,7 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// The face of the cube in [slot], as [CubeViewModel] has it: the Clock
-/// face or a duration face, showing the timer if it is the timed face.
+/// face, with today's rounds against the daily goal, or a duration face,
+/// showing the timer if it is the timed face.
 ///
 /// Rebuilds only when its own face, upright turn or timer state changes,
 /// not on every frame the cube moves. While its face is timed, the ring
@@ -36,11 +37,7 @@ class CubeFace extends StatelessWidget {
           ),
         );
     if (face == null) {
-      return FaceWidget(
-        label: AppLocalizations.of(context).clockFace,
-        size: size,
-        quarterTurns: quarterTurns,
-      );
+      return _ClockFace(size: size, quarterTurns: quarterTurns);
     }
     if (timer == null || timer is TimerIdle) {
       return _DurationFace(
@@ -55,6 +52,32 @@ class CubeFace extends StatelessWidget {
       size: size,
       quarterTurns: quarterTurns,
       timer: timer,
+    );
+  }
+}
+
+/// The Clock face, with today's rounds as dots against the daily goal.
+class _ClockFace extends StatelessWidget {
+  const new({required this.size, required this.quarterTurns});
+
+  final double size;
+  final int quarterTurns;
+
+  @override
+  Widget build(BuildContext context) {
+    final (rounds, goal) = context.select<CubeViewModel, (int, int)>(
+      (viewModel) => (viewModel.roundsToday, viewModel.dailyGoal),
+    );
+    final strings = AppLocalizations.of(context);
+    return FaceWidget(
+      label: strings.clockFace,
+      size: size,
+      quarterTurns: quarterTurns,
+      dailyRounds: (
+        rounds: rounds,
+        goal: goal,
+        semanticsLabel: strings.clockDailyRounds(rounds, goal),
+      ),
     );
   }
 }

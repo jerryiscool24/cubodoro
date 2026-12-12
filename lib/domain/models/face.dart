@@ -1,4 +1,5 @@
 import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/face_problem.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:meta/meta.dart';
 
@@ -55,6 +56,28 @@ final class Face {
     ),
   ];
 
+  /// The shortest session a face can time, in minutes.
+  static const int minMinutes = 1;
+
+  /// The longest session a face can time, in minutes.
+  static const int maxMinutes = 120;
+
+  /// The most characters a face's label can have.
+  static const int maxLabelLength = 16;
+
+  /// The ring colours a face can have, as 32-bit ARGB values: the default
+  /// faces' colours first.
+  static const List<int> palette = [
+    _teal,
+    _blue,
+    _red,
+    _orange,
+    _purple,
+    _green,
+    _amber,
+    _pink,
+  ];
+
   /// [faces] keyed by their slot; a later face replaces an earlier one in
   /// the same slot.
   static Map<FaceSlot, Face> bySlot(Iterable<Face> faces) => {
@@ -79,6 +102,15 @@ final class Face {
 
   /// The session length.
   Duration get duration => Duration(minutes: minutes);
+
+  /// What stops this face being saved; empty when it is valid.
+  Set<FaceProblem> get problems => {
+    if (slot == FaceSlot.clock) FaceProblem.slot,
+    if (minutes < minMinutes || minutes > maxMinutes) FaceProblem.minutes,
+    if (label.trim().isEmpty || label.runes.length > maxLabelLength)
+      FaceProblem.label,
+    if (!palette.contains(ringColor)) FaceProblem.ringColor,
+  };
 
   /// A copy of this face with the given fields replaced.
   Face copyWith({
@@ -129,3 +161,12 @@ const int _orange = 0xFFFFA726;
 
 /// Purple: the hour-long focus.
 const int _purple = 0xFFAB47BC;
+
+/// Green: an extra palette colour.
+const int _green = 0xFF66BB6A;
+
+/// Amber: an extra palette colour.
+const int _amber = 0xFFFFCA28;
+
+/// Pink: an extra palette colour.
+const int _pink = 0xFFEC407A;

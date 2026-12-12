@@ -137,8 +137,29 @@ abstract final class AppTheme {
   /// A simple eased flip when Reduce Motion is on.
   static const Duration reducedMotionFlipDuration = Duration(milliseconds: 250);
 
+  /// How a flip eases when Reduce Motion is on: gently in and out, with no
+  /// overshoot.
+  static const Curve reducedMotionCurve = Curves.easeInOut;
+
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);
+
+  /// The smallest tap target, in logical px, on each side.
+  static const double minTapTarget = 48;
+
+  /// The gap between groups of controls in the face editor.
+  static const double editorGap = 8;
+
+  /// The radius of a ring colour swatch in the face editor: well inside
+  /// its [minTapTarget].
+  static const double swatchRadius = minTapTarget * 0.35;
+
+  /// The tick on the chosen ring colour swatch, light on every palette
+  /// colour.
+  static const Color swatchTickColor = Colors.white;
+
+  /// How far the settings sheet's content keeps in from its edges.
+  static const double sheetPadding = 16;
 
   /// Light theme for the whole app.
   static ThemeData get light => _build(Brightness.light, lightBackground);

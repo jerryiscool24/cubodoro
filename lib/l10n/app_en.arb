@@ -8,6 +8,14 @@
   "@clockFace": {
     "description": "Placeholder label on the cube's Clock face, until it shows the time."
   },
+  "clockDailyRounds": "{rounds} of {goal} focus {goal, plural, =1{round} other{rounds}} today",
+  "@clockDailyRounds": {
+    "description": "Screen-reader label for the dots on the Clock face: focus rounds completed today against the daily goal.",
+    "placeholders": {
+      "rounds": {"type": "int"},
+      "goal": {"type": "int"}
+    }
+  },
   "timerStarting": "starting",
   "@timerStarting": {
     "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."
@@ -47,5 +55,105 @@
   "notificationBreakOverBody": "Time to focus.",
   "@notificationBreakOverBody": {
     "description": "Body of the notification posted when a break ends."
+  },
+  "editFaceAction": "Edit face",
+  "@editFaceAction": {
+    "description": "Screen-reader hint for long-pressing a duration face, which flips it over to its editor."
+  },
+  "editorMinutes": "{minutes} min",
+  "@editorMinutes": {
+    "description": "The edited face's session length, shown between the shorter and longer buttons.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "editorShorter": "Shorter",
+  "@editorShorter": {
+    "description": "Tooltip of the face editor button that takes a minute off the session length."
+  },
+  "editorLonger": "Longer",
+  "@editorLonger": {
+    "description": "Tooltip of the face editor button that adds a minute to the session length."
+  },
+  "editorLabel": "Label",
+  "@editorLabel": {
+    "description": "Field label for the text shown on the edited face."
+  },
+  "editorLabelInvalid": "Use 1 to 16 characters",
+  "@editorLabelInvalid": {
+    "description": "Error under the face editor's label field when it is blank or too long."
+  },
+  "editorRingColour": "Ring colour",
+  "@editorRingColour": {
+    "description": "Heading over the face editor's ring colour choices."
+  },
+  "editorColourOption": "Colour {number} of {count}",
+  "@editorColourOption": {
+    "description": "Screen-reader label of one ring colour choice in the face editor.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editorKindFocus": "Focus",
+  "@editorKindFocus": {
+    "description": "Face editor choice making the face time focus rounds."
+  },
+  "editorKindBreak": "Break",
+  "@editorKindBreak": {
+    "description": "Face editor choice making the face time breaks."
+  },
+  "editorSave": "Save",
+  "@editorSave": {
+    "description": "Face editor button that stores the edits and flips back to the face."
+  },
+  "editorCancel": "Cancel",
+  "@editorCancel": {
+    "description": "Face editor button that drops the edits and flips back to the face."
+  },
+  "editorSaveFailed": "Couldn't save. Try again.",
+  "@editorSaveFailed": {
+    "description": "Shown in the face editor when storing the edits failed."
+  },
+  "openSettingsAction": "Open settings",
+  "@openSettingsAction": {
+    "description": "Screen-reader hint for long-pressing the Clock face, which opens the settings sheet."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Heading of the settings sheet opened by long-pressing the Clock face."
+  },
+  "settingsAutoCycle": "Auto cycle",
+  "@settingsAutoCycle": {
+    "description": "Title of the settings switch that rolls the cube to a break face when a focus session finishes."
+  },
+  "settingsAutoCycleDetail": "Roll to a break when a focus session ends",
+  "@settingsAutoCycleDetail": {
+    "description": "Explanation under the auto cycle switch in settings."
+  },
+  "settingsDailyGoal": "Daily goal",
+  "@settingsDailyGoal": {
+    "description": "Heading of the settings row for how many focus rounds the user aims for each day."
+  },
+  "settingsDailyGoalRounds": "{goal} {goal, plural, =1{round} other{rounds}}",
+  "@settingsDailyGoalRounds": {
+    "description": "The daily goal as shown in settings, in focus rounds.",
+    "placeholders": {
+      "goal": {"type": "int"}
+    }
+  },
+  "settingsFewerRounds": "Fewer rounds",
+  "@settingsFewerRounds": {
+    "description": "Tooltip of the settings button that lowers the daily goal by one round."
+  },
+  "settingsMoreRounds": "More rounds",
+  "@settingsMoreRounds": {
+    "description": "Tooltip of the settings button that raises the daily goal by one round."
   }
 }
