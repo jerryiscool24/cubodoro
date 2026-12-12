@@ -38,8 +38,12 @@ class _DurationFaceContentState extends State<DurationFaceContent>
     duration: AppTheme.countdownPulse,
   );
 
-  /// Whether the leading segment glows: while counting down, unless the
-  /// device asks for reduced motion.
+  /// Whether the device asks for reduced motion
+  /// ([MediaQuery.disableAnimationsOf]): nothing glows or bursts.
+  bool _reduced = false;
+
+  /// Whether the leading segment glows: while counting down, unless
+  /// [_reduced].
   bool _glows = false;
 
   @override
@@ -55,7 +59,8 @@ class _DurationFaceContentState extends State<DurationFaceContent>
   }
 
   void _updateGlow() {
-    _glows = widget.face.running && !MediaQuery.disableAnimationsOf(context);
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    _glows = widget.face.running && !_reduced;
     _glow.runWhile(_glows, () {
       if (!_glow.isAnimating) _glow.repeat();
     });
@@ -87,7 +92,8 @@ class _DurationFaceContentState extends State<DurationFaceContent>
     );
   }
 
-  /// The ring: bursting and refilling as a finish runs, otherwise following
+  /// The ring: bursting (unless [_reduced]) and refilling as a finish
+  /// runs, otherwise following
   /// the face's ring light if given, glowing while counting down; unlit
   /// with neither. Warm in the last minute.
   SegmentRingPainter _ringPainter() {
@@ -97,7 +103,7 @@ class _DurationFaceContentState extends State<DurationFaceContent>
     if (face.phase case FaceFinishing(progress: final finish)) {
       return SegmentRingPainter.live(
         lit: finish,
-        burst: finish,
+        burst: _reduced ? null : finish,
         color: ring,
         trackColor: track,
       );

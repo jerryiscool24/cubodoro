@@ -26,7 +26,8 @@ import 'package:material_ui/material_ui.dart';
 ///   0 to 1, following the finish rather than [ringLit].
 ///
 /// With Reduce Motion on ([MediaQuery.disableAnimationsOf]) nothing
-/// pulses: no glow and no digit pulse.
+/// pulses or spreads: no glow, no digit pulse, and a finish refills the
+/// ring without a burst.
 class FaceWidget extends StatelessWidget {
   /// Creates a face of edge [size] showing [label].
   ///

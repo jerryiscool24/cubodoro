@@ -199,7 +199,7 @@ void main() {
     expect(painterOf<SegmentRingPainter>(tester).glow, closeTo(0, 0.01));
   });
 
-  group('with Reduce Motion on, a face counting down', () {
+  group('with Reduce Motion on, a face', () {
     setUp(() {
       TestWidgetsFlutterBinding
           .instance
@@ -224,7 +224,7 @@ void main() {
           phase: FaceCounting(lastMinute: time <= AppTheme.lastMinute),
         );
 
-    testWidgets('does not pulse its ring', (tester) async {
+    testWidgets('counting down does not pulse its ring', (tester) async {
       final lit = ValueNotifier<double>(0.5);
       addTearDown(lit.dispose);
       await pumpFace(
@@ -238,8 +238,8 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
-    testWidgets('does not pulse its digits in the last minute, though the '
-        'ring still turns warm', (tester) async {
+    testWidgets('counting down does not pulse its digits in the last '
+        'minute, though the ring still turns warm', (tester) async {
       final lit = ValueNotifier<double>(42 / 1500);
       addTearDown(lit.dispose);
       await pumpFace(tester, countingDown(lit, const Duration(seconds: 42)));
@@ -255,6 +255,27 @@ void main() {
         painterOf<SegmentRingPainter>(tester).color,
         AppTheme.lastMinuteRingColor,
       );
+    });
+
+    testWidgets('that has finished refills its ring without a burst', (
+      tester,
+    ) async {
+      final finish = ValueNotifier<double>(0.5);
+      addTearDown(finish.dispose);
+      await pumpFace(
+        tester,
+        FaceWidget(
+          label: '25',
+          size: faceSize,
+          ringColor: faceRed,
+          time: Duration.zero,
+          phase: FaceFinishing(finish),
+        ),
+      );
+
+      final ring = painterOf<SegmentRingPainter>(tester);
+      expect(ring.lit, 0.5);
+      expect(ring.burst, 1, reason: 'no burst spreading out');
     });
   });
 }
