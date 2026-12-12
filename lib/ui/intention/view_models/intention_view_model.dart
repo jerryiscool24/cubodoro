@@ -13,16 +13,18 @@ typedef CreateIntention = IntentionViewModel Function();
 /// opens, and every edit to it, stored at once.
 ///
 /// Today is the local day the [Clock] reads when the view model is made.
+/// Edits name a task by its id, so they apply to its latest state.
 class IntentionViewModel extends ChangeNotifier {
   /// Creates the view model and starts reading today's plan.
   new({
-    required PlanRepository planRepository,
+    required this._planRepository,
     required this._taskRepository,
     required Clock clock,
   }) : _day = clock.now() {
-    unawaited(_load(planRepository));
+    unawaited(_reload());
   }
 
+  final PlanRepository _planRepository;
   final TaskRepository _taskRepository;
   final DateTime _day;
 
@@ -32,10 +34,61 @@ class IntentionViewModel extends ChangeNotifier {
   /// Today's tasks, in order.
   List<Task> get tasks => _tasks;
 
-  Future<void> _load(PlanRepository plans) async {
-    final plan = await plans.planOn(_day);
+  /// Whether another task fits in today's plan.
+  bool get canAdd => _tasks.length < Task.maxOrder;
+
+  /// Adds a task titled [title], estimated at one Pomodoro, after today's
+  /// tasks. A title that is blank or too long, or a fourth task, is not
+  /// added.
+  Future<void> add(String title) async {
+    final result = await _taskRepository.addTask(_day, title: title.trim());
+    if (result case TaskSaved(:final task)) _update([..._tasks, task]);
+  }
+
+  /// Renames the task with [id] to [title]. A blank or too long title is
+  /// not stored, and the task keeps its stored title.
+  Future<void> rename(int id, String title) =>
+      _save(id, (task) => task.copyWith(title: title.trim()));
+
+  /// Sets the estimate of the task with [id] to [estimate] Pomodoros, 1
+  /// to 4.
+  Future<void> setEstimate(int id, int estimate) =>
+      _save(id, (task) => task.copyWith(estimate: estimate));
+
+  /// Removes the task with [id] from today's plan.
+  Future<void> remove(int id) async {
+    final task = _taskWith(id);
+    if (task == null) return;
+    if (await _taskRepository.removeTask(task)) await _reload();
+  }
+
+  Future<void> _save(int id, Task Function(Task task) change) async {
+    final task = _taskWith(id);
+    if (task == null) return;
+    final result = await _taskRepository.saveTask(change(task));
+    if (result case TaskSaved(task: final saved)) {
+      _update([
+        for (final other in _tasks)
+          if (other.id == id) saved else other,
+      ]);
+    }
+  }
+
+  Task? _taskWith(int id) {
+    for (final task in _tasks) {
+      if (task.id == id) return task;
+    }
+    return null;
+  }
+
+  Future<void> _reload() async {
+    final plan = await _planRepository.planOn(_day);
+    _update(plan.tasks);
+  }
+
+  void _update(List<Task> tasks) {
     if (_disposed) return;
-    _tasks = plan.tasks;
+    _tasks = List.unmodifiable(tasks);
     notifyListeners();
   }
 
