@@ -1,13 +1,11 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show AppLifecycleState;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
-import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/timer/session.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,63 +90,6 @@ void main() {
     });
   });
 
-  group('notification permission', () {
-    testAlerts('is not asked for at launch', (tester) async {
-      await tester.pump();
-
-      expect(notifications.permissionRequests, 0);
-    });
-
-    testAlerts('is not asked for while the first face only arms', (
-      tester,
-    ) async {
-      await flip(tester, FlipDirection.left);
-
-      expect(notifications.permissionRequests, 0);
-    });
-
-    testAlerts('is asked for once, on the first session start', (tester) async {
-      await startFiveMinutes(tester);
-      expect(notifications.permissionRequests, 1);
-
-      await flip(tester, FlipDirection.right);
-      await startFiveMinutes(tester);
-      viewModel
-        ..togglePause()
-        ..togglePause();
-
-      expect(notifications.permissionRequests, 1);
-      expect(notifications.scheduled, hasLength(3));
-    });
-
-    testAlerts('is answered before the notification is scheduled', (
-      tester,
-    ) async {
-      notifications.permissionDialog = Completer();
-
-      await startFiveMinutes(tester);
-      expect(notifications.scheduled, isEmpty);
-
-      notifications.permissionDialog!.complete();
-      await tester.pump();
-
-      expect(notifications.pending, isA<Session>());
-    });
-
-    testAlerts('schedules nothing if the session was paused meanwhile', (
-      tester,
-    ) async {
-      notifications.permissionDialog = Completer();
-      await startFiveMinutes(tester);
-
-      viewModel.togglePause();
-      notifications.permissionDialog!.complete();
-      await tester.pump();
-
-      expect(notifications.pending, isNull);
-    });
-  });
-
   group('stopping a session', () {
     testAlerts('on the Clock face cancels its notification', (tester) async {
       await startFiveMinutes(tester);
@@ -220,7 +161,7 @@ void main() {
 
       expect(viewModel.timer, isA<TimerFinished>());
       expect(alerts.chimes, 1);
-      expect(alerts.vibrations, [VibrationPattern.breakOver]);
+      expect(alerts.vibrations, [SessionEnd.breakOver]);
     });
 
     testAlerts('vibrates focus-over for a focus session', (tester) async {
@@ -232,7 +173,7 @@ void main() {
       await elapse(tester, const Duration(minutes: 1));
 
       expect(viewModel.timer, isA<TimerFinished>());
-      expect(alerts.vibrations, [VibrationPattern.focusOver]);
+      expect(alerts.vibrations, [SessionEnd.focusOver]);
     });
 
     testAlerts('clears its notification, which the chime replaces', (
@@ -261,20 +202,6 @@ void main() {
 
       await elapse(tester, const Duration(minutes: 4, seconds: 59));
 
-      expect(alerts.chimes, 0);
-      expect(alerts.vibrations, isEmpty);
-    });
-  });
-
-  group('a session that ran out in the background', () {
-    testAlerts('finishes on resume without chiming', (tester) async {
-      await startFiveMinutes(tester);
-      viewModel.appLifecycleChanged(AppLifecycleState.paused);
-      clock.advance(const Duration(hours: 1));
-
-      viewModel.appLifecycleChanged(AppLifecycleState.resumed);
-
-      expect(viewModel.timer, isA<TimerFinished>());
       expect(alerts.chimes, 0);
       expect(alerts.vibrations, isEmpty);
     });

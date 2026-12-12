@@ -86,6 +86,10 @@ class SevenSegmentPainter extends CustomPainter {
   /// The gap where two segments meet, as a fraction of their thickness.
   static const double _joint = 0.18;
 
+  /// How far down the cell the colon's dots sit, as fractions of the
+  /// digit's height: level with the middle of each half of a digit.
+  static const List<double> _colonDots = [0.3, 0.7];
+
   @override
   void paint(Canvas canvas, Size size) {
     if (text.isEmpty) return;
@@ -135,7 +139,7 @@ class SevenSegmentPainter extends CustomPainter {
   ) {
     final dot = digitWidth * _thickness;
     final cx = origin.dx + digitWidth * _colonWidth / 2;
-    for (final fraction in const [0.3, 0.7]) {
+    for (final fraction in _colonDots) {
       canvas.drawRect(
         Rect.fromCenter(
           center: Offset(cx, origin.dy + digitHeight * fraction),

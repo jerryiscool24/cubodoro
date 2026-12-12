@@ -78,12 +78,12 @@ final class TimerArming extends TimerState {
   String toString() => 'TimerArming(${face.slot}, since $since)';
 }
 
-/// [session] is counting down.
-final class TimerRunning extends TimerState {
-  /// Creates the running state for [session].
+/// A state that holds a session: running, paused or finished. Two are
+/// equal when they are the same kind of state for the same session.
+sealed class _SessionState extends TimerState {
   const new(this.session);
 
-  /// The session counting down.
+  /// The session this state is about.
   final Session session;
 
   @override
@@ -91,54 +91,36 @@ final class TimerRunning extends TimerState {
 
   @override
   bool operator ==(Object other) =>
-      other is TimerRunning && other.session == session;
+      other.runtimeType == runtimeType &&
+      other is _SessionState &&
+      other.session == session;
 
   @override
-  int get hashCode => Object.hash(TimerRunning, session);
+  int get hashCode => Object.hash(runtimeType, session);
+}
+
+/// [session] is counting down.
+final class TimerRunning extends _SessionState {
+  /// Creates the running state for [session].
+  const new(super.session);
 
   @override
   String toString() => 'TimerRunning($session)';
 }
 
 /// [session] is paused, holding the time it had left.
-final class TimerPaused extends TimerState {
+final class TimerPaused extends _SessionState {
   /// Creates the paused state for [session].
-  const new(this.session);
-
-  /// The paused session.
-  final Session session;
-
-  @override
-  Face get face => session.face;
-
-  @override
-  bool operator ==(Object other) =>
-      other is TimerPaused && other.session == session;
-
-  @override
-  int get hashCode => Object.hash(TimerPaused, session);
+  const new(super.session);
 
   @override
   String toString() => 'TimerPaused($session)';
 }
 
 /// [session] ran to its end.
-final class TimerFinished extends TimerState {
+final class TimerFinished extends _SessionState {
   /// Creates the finished state for [session].
-  const new(this.session);
-
-  /// The session that ran out.
-  final Session session;
-
-  @override
-  Face get face => session.face;
-
-  @override
-  bool operator ==(Object other) =>
-      other is TimerFinished && other.session == session;
-
-  @override
-  int get hashCode => Object.hash(TimerFinished, session);
+  const new(super.session);
 
   @override
   String toString() => 'TimerFinished($session)';

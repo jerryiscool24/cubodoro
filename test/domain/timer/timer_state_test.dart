@@ -38,6 +38,17 @@ void main() {
     });
   });
 
+  test('session states are equal only in the same state and session', () {
+    final session = Session.start(face, at: start);
+    final later = Session.start(face, at: start.add(_ms(1)));
+
+    expect(TimerRunning(session), TimerRunning(session));
+    expect(TimerRunning(session).hashCode, TimerRunning(session).hashCode);
+    expect(TimerRunning(session), isNot(TimerPaused(session)));
+    expect(TimerPaused(session), isNot(TimerFinished(session)));
+    expect(TimerFinished(session), isNot(TimerFinished(later)));
+  });
+
   test('every state but idle names the face it is on', () {
     final session = Session.start(face, at: start);
     String? describe(TimerState state) => switch (state) {

@@ -2,8 +2,8 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/service_result.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/timer/session.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -17,6 +17,10 @@ import 'package:timezone/timezone.dart' as tz;
 /// needed. On Android 12+ it uses an exact alarm when the user allows one
 /// and an inexact alarm otherwise. The plugin is initialised on first use,
 /// without asking for any permission: that waits for [requestPermission].
+///
+/// Calls reach the plugin one at a time, in the order they were made, so a
+/// cancel made while a schedule is still checking for exact alarms lands
+/// after it and leaves nothing pending.
 final class SystemNotifications implements Notifications {
   /// Creates the service. [plugin] and [strings] are for tests; by default
   /// the plugin singleton and the device locale's strings are used.
@@ -44,6 +48,9 @@ final class SystemNotifications implements Notifications {
   final AppLocalizations _strings;
   bool _initialized = false;
 
+  /// Completes once every call made so far has finished.
+  Future<void> _idle = Future.value();
+
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
@@ -57,49 +64,30 @@ final class SystemNotifications implements Notifications {
   /// Asks once per install: later calls do nothing, so a user who declined
   /// is not asked again on every launch.
   @override
-  Future<ServiceResult<void>> requestPermission() =>
-      guardService(_name, () async {
-        if (await _prefs.getBool(permissionAskedKey) ?? false) return;
-        await _initialize();
-        await _ios?.requestPermissions(alert: true, sound: true);
-        final android = _android;
-        if (android != null) {
-          await android.requestNotificationsPermission();
-          if (!(await android.canScheduleExactNotifications() ?? true)) {
-            await android.requestExactAlarmsPermission();
-          }
-        }
-        await _prefs.setBool(permissionAskedKey, true);
-      });
+  Future<ServiceResult<void>> requestPermission() => _inOrder(() async {
+    if (await _prefs.getBool(permissionAskedKey) ?? false) return;
+    await _initialize();
+    await _ios?.requestPermissions(alert: true, sound: true);
+    final android = _android;
+    if (android != null) {
+      await android.requestNotificationsPermission();
+      if (!(await android.canScheduleExactNotifications() ?? true)) {
+        await android.requestExactAlarmsPermission();
+      }
+    }
+    await _prefs.setBool(permissionAskedKey, true);
+  });
 
   @override
   Future<ServiceResult<AlarmPrecision>> scheduleSessionEnd(Session session) =>
-      guardService(_name, () async {
+      _inOrder(() async {
         await _initialize();
         final exact = await _android?.canScheduleExactNotifications() ?? true;
-        final (title, body) = switch (session.face.kind) {
-          FaceKind.focus => (
-            _strings.notificationFocusOverTitle,
-            _strings.notificationFocusOverBody,
-          ),
-          FaceKind.breakTime => (
-            _strings.notificationBreakOverTitle,
-            _strings.notificationBreakOverBody,
-          ),
-        };
+        final (title, body) = _textFor(session.end);
         await _plugin.zonedSchedule(
           id: sessionEndId,
           scheduledDate: tz.TZDateTime.from(session.endsAt, tz.UTC),
-          notificationDetails: NotificationDetails(
-            android: AndroidNotificationDetails(
-              channelId,
-              _strings.notificationChannelName,
-              channelDescription: _strings.notificationChannelDescription,
-              importance: Importance.high,
-              priority: Priority.high,
-            ),
-            iOS: const DarwinNotificationDetails(),
-          ),
+          notificationDetails: _details,
           androidScheduleMode: exact
               ? AndroidScheduleMode.exactAllowWhileIdle
               : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -110,11 +98,49 @@ final class SystemNotifications implements Notifications {
       });
 
   @override
-  Future<ServiceResult<void>> cancelSessionEnd() =>
-      guardService(_name, () async {
-        await _initialize();
-        await _plugin.cancel(id: sessionEndId);
-      });
+  Future<ServiceResult<void>> cancelSessionEnd() => _inOrder(() async {
+    await _initialize();
+    await _plugin.cancel(id: sessionEndId);
+  });
+
+  /// The notification's title and body for a session ending as [end].
+  (String, String) _textFor(SessionEnd end) => switch (end) {
+    SessionEnd.focusOver => (
+      _strings.notificationFocusOverTitle,
+      _strings.notificationFocusOverBody,
+    ),
+    SessionEnd.breakOver => (
+      _strings.notificationBreakOverTitle,
+      _strings.notificationBreakOverBody,
+    ),
+  };
+
+  /// How the session-end notification is posted on each platform.
+  NotificationDetails get _details => NotificationDetails(
+    android: AndroidNotificationDetails(
+      channelId,
+      _strings.notificationChannelName,
+      channelDescription: _strings.notificationChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+    // With the app open the chime takes over, so iOS must not show or
+    // sound the notification too.
+    iOS: const DarwinNotificationDetails(
+      presentAlert: false,
+      presentBanner: false,
+      presentList: false,
+      presentSound: false,
+    ),
+  );
+
+  /// Runs [call] once every earlier call has finished, guarded so a
+  /// platform error comes back as a failure and never blocks later calls.
+  Future<ServiceResult<T>> _inOrder<T>(Future<T> Function() call) {
+    final result = _idle.then((_) => guardService(_name, call));
+    _idle = result;
+    return result;
+  }
 
   Future<void> _initialize() async {
     if (_initialized) return;

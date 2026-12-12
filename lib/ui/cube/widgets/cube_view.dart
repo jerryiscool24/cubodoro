@@ -1,13 +1,11 @@
-import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/cube/widgets/cube_face.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_geometry.dart';
-import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +41,9 @@ class CubeView extends StatelessWidget {
                       (tap) => tap.onTap = viewModel.togglePause,
                     ),
               },
-              child: Center(child: _Cube(size: size)),
+              child: _PauseSemantics(
+                child: Center(child: _Cube(size: size)),
+              ),
             );
           },
         ),
@@ -84,6 +84,37 @@ class _ForwardLifecycleState extends State<_ForwardLifecycle> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Tells a screen reader that tapping [child] pauses or resumes the timed
+/// face, while a session runs or is paused; otherwise adds nothing.
+class _PauseSemantics extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<CubeViewModel>();
+    final strings = AppLocalizations.of(context);
+    final label = context.select<CubeViewModel, String?>(
+      (viewModel) => switch (viewModel.timer) {
+        TimerRunning() => strings.timerPauseAction,
+        TimerPaused() => strings.timerResumeAction,
+        TimerIdle() || TimerArming() || TimerFinished() => null,
+      },
+    );
+    if (label == null) return child;
+    return Semantics(
+      container: true,
+      // The faces keep their own nodes, so the label stays just the action.
+      explicitChildNodes: true,
+      button: true,
+      label: label,
+      onTap: viewModel.togglePause,
+      child: child,
+    );
+  }
 }
 
 /// Wires [pan] to [viewModel] for a cube of edge [size].
@@ -142,7 +173,7 @@ class _CubeState extends State<_Cube> {
   Widget _faceFor(FaceSlot slot) => _faces.putIfAbsent(
     slot,
     () => RepaintBoundary(
-      child: _Face(slot: slot, size: widget.size),
+      child: CubeFace(slot: slot, size: widget.size),
     ),
   );
 
@@ -223,72 +254,4 @@ class _Shade extends StatelessWidget {
           ),
     child: child,
   );
-}
-
-/// The face in [slot]: the Clock face or a duration face.
-///
-/// Rebuilds only when its own face, upright turn or timer state changes,
-/// not on every frame the cube moves. While its face is timed, the ring
-/// follows [CubeViewModel.ringLit] by repainting alone, and the digits
-/// rebuild only when [CubeViewModel.remaining] ticks over a second.
-class _Face extends StatelessWidget {
-  const new({required this.slot, required this.size});
-
-  final FaceSlot slot;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.read<CubeViewModel>();
-    final (face, quarterTurns, timer) = context
-        .select<CubeViewModel, (Face?, int, TimerState?)>(
-          (viewModel) => (
-            viewModel.faceIn(slot),
-            viewModel.uprightQuarterTurns(slot),
-            viewModel.timer.face?.slot == slot ? viewModel.timer : null,
-          ),
-        );
-    if (face == null) {
-      return FaceWidget(
-        label: AppLocalizations.of(context).clockFace,
-        size: size,
-        quarterTurns: quarterTurns,
-      );
-    }
-    FaceWidget faceShowing(
-      Duration time, {
-      ValueListenable<double>? ringLit,
-      String? status,
-      bool paused = false,
-    }) => FaceWidget(
-      label: face.label,
-      size: size,
-      ringColor: Color(face.ringColor),
-      time: time,
-      ringLit: ringLit,
-      status: status,
-      paused: paused,
-      quarterTurns: quarterTurns,
-    );
-    return switch (timer) {
-      null || TimerIdle() => faceShowing(Duration(minutes: face.minutes)),
-      TimerArming() => faceShowing(
-        Duration(minutes: face.minutes),
-        ringLit: viewModel.ringLit,
-        status: AppLocalizations.of(context).timerStarting,
-      ),
-      TimerRunning() => ValueListenableBuilder<Duration>(
-        valueListenable: viewModel.remaining,
-        builder: (context, remaining, _) =>
-            faceShowing(remaining, ringLit: viewModel.ringLit),
-      ),
-      TimerPaused() => faceShowing(
-        viewModel.remaining.value,
-        ringLit: viewModel.ringLit,
-        status: AppLocalizations.of(context).timerPaused,
-        paused: true,
-      ),
-      TimerFinished() => faceShowing(Duration.zero),
-    };
-  }
 }

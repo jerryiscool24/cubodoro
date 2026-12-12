@@ -31,6 +31,12 @@ void main() {
       expect(session.remainingAt(DateTime(2026, 12, 12, 11)), Duration.zero);
     });
 
+    test('has all of itself left at the start and a fifth at 9:20', () {
+      expect(session.fractionLeftAt(start), 1);
+      expect(session.fractionLeftAt(DateTime(2026, 12, 12, 9, 20)), 0.2);
+      expect(session.fractionLeftAt(DateTime(2026, 12, 12, 11)), 0);
+    });
+
     test('is over at 9:25 and not a moment before', () {
       expect(session.isOverAt(DateTime(2026, 12, 12, 9, 24, 59, 999)), isFalse);
       expect(session.isOverAt(DateTime(2026, 12, 12, 9, 25)), isTrue);
@@ -80,5 +86,17 @@ void main() {
       expect(resumed.startedAt, start);
       expect(resumed.total, const Duration(minutes: 25));
     });
+  });
+
+  test('copyWith changes only the given fields', () {
+    final session = Session.start(face, at: start);
+
+    final copy = session.copyWith(pausedRemaining: const Duration(minutes: 3));
+
+    expect(copy.face, face);
+    expect(copy.startedAt, start);
+    expect(copy.endsAt, session.endsAt);
+    expect(copy.pausedRemaining, const Duration(minutes: 3));
+    expect(session.copyWith(), session);
   });
 }

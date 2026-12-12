@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/service_result.dart';
+import 'package:cubodoro/domain/timer/session_end.dart';
 import 'package:flutter/services.dart';
 
 /// The real [Alerts]: the chime through `audioplayers`, vibrations through
@@ -18,15 +19,15 @@ final class SystemAlerts implements Alerts {
   /// The chime, relative to the `assets/` folder as `audioplayers` expects.
   static const chimeAsset = 'audio/chime.wav';
 
-  /// Each pattern as a list of (wait before, buzz) steps: focus-over is
-  /// three long buzzes, break-over a quick double tap.
-  static const Map<VibrationPattern, List<(Duration, _Buzz)>> _steps = {
-    VibrationPattern.focusOver: [
+  /// The pattern for [end] as a list of (wait before, buzz) steps:
+  /// focus-over is three long buzzes, break-over a quick double tap.
+  static List<(Duration, _Buzz)> _steps(SessionEnd end) => switch (end) {
+    SessionEnd.focusOver => const [
       (Duration.zero, _Buzz.long),
       (Duration(milliseconds: 500), _Buzz.long),
       (Duration(milliseconds: 500), _Buzz.long),
     ],
-    VibrationPattern.breakOver: [
+    SessionEnd.breakOver => const [
       (Duration.zero, _Buzz.tap),
       (Duration(milliseconds: 150), _Buzz.tap),
     ],
@@ -50,9 +51,9 @@ final class SystemAlerts implements Alerts {
   });
 
   @override
-  Future<ServiceResult<void>> vibrate(VibrationPattern pattern) =>
+  Future<ServiceResult<void>> vibrate(SessionEnd end) =>
       guardService(_name, () async {
-        for (final (wait, buzz) in _steps[pattern]!) {
+        for (final (wait, buzz) in _steps(end)) {
           if (wait > Duration.zero) await Future<void>.delayed(wait);
           switch (buzz) {
             case _Buzz.long:
