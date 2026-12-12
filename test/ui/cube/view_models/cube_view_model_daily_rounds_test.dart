@@ -105,6 +105,18 @@ void main() {
     );
   });
 
+  testRounds('the count persists across a restart', (tester) async {
+    await flipToFocus(tester);
+    await runToEnd(tester);
+    await tester.pump();
+
+    viewModel.dispose();
+    viewModel = build();
+    await tester.pump();
+
+    expect(viewModel.roundsToday, 1);
+  });
+
   testRounds('a finished session counts only once', (tester) async {
     await flipToFocus(tester);
     await runToEnd(tester);
