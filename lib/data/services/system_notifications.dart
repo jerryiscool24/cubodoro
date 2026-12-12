@@ -83,36 +83,11 @@ final class SystemNotifications implements Notifications {
       _inOrder(() async {
         await _initialize();
         final exact = await _android?.canScheduleExactNotifications() ?? true;
-        final (title, body) = switch (session.end) {
-          SessionEnd.focusOver => (
-            _strings.notificationFocusOverTitle,
-            _strings.notificationFocusOverBody,
-          ),
-          SessionEnd.breakOver => (
-            _strings.notificationBreakOverTitle,
-            _strings.notificationBreakOverBody,
-          ),
-        };
+        final (title, body) = _textFor(session.end);
         await _plugin.zonedSchedule(
           id: sessionEndId,
           scheduledDate: tz.TZDateTime.from(session.endsAt, tz.UTC),
-          notificationDetails: NotificationDetails(
-            android: AndroidNotificationDetails(
-              channelId,
-              _strings.notificationChannelName,
-              channelDescription: _strings.notificationChannelDescription,
-              importance: Importance.high,
-              priority: Priority.high,
-            ),
-            // With the app open the chime takes over, so iOS must not show
-            // or sound the notification too.
-            iOS: const DarwinNotificationDetails(
-              presentAlert: false,
-              presentBanner: false,
-              presentList: false,
-              presentSound: false,
-            ),
-          ),
+          notificationDetails: _details,
           androidScheduleMode: exact
               ? AndroidScheduleMode.exactAllowWhileIdle
               : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -127,6 +102,37 @@ final class SystemNotifications implements Notifications {
     await _initialize();
     await _plugin.cancel(id: sessionEndId);
   });
+
+  /// The notification's title and body for a session ending as [end].
+  (String, String) _textFor(SessionEnd end) => switch (end) {
+    SessionEnd.focusOver => (
+      _strings.notificationFocusOverTitle,
+      _strings.notificationFocusOverBody,
+    ),
+    SessionEnd.breakOver => (
+      _strings.notificationBreakOverTitle,
+      _strings.notificationBreakOverBody,
+    ),
+  };
+
+  /// How the session-end notification is posted on each platform.
+  NotificationDetails get _details => NotificationDetails(
+    android: AndroidNotificationDetails(
+      channelId,
+      _strings.notificationChannelName,
+      channelDescription: _strings.notificationChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+    // With the app open the chime takes over, so iOS must not show or
+    // sound the notification too.
+    iOS: const DarwinNotificationDetails(
+      presentAlert: false,
+      presentBanner: false,
+      presentList: false,
+      presentSound: false,
+    ),
+  );
 
   /// Runs [call] once every earlier call has finished, guarded so a
   /// platform error comes back as a failure and never blocks later calls.

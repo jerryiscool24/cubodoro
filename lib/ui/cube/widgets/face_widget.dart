@@ -160,19 +160,7 @@ class _Readout extends StatelessWidget {
         Stack(
           clipBehavior: Clip.none,
           children: [
-            SizedBox(
-              width: size * AppTheme.faceDigitsWidthFraction,
-              height: size * AppTheme.faceDigitsHeightFraction,
-              child: CustomPaint(
-                painter: SevenSegmentPainter(
-                  text: _mmss(shown),
-                  color: face.paused
-                      ? AppTheme.pausedDigitColor(colors)
-                      : AppTheme.digitColor(colors),
-                  offColor: AppTheme.digitOffColor(colors),
-                ),
-              ),
-            ),
+            _Digits(face: face, shown: shown),
             if (face.status case final status?)
               // Above the digits without moving them, so they stay put
               // when the status goes.
@@ -200,6 +188,32 @@ class _Readout extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// [shown] in seven-segment digits, dimmed if [face] is paused.
+class _Digits extends StatelessWidget {
+  const new({required this.face, required this.shown});
+
+  final FaceWidget face;
+  final Duration shown;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: face.size * AppTheme.faceDigitsWidthFraction,
+      height: face.size * AppTheme.faceDigitsHeightFraction,
+      child: CustomPaint(
+        painter: SevenSegmentPainter(
+          text: _mmss(shown),
+          color: face.paused
+              ? AppTheme.pausedDigitColor(colors)
+              : AppTheme.digitColor(colors),
+          offColor: AppTheme.digitOffColor(colors),
+        ),
+      ),
     );
   }
 
