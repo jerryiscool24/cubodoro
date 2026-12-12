@@ -95,11 +95,12 @@ class _DurationFaceContentState extends State<DurationFaceContent>
   /// The ring: bursting (unless [_reduced]) and refilling as a finish
   /// runs, otherwise following
   /// the face's ring light if given, glowing while counting down; unlit
-  /// with neither. Warm in the last minute.
+  /// with neither. Warm and heavier in the last minute.
   SegmentRingPainter _ringPainter() {
     final face = widget.face;
     final ring = face.lastMinute ? AppTheme.lastMinuteRingColor : widget.ring;
     final track = AppTheme.ringTrackColor(ring);
+    final weight = face.lastMinute ? AppTheme.lastMinuteRingWeight : 1.0;
     if (face.phase case FaceFinishing(progress: final finish)) {
       return SegmentRingPainter.live(
         lit: finish,
@@ -110,7 +111,12 @@ class _DurationFaceContentState extends State<DurationFaceContent>
     }
     final lit = face.ringLit;
     if (lit == null) {
-      return SegmentRingPainter(lit: 0, color: ring, trackColor: track);
+      return SegmentRingPainter(
+        lit: 0,
+        color: ring,
+        trackColor: track,
+        weight: weight,
+      );
     }
     return SegmentRingPainter.live(
       lit: lit,
@@ -118,6 +124,7 @@ class _DurationFaceContentState extends State<DurationFaceContent>
       trackColor: track,
       glow: _glows ? _glow : null,
       glowColor: face.lastMinute ? AppTheme.lastMinuteGlowColor : null,
+      weight: weight,
     );
   }
 }

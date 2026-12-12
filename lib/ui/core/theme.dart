@@ -138,6 +138,11 @@ abstract final class AppTheme {
   /// The warm orange the leading segment glows in the last minute.
   static const Color lastMinuteGlowColor = Color(0xFFFF9800);
 
+  /// How many times its usual thickness a ring is in the last minute: a
+  /// change of shape, so the last minute shows without colour or motion,
+  /// paused and under Reduce Motion too.
+  static const double lastMinuteRingWeight = 1.5;
+
   /// How much bigger the digits grow at the peak of a last-minute pulse:
   /// 0.06 means 106%.
   static const double lastMinuteDigitPulse = 0.06;

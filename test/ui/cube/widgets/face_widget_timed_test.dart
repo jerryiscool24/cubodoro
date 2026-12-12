@@ -159,6 +159,34 @@ void main() {
       expect(digitsWidth(tester), greaterThan(rest * 1.03));
     });
 
+    testWidgets('weighs the ring down, paused too, so the last minute '
+        'shows by more than colour', (tester) async {
+      final lit = ValueNotifier<double>(42 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(
+        tester,
+        FaceWidget(
+          label: '25',
+          size: faceSize,
+          ringColor: faceRed,
+          time: const Duration(minutes: 1, seconds: 1),
+          ringLit: lit,
+          phase: const FaceCounting(),
+        ),
+      );
+      expect(painterOf<SegmentRingPainter>(tester).weight, 1);
+
+      await pumpFace(
+        tester,
+        lastMinute(lit, const Duration(seconds: 42), paused: true),
+      );
+      expect(
+        painterOf<SegmentRingPainter>(tester).weight,
+        AppTheme.lastMinuteRingWeight,
+      );
+      expect(AppTheme.lastMinuteRingWeight, greaterThan(1));
+    });
+
     testWidgets('pulses nothing while paused', (tester) async {
       final lit = ValueNotifier<double>(42 / 1500);
       addTearDown(lit.dispose);
@@ -251,10 +279,9 @@ void main() {
 
       expect(tester.getRect(digits).width, rest);
       expect(tester.binding.hasScheduledFrame, isFalse);
-      expect(
-        painterOf<SegmentRingPainter>(tester).color,
-        AppTheme.lastMinuteRingColor,
-      );
+      final ring = painterOf<SegmentRingPainter>(tester);
+      expect(ring.color, AppTheme.lastMinuteRingColor);
+      expect(ring.weight, AppTheme.lastMinuteRingWeight);
     });
 
     testWidgets('that has finished refills its ring without a burst', (
