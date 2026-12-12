@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/domain/models/day_count.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,34 +25,39 @@ class DailyStatsRepository {
   /// The focus rounds completed today.
   ///
   /// Unreadable or corrupt storage reads as 0 rather than failing the cube.
-  Future<int> loadRoundsToday() async {
-    final today = _dateKey(_clock.now());
-    try {
-      final stored = await _prefs.getString(storageKey);
-      if (stored == null) return 0;
-      return switch (jsonDecode(stored)) {
-        {'date': final String date, 'rounds': final int rounds}
-            when date == today =>
-          rounds,
-        _ => 0,
-      };
-    } on Object catch (error) {
-      // Corrupt JSON or a platform failure must never break the cube.
-      debugPrint('DailyStatsRepository: reading no rounds ($error)');
-      return 0;
-    }
-  }
+  Future<int> loadRoundsToday() async =>
+      (await _loadStored()).countOn(_clock.now());
 
   /// Counts one more completed focus round today and returns today's new
   /// count.
   Future<int> recordFocusRound() async {
-    final today = _dateKey(_clock.now());
-    final rounds = await loadRoundsToday() + 1;
+    final rounds = (await _loadStored()).addOne(_clock.now());
     await _prefs.setString(
       storageKey,
-      jsonEncode({'date': today, 'rounds': rounds}),
+      jsonEncode({'date': _dateKey(rounds.day), 'rounds': rounds.count}),
     );
-    return rounds;
+    return rounds.count;
+  }
+
+  /// The stored count with the day it belongs to; none (0 today) if there
+  /// is none or it cannot be read.
+  Future<DayCount> _loadStored() async {
+    final none = DayCount(day: _clock.now(), count: 0);
+    try {
+      final stored = await _prefs.getString(storageKey);
+      if (stored == null) return none;
+      return switch (jsonDecode(stored)) {
+        {'date': final String date, 'rounds': final int rounds} => DayCount(
+          day: DateTime.parse(date),
+          count: rounds,
+        ),
+        _ => none,
+      };
+    } on Object catch (error) {
+      // Corrupt JSON or a platform failure must never break the cube.
+      debugPrint('DailyStatsRepository: reading no rounds ($error)');
+      return none;
+    }
   }
 
   /// [time]'s local calendar date as `yyyy-mm-dd`.
