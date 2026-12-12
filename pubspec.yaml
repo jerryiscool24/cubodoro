@@ -21,6 +21,7 @@ dependencies:
   material_ui: ^1.13.0
   meta: ^1.19.0
   provider: ^6.1.6
+  share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   timezone: ^0.11.2
 
@@ -32,6 +33,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   mocktail: ^1.0.5
+  share_plus_platform_interface: ^7.2.0
   sqlite3: ^3.9.3
   very_good_analysis: ^11.1.0
 
