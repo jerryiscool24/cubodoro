@@ -130,10 +130,10 @@ class DatabaseService {
     return [for (final row in rows) ?_sessionRecordOf(row)];
   }
 
-  /// How many session records on one of [slots] ended with [outcome] from
-  /// [from] up to but not including [to].
+  /// How many [kind] session records ended with [outcome] from [from] up to
+  /// but not including [to].
   Future<int> countSessionRecords({
-    required Iterable<FaceSlot> slots,
+    required FaceKind kind,
     required SessionOutcome outcome,
     required DateTime from,
     required DateTime to,
@@ -145,7 +145,7 @@ class DatabaseService {
       ..where(
         _endedWithin(db.sessions, from, to) &
             db.sessions.outcome.equalsValue(outcome) &
-            db.sessions.faceId.isIn([for (final slot in slots) slot.index]),
+            db.sessions.kind.equals(faceKindNames[kind]!),
       );
     return await query.map((row) => row.read(count)).getSingle() ?? 0;
   }
@@ -290,21 +290,21 @@ class DatabaseService {
 
 FacesCompanion _rowOf(Face face) => FacesCompanion.insert(
   position: face.slot.index,
-  kind: switch (face.kind) {
-    FaceKind.focus => 'focus',
-    FaceKind.breakTime => 'break',
-  },
+  kind: faceKindNames[face.kind]!,
   minutes: face.minutes,
   label: face.label,
   ringColor: face.ringColor,
 );
 
+/// The [FaceKind] stored as [name]; none for `clock` or anything else.
+FaceKind? _kindOf(String name) => switch (name) {
+  'focus' => FaceKind.focus,
+  'break' => FaceKind.breakTime,
+  _ => null,
+};
+
 Face? _faceOf(FaceRow row) {
-  final kind = switch (row.kind) {
-    'focus' => FaceKind.focus,
-    'break' => FaceKind.breakTime,
-    _ => null,
-  };
+  final kind = _kindOf(row.kind);
   if (kind == null || row.position < 1 || row.position > 5) return null;
   return Face(
     slot: FaceSlot.values[row.position],
@@ -323,13 +323,12 @@ Expression<bool> _endedWithin(
     session.endedAt.isBiggerOrEqualValue(from.toUtc()) &
     session.endedAt.isSmallerThanValue(to.toUtc());
 
-/// `sessions.faceId` holds the face's slot index (its `faces.position`),
-/// not a `faces.id`: a face has a row only once edited, but every session
-/// runs on a slot. So the column has no foreign key, and 0 (the Clock
-/// face) never appears.
+/// `sessions.faceId` holds the face's slot index, not a `faces.id` (see
+/// `Sessions.faceId`).
 SessionsCompanion _sessionRowOf(SessionRecord record) =>
     SessionsCompanion.insert(
       faceId: record.slot.index,
+      kind: faceKindNames[record.kind]!,
       taskId: Value(record.taskId),
       startedAt: record.startedAt,
       endedAt: record.endedAt,
@@ -338,9 +337,13 @@ SessionsCompanion _sessionRowOf(SessionRecord record) =>
     );
 
 SessionRecord? _sessionRecordOf(SessionRecordRow row) {
-  if (row.faceId < 0 || row.faceId >= FaceSlot.values.length) return null;
+  final kind = _kindOf(row.kind);
+  if (kind == null || row.faceId < 0 || row.faceId >= FaceSlot.values.length) {
+    return null;
+  }
   return SessionRecord(
     slot: FaceSlot.values[row.faceId],
+    kind: kind,
     taskId: row.taskId,
     startedAt: row.startedAt,
     endedAt: row.endedAt,

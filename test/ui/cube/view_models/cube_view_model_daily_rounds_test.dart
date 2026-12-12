@@ -3,6 +3,7 @@ import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
@@ -185,6 +186,7 @@ void main() {
       expect(await log().recordsOn(testNow), [
         SessionRecord(
           slot: FaceSlot.third,
+          kind: FaceKind.focus,
           startedAt: start,
           endedAt: start.add(const Duration(minutes: 25)),
           planned: const Duration(minutes: 25),
@@ -200,8 +202,8 @@ void main() {
 
       final [record] = await log().recordsOn(testNow);
       expect(
-        (record.slot, record.outcome),
-        (FaceSlot.first, SessionOutcome.completed),
+        (record.slot, record.kind, record.outcome),
+        (FaceSlot.first, FaceKind.breakTime, SessionOutcome.completed),
       );
     });
 
@@ -219,6 +221,7 @@ void main() {
       expect(await log().recordsOn(testNow), [
         SessionRecord(
           slot: FaceSlot.third,
+          kind: FaceKind.focus,
           startedAt: start,
           endedAt: stoppedAt,
           planned: const Duration(minutes: 25),

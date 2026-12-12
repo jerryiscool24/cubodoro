@@ -1,7 +1,14 @@
 import 'dart:convert';
 
 import 'package:cubodoro/data/database/app_database.dart';
+import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
+import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,21 +55,18 @@ void main() {
     final prefs = memoryPrefs();
     final fileShare = FakeFileShareService();
     await tester.runAsync(() async {
+      final database = deviceDatabase(prefs);
+      await FacesRepository(database: database).saveFace(
+        const Face(
+          slot: FaceSlot.second,
+          minutes: 10,
+          label: 'Walk',
+          ringColor: 0xFF66BB6A,
+          kind: FaceKind.breakTime,
+        ),
+      );
+      await SettingsRepository(database: database).saveDailyGoal(5);
       await seedTables(await deviceStorage(prefs), (db) async {
-        await db
-            .into(db.faces)
-            .insert(
-              FacesCompanion.insert(
-                position: 2,
-                kind: 'break',
-                minutes: 10,
-                label: 'Walk',
-                ringColor: 0xFF2BB5A8,
-              ),
-            );
-        await db
-            .into(db.settings)
-            .insert(SettingsCompanion.insert(key: 'dailyGoal', value: '5'));
         await db
             .into(db.plans)
             .insert(
@@ -82,18 +86,20 @@ void main() {
                 status: 'done',
               ),
             );
-        await db
-            .into(db.sessions)
-            .insert(
-              SessionsCompanion.insert(
-                faceId: 3,
-                startedAt: DateTime.utc(2026, 12, 12, 7, 10),
-                endedAt: DateTime.utc(2026, 12, 12, 7, 35),
-                plannedSeconds: 1500,
-                outcome: SessionOutcome.completed,
-              ),
-            );
       });
+      await SessionRepository(
+        database: database,
+        clock: FakeClock(testNow),
+      ).record(
+        SessionRecord(
+          slot: FaceSlot.third,
+          kind: FaceKind.focus,
+          startedAt: DateTime.utc(2026, 12, 12, 7, 10),
+          endedAt: DateTime.utc(2026, 12, 12, 7, 35),
+          planned: const Duration(minutes: 25),
+          outcome: SessionOutcome.completed,
+        ),
+      );
     });
     await openSettings(tester, prefs, fileShare);
 
@@ -110,7 +116,7 @@ void main() {
         'kind': 'break',
         'minutes': 10,
         'label': 'Walk',
-        'ringColor': 0xFF2BB5A8,
+        'ringColor': 0xFF66BB6A,
       },
     ]);
     expect(
@@ -135,6 +141,7 @@ void main() {
       {
         'id': 1,
         'faceId': 3,
+        'kind': 'focus',
         'taskId': null,
         'startedAt': '2026-12-12T07:10:00.000Z',
         'endedAt': '2026-12-12T07:35:00.000Z',

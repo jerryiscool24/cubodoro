@@ -22,6 +22,7 @@ void main() {
     Map<String, Object?> round(int id, String start, String end) => {
       'id': id,
       'faceId': 3,
+      'kind': 'focus',
       'taskId': null,
       'startedAt': start,
       'endedAt': end,

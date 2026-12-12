@@ -46,9 +46,10 @@ const phase1MigratedKey = 'phase1Migrated';
 /// Moves a Phase 1 user's faces, auto cycle, daily goal and day's count of
 /// rounds from [prefs] into [db], once and silently.
 ///
-/// The count becomes that many completed session records of 0 planned
-/// seconds on the first focus face, at the start of the local date Phase 1
-/// counted them on: they count as that day's rounds but add no focus time.
+/// The count becomes that many completed focus session records of 0
+/// planned seconds on the first focus face, at the start of the local date
+/// Phase 1 counted them on: they count as that day's rounds but add no
+/// focus time.
 ///
 /// The raw values are backed up under [Phase1Backup.key] first, then written
 /// in one transaction that also marks the migration done. Rows already in
@@ -166,14 +167,15 @@ List<SessionsCompanion> _decodeRounds(
     return const [];
   }
 
-  // Phase 1 counted rounds only on focus faces. With none left, they go on
-  // the default focus face and no longer count, as no session could.
+  // Phase 1 counted rounds only on focus faces, so they are focus records,
+  // on the first focus face (the default one if none is left).
   final editedKinds = {
     for (final face in edited) face.position.value: face.kind.value,
   };
   final focusFace = Face.defaults.firstWhere(
     (face) =>
-        (editedKinds[face.slot.index] ?? _kindNames[face.kind]) == 'focus',
+        (editedKinds[face.slot.index] ?? faceKindNames[face.kind]) ==
+        faceKindNames[FaceKind.focus],
     orElse: () => Face.defaults[2],
   );
   final at = DateTime(day.year, day.month, day.day).toUtc();
@@ -181,6 +183,7 @@ List<SessionsCompanion> _decodeRounds(
     for (var i = 0; i < rounds; i++)
       SessionsCompanion.insert(
         faceId: focusFace.slot.index,
+        kind: faceKindNames[FaceKind.focus]!,
         startedAt: at,
         endedAt: at,
         plannedSeconds: 0,
@@ -188,9 +191,3 @@ List<SessionsCompanion> _decodeRounds(
       ),
   ];
 }
-
-/// How the database stores each face kind.
-const Map<FaceKind, String> _kindNames = {
-  FaceKind.focus: 'focus',
-  FaceKind.breakTime: 'break',
-};

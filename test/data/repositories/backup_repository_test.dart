@@ -5,11 +5,16 @@ import 'package:cubodoro/data/database/app_database.dart';
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
+import 'package:cubodoro/data/repositories/face_save_result.dart';
+import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_repository.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
+import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,17 +78,18 @@ void main() {
     );
 
     test('holds every row of every table', () async {
-      await database.putFace(
+      await FacesRepository(database: database).saveFace(
         const Face(
           slot: FaceSlot.third,
           minutes: 30,
           label: 'Write',
-          ringColor: 0xFFFF6A3D,
+          ringColor: 0xFFAB47BC,
           kind: FaceKind.focus,
         ),
       );
-      await database.putSetting('dailyGoal', '6');
-      await database.putSetting('autoCycle', 'false');
+      final settings = SettingsRepository(database: database);
+      await settings.saveDailyGoal(6);
+      await settings.saveAutoCycle(false);
       await seedTables(storage, (db) async {
         await db
             .into(db.plans)
@@ -105,30 +111,29 @@ void main() {
                 carriedFrom: const Value('2026-12-11'),
               ),
             );
-        await db
-            .into(db.sessions)
-            .insert(
-              SessionsCompanion.insert(
-                faceId: 1,
-                taskId: const Value(1),
-                startedAt: DateTime.utc(2026, 12, 12, 8),
-                endedAt: DateTime.utc(2026, 12, 12, 8, 30),
-                plannedSeconds: 1800,
-                outcome: SessionOutcome.completed,
-              ),
-            );
-        await db
-            .into(db.sessions)
-            .insert(
-              SessionsCompanion.insert(
-                faceId: 1,
-                startedAt: DateTime.utc(2026, 12, 12, 8, 35),
-                endedAt: DateTime.utc(2026, 12, 12, 8, 40),
-                plannedSeconds: 1800,
-                outcome: SessionOutcome.stopped,
-              ),
-            );
       });
+      final log = SessionRepository(database: database, clock: clock);
+      await log.record(
+        SessionRecord(
+          slot: FaceSlot.first,
+          kind: FaceKind.focus,
+          taskId: 1,
+          startedAt: DateTime.utc(2026, 12, 12, 8),
+          endedAt: DateTime.utc(2026, 12, 12, 8, 30),
+          planned: const Duration(minutes: 30),
+          outcome: SessionOutcome.completed,
+        ),
+      );
+      await log.record(
+        SessionRecord(
+          slot: FaceSlot.first,
+          kind: FaceKind.breakTime,
+          startedAt: DateTime.utc(2026, 12, 12, 8, 35),
+          endedAt: DateTime.utc(2026, 12, 12, 8, 40),
+          planned: const Duration(minutes: 30),
+          outcome: SessionOutcome.stopped,
+        ),
+      );
 
       final file = await repository.exportFile();
 
@@ -142,7 +147,7 @@ void main() {
             'kind': 'focus',
             'minutes': 30,
             'label': 'Write',
-            'ringColor': 0xFFFF6A3D,
+            'ringColor': 0xFFAB47BC,
           },
         ],
         'plans': [
@@ -163,6 +168,7 @@ void main() {
           {
             'id': 1,
             'faceId': 1,
+            'kind': 'focus',
             'taskId': 1,
             'startedAt': '2026-12-12T08:00:00.000Z',
             'endedAt': '2026-12-12T08:30:00.000Z',
@@ -172,6 +178,7 @@ void main() {
           {
             'id': 2,
             'faceId': 1,
+            'kind': 'break',
             'taskId': null,
             'startedAt': '2026-12-12T08:35:00.000Z',
             'endedAt': '2026-12-12T08:40:00.000Z',
@@ -215,7 +222,7 @@ void main() {
     test(
       'of an export over a full year of data gives back equal data',
       () async {
-        await seedFakeYear(storage);
+        await seedFakeYear(database, storage);
         final exported = await repository.exportFile();
 
         await importInto(otherRepository, exported);
@@ -250,6 +257,7 @@ void main() {
         {
           'id': 3,
           'faceId': 1,
+          'kind': 'break',
           'taskId': null,
           'startedAt': '2026-12-12T08:00:00.000Z',
           'endedAt': '2026-12-12T08:25:00.000Z',
@@ -263,7 +271,7 @@ void main() {
     };
 
     test('replaces all the data that was there', () async {
-      await seedFakeYear(storage);
+      await seedFakeYear(database, storage);
 
       await importInto(repository, fileOf(walkBackup()));
 
@@ -376,6 +384,22 @@ void main() {
               'outcome': 'abandoned',
             },
           ],
+        'a session that is neither focus nor a break': () =>
+            walkBackup()
+              ..['sessions'] = [
+                {
+                  ...(walkBackup()['sessions']! as List).single
+                      as Map<String, Object?>,
+                  'kind': 'clock',
+                },
+              ],
+        'a session missing its kind': () => walkBackup()
+          ..['sessions'] = [
+            {
+              ...(walkBackup()['sessions']! as List).single
+                  as Map<String, Object?>,
+            }..remove('kind'),
+          ],
         'two rows with one id': () => walkBackup()
           ..['settings'] = [
             {'key': 'dailyGoal', 'value': '3'},
@@ -384,7 +408,7 @@ void main() {
       };
       for (final MapEntry(key: name, value: backup) in cases.entries) {
         test(name, () async {
-          await seedFakeYear(storage);
+          await seedFakeYear(database, storage);
           final before = jsonOf(await repository.exportFile());
           final restores = <void>[];
           repository.restored.listen(restores.add);
@@ -431,72 +455,78 @@ void main() {
   });
 }
 
-/// Fills every table of [storage] with a year of plausible data: five
-/// edited faces, settings, a plan of three tasks a day and seven session
-/// records a day, of every outcome.
-Future<void> seedFakeYear(Database storage) => seedTables(storage, (db) async {
+/// Fills every table of [database], over [storage], with a year of
+/// plausible data: five edited faces, settings, a plan of three tasks a day
+/// and seven session records a day, of every outcome.
+///
+/// Faces, settings and session records go through their repositories;
+/// plans and tasks, which no repository writes yet, straight into [storage].
+Future<void> seedFakeYear(DatabaseService database, Database storage) async {
+  final faces = FacesRepository(database: database);
+  for (final slot in FaceSlot.values.skip(1)) {
+    final saved = await faces.saveFace(
+      Face(
+        slot: slot,
+        minutes: 5 * slot.index,
+        label: 'Face ${slot.index}',
+        ringColor: Face.palette[slot.index],
+        kind: slot.index.isOdd ? FaceKind.focus : FaceKind.breakTime,
+      ),
+    );
+    expect(saved, isA<FaceSaved>());
+  }
+  final settings = SettingsRepository(database: database);
+  await settings.saveDailyGoal(7);
+  await settings.saveAutoCycle(false);
+
   final firstDay = DateTime.utc(2025, 12, 13);
-  await db.batch((batch) {
-    for (var position = 1; position <= 5; position++) {
-      batch.insert(
-        db.faces,
-        FacesCompanion.insert(
-          position: position,
-          kind: position.isOdd ? 'focus' : 'break',
-          minutes: 5 * position,
-          label: 'Face $position',
-          ringColor: 0xFF000000 + position,
+  await seedTables(storage, (db) async {
+    await db.batch((batch) {
+      for (var day = 0; day < 365; day++) {
+        final start = firstDay.add(Duration(days: day, hours: 8));
+        final date = start.toIso8601String().substring(0, 10);
+        batch.insert(
+          db.plans,
+          PlansCompanion.insert(date: date, createdAt: start),
+        );
+        for (var order = 1; order <= 3; order++) {
+          batch.insert(
+            db.tasks,
+            TasksCompanion.insert(
+              planDate: date,
+              order: order,
+              title: 'Task $order of $date',
+              estimate: order,
+              status: const [
+                'open',
+                'done',
+                'carried',
+                'expired',
+              ][(day + order) % 4],
+              carriedFrom: Value(order == 3 && day > 0 ? 'earlier' : null),
+            ),
+          );
+        }
+      }
+    });
+  });
+
+  final log = SessionRepository(database: database, clock: FakeClock(testNow));
+  for (var day = 0; day < 365; day++) {
+    final start = firstDay.add(Duration(days: day, hours: 8));
+    for (var round = 0; round < 7; round++) {
+      final startedAt = start.add(Duration(minutes: 35 * round));
+      await log.record(
+        SessionRecord(
+          slot: round.isEven ? FaceSlot.first : FaceSlot.second,
+          kind: round.isEven ? FaceKind.focus : FaceKind.breakTime,
+          taskId: round.isEven ? day * 3 + 1 + round % 3 : null,
+          startedAt: startedAt,
+          endedAt: startedAt.add(const Duration(minutes: 25)),
+          planned: Duration(seconds: round.isEven ? 1500 : 300),
+          outcome: SessionOutcome.values[(day + round) % 4],
         ),
       );
     }
-    batch
-      ..insert(
-        db.settings,
-        SettingsCompanion.insert(key: 'dailyGoal', value: '7'),
-      )
-      ..insert(
-        db.settings,
-        SettingsCompanion.insert(key: 'autoCycle', value: 'false'),
-      );
-    for (var day = 0; day < 365; day++) {
-      final start = firstDay.add(Duration(days: day, hours: 8));
-      final date = start.toIso8601String().substring(0, 10);
-      batch.insert(
-        db.plans,
-        PlansCompanion.insert(date: date, createdAt: start),
-      );
-      for (var order = 1; order <= 3; order++) {
-        batch.insert(
-          db.tasks,
-          TasksCompanion.insert(
-            planDate: date,
-            order: order,
-            title: 'Task $order of $date',
-            estimate: order,
-            status: const [
-              'open',
-              'done',
-              'carried',
-              'expired',
-            ][(day + order) % 4],
-            carriedFrom: Value(order == 3 && day > 0 ? 'earlier' : null),
-          ),
-        );
-      }
-      for (var round = 0; round < 7; round++) {
-        final startedAt = start.add(Duration(minutes: 35 * round));
-        batch.insert(
-          db.sessions,
-          SessionsCompanion.insert(
-            faceId: round.isEven ? 1 : 2,
-            taskId: Value(round.isEven ? day * 3 + 1 + round % 3 : null),
-            startedAt: startedAt,
-            endedAt: startedAt.add(const Duration(minutes: 25)),
-            plannedSeconds: round.isEven ? 1500 : 300,
-            outcome: SessionOutcome.values[(day + round) % 4],
-          ),
-        );
-      }
-    }
-  });
-});
+  }
+}
