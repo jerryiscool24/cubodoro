@@ -10,7 +10,10 @@ void main() {
       expect(AppTheme.snapDuration, const Duration(milliseconds: 450));
       expect(AppTheme.squashDuration, const Duration(milliseconds: 160));
       expect(AppTheme.editFaceFlipDuration, const Duration(milliseconds: 350));
-      expect(AppTheme.finishDuration, const Duration(milliseconds: 600));
+      expect(
+        AppTheme.cubeMotion.finishDuration,
+        const Duration(milliseconds: 600),
+      );
       expect(
         AppTheme.reducedMotionFlipDuration,
         const Duration(milliseconds: 250),
@@ -25,6 +28,7 @@ void main() {
       expect(AppTheme.armDelay, const Duration(milliseconds: 1500));
       expect(AppTheme.countdownPulse, const Duration(milliseconds: 1200));
       expect(AppTheme.lastMinutePulse, const Duration(seconds: 1));
+      expect(AppTheme.lastMinute, const Duration(seconds: 60));
     });
 
     test('gestures', () {

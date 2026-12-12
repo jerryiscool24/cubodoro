@@ -213,6 +213,8 @@ void main() {
         snapDuration: Duration(milliseconds: 450),
         squashDuration: Duration(seconds: 2),
         squash: 0.04,
+        finishDuration: Duration(milliseconds: 600),
+        hop: 0.06,
       );
       viewModel = build(motion: slow);
 

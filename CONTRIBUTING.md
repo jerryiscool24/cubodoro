@@ -41,17 +41,29 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   implementation, `lib/data/services/system_clock.dart`. Another fails if anything under
   `lib/domain/` imports Flutter. Tests control time with `FakeClock`; shared helpers live in
   `test/helpers/` (import `helpers.dart`).
-- Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. Generate or
-  update goldens on Linux, for example in an x86-64 container (matching the ubuntu CI runner) with
-  the pinned Flutter version, from the repo root:
+- Golden tests run only on Linux, matching CI; on macOS and Windows they are skipped. To generate
+  or update goldens, run the **Update goldens** workflow on your branch, from the Actions tab or
+  with `gh workflow run update-goldens.yml --ref <branch>`. It runs `flutter test --update-goldens`
+  on the CI runner with the pinned Flutter and uploads the images as the `goldens` artifact.
+  Download it with `gh run download <run-id> -n goldens -D test` and commit the images in a
+  dedicated commit, with before and after screenshots in the PR.
+- The golden matrix (`test/ui/cube/widgets/face_widget_golden_test.dart`) covers every face in
+  light and dark: the Clock face, and each duration face idle, arming, running and in its last
+  60 s, saved as `goldens/face_<minutes>_<state>_<theme>.png`.
 
-  ```sh
-  docker run --rm --platform linux/amd64 -v "$PWD":/app -w /app \
-    ghcr.io/cirruslabs/flutter:3.50.2 \
-    sh -c 'flutter pub get && flutter test --update-goldens'
-  ```
+### Integration tests
+
+`integration_test/` holds end-to-end tests that run the whole app on a device or simulator:
+the core loop (flip to 25, count down, finish, auto-roll to the 5-minute break) and a running
+session keeping time within 1 s across background and resume. They are not part of
+`flutter test` or CI. Run them with a device or simulator attached:
+
+```sh
+flutter test integration_test -d <device-id>
+```
 
 ## Releases
 
 Bump `version:` in `pubspec.yaml` (semantic versioning, `1.0.0+1`), add a `CHANGELOG.md` entry,
-run [docs/qa-checklist.md](docs/qa-checklist.md) on real devices, and tag `vX.Y.Z`.
+run the integration tests (`flutter test integration_test`) on an iOS and an Android device or
+simulator, run [docs/qa-checklist.md](docs/qa-checklist.md) on real devices, and tag `vX.Y.Z`.

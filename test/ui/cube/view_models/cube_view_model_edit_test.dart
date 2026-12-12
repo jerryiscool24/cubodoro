@@ -151,6 +151,7 @@ void main() {
     await elapse(tester, TimerArming.duration);
     await elapse(tester, fiveMinutes.duration);
     expect(viewModel.timer, isA<TimerFinished>());
+    await tester.pumpUntilCubeRests(viewModel);
 
     viewModel
       ..longPress()

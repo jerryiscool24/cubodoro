@@ -1,8 +1,11 @@
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +18,8 @@ import 'package:provider/provider.dart';
 /// Rebuilds only when its own face, upright turn or timer state changes,
 /// not on every frame the cube moves. While its face is timed, the ring
 /// follows [CubeViewModel.ringLit] by repainting alone, and the digits
-/// rebuild only when [CubeViewModel.remaining] ticks over a second.
+/// rebuild only when [CubeViewModel.remaining] ticks over a second. A face
+/// that has finished follows [CubeViewModel.finishProgress] instead.
 class CubeFace extends StatelessWidget {
   /// Creates the face in [slot] for a cube of edge [size].
   const new({required this.slot, required this.size, super.key});
@@ -116,13 +120,21 @@ class _TimedFace extends StatelessWidget {
         time: remaining,
         ringLit: lit ? viewModel.ringLit : null,
         status: status,
-        paused: timer is TimerPaused,
+        phase: switch (timer) {
+          TimerRunning() || TimerPaused() => FaceCounting(
+            paused: timer is TimerPaused,
+            lastMinute: remaining <= AppTheme.lastMinute,
+          ),
+          TimerFinished() => FaceFinishing(viewModel.finishProgress),
+          TimerIdle() || TimerArming() => const FaceStill(),
+        },
       ),
     );
   }
 }
 
-/// [face] drawn as a [FaceWidget] showing [time].
+/// [face] drawn as a [FaceWidget] showing [time], and whether it times
+/// focus or a break.
 class _DurationFace extends StatelessWidget {
   const new({
     required this.face,
@@ -131,7 +143,7 @@ class _DurationFace extends StatelessWidget {
     required this.time,
     this.ringLit,
     this.status,
-    this.paused = false,
+    this.phase = const FaceStill(),
   });
 
   final Face face;
@@ -140,7 +152,7 @@ class _DurationFace extends StatelessWidget {
   final Duration time;
   final ValueListenable<double>? ringLit;
   final String? status;
-  final bool paused;
+  final FacePhase phase;
 
   @override
   Widget build(BuildContext context) => FaceWidget(
@@ -148,9 +160,13 @@ class _DurationFace extends StatelessWidget {
     size: size,
     ringColor: Color(face.ringColor),
     time: time,
+    kind: switch (face.kind) {
+      FaceKind.focus => AppLocalizations.of(context).faceKindFocus,
+      FaceKind.breakTime => AppLocalizations.of(context).faceKindBreak,
+    },
     ringLit: ringLit,
     status: status,
-    paused: paused,
+    phase: phase,
     quarterTurns: quarterTurns,
   );
 }

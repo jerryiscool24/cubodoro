@@ -128,18 +128,35 @@ abstract final class AppTheme {
   /// One digit pulse during the last 60 seconds of a countdown.
   static const Duration lastMinutePulse = Duration(seconds: 1);
 
-  /// Ring burst and cube hop when a timer finishes.
-  static const Duration finishDuration = Duration(milliseconds: 600);
+  /// How much time left counts as the last minute of a countdown: the ring
+  /// turns warm and the digits pulse.
+  static const Duration lastMinute = Duration(seconds: 60);
+
+  /// The warm red a ring turns in the last minute, whatever its colour.
+  static const Color lastMinuteRingColor = Color(0xFFE53935);
+
+  /// The warm orange the leading segment glows in the last minute.
+  static const Color lastMinuteGlowColor = Color(0xFFFF9800);
+
+  /// How many times its usual thickness a ring is in the last minute: a
+  /// change of shape, so the last minute shows without colour or motion,
+  /// paused and under Reduce Motion too.
+  static const double lastMinuteRingWeight = 1.5;
+
+  /// How much bigger the digits grow at the peak of a last-minute pulse:
+  /// 0.06 means 106%.
+  static const double lastMinuteDigitPulse = 0.06;
 
   /// A face flipping over to its settings, and flipping back on save.
   static const Duration editFaceFlipDuration = Duration(milliseconds: 350);
 
-  /// A simple eased flip when Reduce Motion is on.
-  static const Duration reducedMotionFlipDuration = Duration(milliseconds: 250);
+  /// A simple eased flip when Reduce Motion is on: as long as a reduced
+  /// snap of the cube.
+  static const Duration reducedMotionFlipDuration = CubeMotion.reducedSnap;
 
-  /// How a flip eases when Reduce Motion is on: gently in and out, with no
-  /// overshoot.
-  static const Curve reducedMotionCurve = Curves.easeInOut;
+  /// How a flip eases when Reduce Motion is on: as a reduced snap of the
+  /// cube does, with no overshoot.
+  static const Curve reducedMotionCurve = CubeMotion.reducedCurve;
 
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);

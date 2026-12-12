@@ -79,9 +79,8 @@ void main() {
     expect(digitsOn(tester, '5'), '05:00');
   });
 
-  testWidgets('with Reduce Motion on, the editor flips over in 250 ms', (
-    tester,
-  ) async {
+  testWidgets('with Reduce Motion on, the editor fades in and out in 250 ms '
+      'without turning', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -90,26 +89,49 @@ void main() {
     final editor = find.byType(FaceEditor);
     bool straightOn() =>
         tester.getRect(editor).width == tester.getSize(editor).width;
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(of: editor, matching: find.byType(FadeTransition))
+              .first,
+        )
+        .opacity
+        .value;
 
     await tester.longPress(find.byType(CubeView));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 180));
-    expect(straightOn(), isFalse, reason: 'still turning');
+    await tester.pump(const Duration(milliseconds: 125));
+    expect(straightOn(), isTrue, reason: 'never turns');
+    expect(opacity(), inExclusiveRange(0, 1), reason: 'fading in');
 
-    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump(const Duration(milliseconds: 130));
     expect(straightOn(), isTrue);
+    expect(opacity(), 1);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
+    expect(straightOn(), isTrue, reason: 'never turns');
+    expect(opacity(), inExclusiveRange(0, 1), reason: 'fading out');
+
+    await tester.pump(const Duration(milliseconds: 130));
+    expect(editor, findsNothing);
+    expectFrontFace('5');
   });
 
-  testWidgets('the editor gives every control a 48 x 48 tap target', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpApp(clock: FakeClock(testNow));
-    await openEditorOnFive(tester);
+  testWidgets(
+    'every editor control meets the tap target and label guidelines',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(clock: FakeClock(testNow));
+      await openEditorOnFive(tester);
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    handle.dispose();
-  });
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    },
+  );
 
   testWidgets('the editor text scales with the system text size', (
     tester,

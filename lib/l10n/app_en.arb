@@ -16,6 +16,14 @@
       "goal": {"type": "int"}
     }
   },
+  "faceKindFocus": "focus",
+  "@faceKindFocus": {
+    "description": "Shown under a focus face's label, so focus and break faces differ by more than their ring colour."
+  },
+  "faceKindBreak": "break",
+  "@faceKindBreak": {
+    "description": "Shown under a break face's label, so focus and break faces differ by more than their ring colour."
+  },
   "timerStarting": "starting",
   "@timerStarting": {
     "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."
@@ -26,11 +34,11 @@
   },
   "timerPauseAction": "Pause timer",
   "@timerPauseAction": {
-    "description": "Screen-reader label for tapping the cube while a session runs, which pauses it."
+    "description": "Screen-reader action (and double-tap hint) on the cube while a session runs, which pauses it."
   },
   "timerResumeAction": "Resume timer",
   "@timerResumeAction": {
-    "description": "Screen-reader label for tapping the cube while a session is paused, which resumes it."
+    "description": "Screen-reader action (and double-tap hint) on the cube while a session is paused, which resumes it."
   },
   "notificationChannelName": "Session end",
   "@notificationChannelName": {
@@ -58,7 +66,7 @@
   },
   "editFaceAction": "Edit face",
   "@editFaceAction": {
-    "description": "Screen-reader hint for long-pressing a duration face, which flips it over to its editor."
+    "description": "Screen-reader action (and long-press hint) on a duration face, which flips it over to its editor."
   },
   "editorMinutes": "{minutes} min",
   "@editorMinutes": {
@@ -123,7 +131,7 @@
   },
   "openSettingsAction": "Open settings",
   "@openSettingsAction": {
-    "description": "Screen-reader hint for long-pressing the Clock face, which opens the settings sheet."
+    "description": "Screen-reader action (and long-press hint) on the Clock face, which opens the settings sheet."
   },
   "settingsTitle": "Settings",
   "@settingsTitle": {
@@ -155,5 +163,69 @@
   "settingsMoreRounds": "More rounds",
   "@settingsMoreRounds": {
     "description": "Tooltip of the settings button that raises the daily goal by one round."
+  },
+  "faceSemanticsParts": "{first}, {rest}",
+  "@faceSemanticsParts": {
+    "description": "Joins two parts of what a screen reader says about the front face, such as '25 minute focus' and '24 minutes 13 seconds left'.",
+    "placeholders": {
+      "first": {"type": "String"},
+      "rest": {"type": "String"}
+    }
+  },
+  "faceFocusLength": "{minutes} minute focus",
+  "@faceFocusLength": {
+    "description": "Screen-reader description of a focus face's kind and length.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "faceBreakLength": "{minutes} minute break",
+  "@faceBreakLength": {
+    "description": "Screen-reader description of a break face's kind and length.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "timeLeftMinutesSeconds": "{minutes} {minutes, plural, =1{minute} other{minutes}} {seconds} {seconds, plural, =1{second} other{seconds}} left",
+  "@timeLeftMinutesSeconds": {
+    "description": "Screen-reader reading of a session's remaining time, in whole minutes and seconds.",
+    "placeholders": {
+      "minutes": {"type": "int"},
+      "seconds": {"type": "int"}
+    }
+  },
+  "timeLeftMinutes": "{minutes} {minutes, plural, =1{minute} other{minutes}} left",
+  "@timeLeftMinutes": {
+    "description": "Screen-reader reading of a session's remaining time when it is a whole number of minutes.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "timeLeftSeconds": "{seconds} {seconds, plural, =1{second} other{seconds}} left",
+  "@timeLeftSeconds": {
+    "description": "Screen-reader reading of a session's remaining time in its last minute.",
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "timerFinished": "finished",
+  "@timerFinished": {
+    "description": "Screen-reader state of a duration face whose session has just run out."
+  },
+  "flipUpAction": "Flip up",
+  "@flipUpAction": {
+    "description": "Screen-reader action that turns the cube as a swipe up would, rolling the front face away to the top."
+  },
+  "flipDownAction": "Flip down",
+  "@flipDownAction": {
+    "description": "Screen-reader action that turns the cube as a swipe down would, rolling the front face away to the bottom."
+  },
+  "flipLeftAction": "Flip left",
+  "@flipLeftAction": {
+    "description": "Screen-reader action that turns the cube as a swipe left would, rolling the front face away to the left."
+  },
+  "flipRightAction": "Flip right",
+  "@flipRightAction": {
+    "description": "Screen-reader action that turns the cube as a swipe right would, rolling the front face away to the right."
   }
 }

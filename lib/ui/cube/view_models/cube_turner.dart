@@ -20,12 +20,13 @@ import 'package:flutter/scheduler.dart';
 /// [AnimationController] springs the turn on to the next face or back to
 /// rest, then, on landing, squashes the cube ([squashScale]), ticks the
 /// [Haptics] and calls [_onLand]. A turn that springs back calls
-/// [_onReturn]. How it all moves comes from [CubeMotion].
+/// [_onReturn]. When a session finishes it [hop]s the cube ([hopHeight],
+/// [finishProgress]). How it all moves comes from [CubeMotion].
 class CubeTurner extends ChangeNotifier {
   /// Creates a turner at rest in [CubeOrientation.initial].
   new({
     required this._haptics,
-    required this._motion,
+    required this.motion,
     required this._onLand,
     required this._onReturn,
   }) {
@@ -34,7 +35,6 @@ class CubeTurner extends ChangeNotifier {
   }
 
   final Haptics _haptics;
-  final CubeMotion _motion;
 
   /// Called with the face in front each time the cube lands.
   final void Function(FaceSlot) _onLand;
@@ -43,7 +43,8 @@ class CubeTurner extends ChangeNotifier {
   final VoidCallback _onReturn;
   final _landed = StreamController<FaceSlot>.broadcast();
 
-  /// Drives the snap (turn progress) and then the squash (0 to 1).
+  /// Drives the snap (turn progress), then the squash (0 to 1), or a hop
+  /// (0 to 1).
   late final AnimationController _controller;
 
   CubeOrientation _orientation = CubeOrientation.initial;
@@ -54,7 +55,11 @@ class CubeTurner extends ChangeNotifier {
   _Phase _phase = _Phase.idle;
   FlipDirection? _snapDirection;
   FlipAxis? _landedAxis;
+  final _finishProgress = ValueNotifier<double>(1);
   bool _disposed = false;
+
+  /// How the cube moves: snaps, squashes and hops from now on use it.
+  CubeMotion motion;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
@@ -62,7 +67,7 @@ class CubeTurner extends ChangeNotifier {
   /// The way and how far the cube is turned from [orientation] right now.
   CubeTurn get turn => _turn;
 
-  /// Whether the cube is snapping or squashing.
+  /// Whether the cube is snapping, squashing or hopping.
   bool get isMoving => _phase != _Phase.idle;
 
   /// Whether the cube is at rest with no finger on it.
@@ -75,10 +80,45 @@ class CubeTurner extends ChangeNotifier {
   /// lands it squashes along the flip and stretches across it.
   ({double x, double y}) get squashScale {
     if (_phase != _Phase.squashing) return (x: 1, y: 1);
-    final amount = math.sin(_controller.value * math.pi) * _motion.squash;
+    final amount = math.sin(_controller.value * math.pi) * motion.squash;
     return _landedAxis == FlipAxis.horizontal
         ? (x: 1 - amount, y: 1 + amount)
         : (x: 1 + amount, y: 1 - amount);
+  }
+
+  /// How far the cube is lifted off its rest, as a fraction of its edge: 0
+  /// at rest, rising to [CubeMotion.hop] and back down during a [hop].
+  double get hopHeight => _phase == _Phase.hopping
+      ? math.sin(_controller.value * math.pi) * motion.hop
+      : 0;
+
+  /// How far through the last [hop] the cube is, 0 to 1: 1 once it is
+  /// over. Changes every frame of a hop.
+  ValueListenable<double> get finishProgress => _finishProgress;
+
+  /// Hops the cube up and back down over [CubeMotion.finishDuration], taking
+  /// no swipes meanwhile. Skips straight to the end if the cube is moving or
+  /// a finger is on it.
+  Future<void> hop() async {
+    if (_disposed) return;
+    if (!isIdle) {
+      _finishProgress.value = 1;
+      return;
+    }
+    _phase = _Phase.hopping;
+    _finishProgress.value = 0;
+    try {
+      _controller.value = 0;
+      await _controller.animateTo(1, duration: motion.finishDuration).orCancel;
+    } on TickerCanceled {
+      return;
+    } finally {
+      if (!_disposed) {
+        _phase = _Phase.idle;
+        _finishProgress.value = 1;
+        notifyListeners();
+      }
+    }
   }
 
   /// A finger touched down on a cube of edge [cubeSize]: returns whether
@@ -163,7 +203,7 @@ class CubeTurner extends ChangeNotifier {
     try {
       _controller.value = from;
       await _controller
-          .animateWith(_motion.snap(from: from, to: to, velocity: velocity))
+          .animateWith(motion.snap(from: from, to: to, velocity: velocity))
           .orCancel;
       if (to == 0) return _onReturn();
       _orientation = _orientation.flip(direction);
@@ -172,7 +212,7 @@ class CubeTurner extends ChangeNotifier {
       _land(direction.axis);
       _phase = _Phase.squashing;
       _controller.value = 0;
-      await _controller.animateTo(1, duration: _motion.squashDuration).orCancel;
+      await _controller.animateTo(1, duration: motion.squashDuration).orCancel;
     } on TickerCanceled {
       return;
     } finally {
@@ -203,6 +243,9 @@ class CubeTurner extends ChangeNotifier {
         _setTurn((direction: _snapDirection, progress: _controller.value));
       case _Phase.squashing:
         notifyListeners();
+      case _Phase.hopping:
+        _finishProgress.value = _controller.value;
+        notifyListeners();
       case _Phase.idle:
         break;
     }
@@ -218,12 +261,13 @@ class CubeTurner extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _controller.dispose();
+    _finishProgress.dispose();
     unawaited(_landed.close());
     super.dispose();
   }
 }
 
-enum _Phase { idle, snapping, squashing }
+enum _Phase { idle, snapping, squashing, hopping }
 
 /// Ticks the turner's animation from the scheduler. The turner has no
 /// widget, so its ticker is not muted by `TickerMode`.

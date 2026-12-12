@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cubodoro/ui/cube/cube_motion.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Expected values come from the PRD's "Interaction and animation spec":
@@ -45,6 +46,56 @@ void main() {
     test('squashes 1.04 / 0.96 for 160 ms', () {
       expect(motion.squashDuration, const Duration(milliseconds: 160));
       expect(motion.squash, 0.04);
+    });
+  });
+
+  // The PRD's Reduce Motion row: simple eased 250 ms flips, with no
+  // overshoot, squash, hop or pulse.
+  group('CubeMotion.reduced', () {
+    const motion = CubeMotion.reduced;
+
+    /// The furthest [snap] goes from 0 over 250 ms, sampled each ms.
+    double furthest(Simulation snap) {
+      var furthest = 0.0;
+      for (var ms = 0; ms <= 250; ms++) {
+        furthest = math.max(furthest, snap.x(ms / 1000));
+      }
+      return furthest;
+    }
+
+    test('a full flip is an eased 250 ms turn that never overshoots', () {
+      final snap = motion.snap(from: 0, to: 1);
+
+      expect(snap.isDone(0.24), isFalse);
+      expect(snap.isDone(0.25), isTrue);
+      expect(snap.x(0.25), 1);
+      expect(furthest(snap), 1);
+      // Eased: slow to start, half-way at half-time.
+      expect(snap.x(0.025), lessThan(0.05));
+      expect(snap.x(0.125), closeTo(0.5, 0.01));
+    });
+
+    test('a fling does not push the turn past its face', () {
+      final snap = motion.snap(from: 0.4, to: 1, velocity: 6);
+
+      expect(furthest(snap), 1);
+    });
+
+    test('springs back without passing rest', () {
+      final snap = motion.snap(from: 0.25, to: 0);
+      var nearest = 1.0;
+      for (var ms = 0; ms <= 250; ms++) {
+        nearest = math.min(nearest, snap.x(ms / 1000));
+      }
+
+      expect(nearest, 0);
+      expect(snap.isDone(0.25), isTrue);
+    });
+
+    test('neither squashes nor hops', () {
+      expect(motion.squash, 0);
+      expect(motion.squashDuration, Duration.zero);
+      expect(motion.hop, 0);
     });
   });
 }
