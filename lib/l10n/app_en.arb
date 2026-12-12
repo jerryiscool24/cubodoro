@@ -7,5 +7,45 @@
   "clockFace": "Clock",
   "@clockFace": {
     "description": "Placeholder label on the cube's Clock face, until it shows the time."
+  },
+  "timerStarting": "starting",
+  "@timerStarting": {
+    "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."
+  },
+  "timerPaused": "paused",
+  "@timerPaused": {
+    "description": "Shown above a duration face's digits while its session is paused; tapping the face resumes it."
+  },
+  "timerPauseAction": "Pause timer",
+  "@timerPauseAction": {
+    "description": "Screen-reader label for tapping the cube while a session runs, which pauses it."
+  },
+  "timerResumeAction": "Resume timer",
+  "@timerResumeAction": {
+    "description": "Screen-reader label for tapping the cube while a session is paused, which resumes it."
+  },
+  "notificationChannelName": "Session end",
+  "@notificationChannelName": {
+    "description": "Name of the Android notification channel for session-end notifications, shown in system settings."
+  },
+  "notificationChannelDescription": "Tells you when a focus session or break is over.",
+  "@notificationChannelDescription": {
+    "description": "Description of the Android session-end notification channel, shown in system settings."
+  },
+  "notificationFocusOverTitle": "Focus session over",
+  "@notificationFocusOverTitle": {
+    "description": "Title of the notification posted when a focus session ends."
+  },
+  "notificationFocusOverBody": "Time for a break.",
+  "@notificationFocusOverBody": {
+    "description": "Body of the notification posted when a focus session ends."
+  },
+  "notificationBreakOverTitle": "Break over",
+  "@notificationBreakOverTitle": {
+    "description": "Title of the notification posted when a break ends."
+  },
+  "notificationBreakOverBody": "Time to focus.",
+  "@notificationBreakOverBody": {
+    "description": "Body of the notification posted when a break ends."
   }
 }

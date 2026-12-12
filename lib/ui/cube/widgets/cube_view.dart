@@ -1,18 +1,19 @@
-import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/cube/widgets/cube_face.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_geometry.dart';
-import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// The one screen of the app: the cube, sized to the screen.
 ///
-/// Forwards swipes to [CubeViewModel] and draws what it exposes.
+/// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
+/// A tap pauses or resumes the running face.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
   const new({super.key});
@@ -20,7 +21,7 @@ class CubeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<CubeViewModel>();
-    return Scaffold(
+    final screen = Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -34,12 +35,84 @@ class CubeView extends StatelessWidget {
                       PanGestureRecognizer.new,
                       (pan) => _configureDrag(pan, viewModel, size),
                     ),
+                TapGestureRecognizer:
+                    GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                      TapGestureRecognizer.new,
+                      (tap) => tap.onTap = viewModel.togglePause,
+                    ),
               },
-              child: Center(child: _Cube(size: size)),
+              child: _PauseSemantics(
+                child: Center(child: _Cube(size: size)),
+              ),
             );
           },
         ),
       ),
+    );
+    return _ForwardLifecycle(viewModel: viewModel, child: screen);
+  }
+}
+
+/// Tells [viewModel] each time the app's lifecycle state changes, so it
+/// can stop ticking in the background and catch up on resume.
+class _ForwardLifecycle extends StatefulWidget {
+  const new({required this.viewModel, required this.child});
+
+  final CubeViewModel viewModel;
+  final Widget child;
+
+  @override
+  State<_ForwardLifecycle> createState() => _ForwardLifecycleState();
+}
+
+class _ForwardLifecycleState extends State<_ForwardLifecycle> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onStateChange: (state) => widget.viewModel.appLifecycleChanged(state),
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Tells a screen reader that tapping [child] pauses or resumes the timed
+/// face, while a session runs or is paused; otherwise adds nothing.
+class _PauseSemantics extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<CubeViewModel>();
+    final strings = AppLocalizations.of(context);
+    final label = context.select<CubeViewModel, String?>(
+      (viewModel) => switch (viewModel.timer) {
+        TimerRunning() => strings.timerPauseAction,
+        TimerPaused() => strings.timerResumeAction,
+        TimerIdle() || TimerArming() || TimerFinished() => null,
+      },
+    );
+    if (label == null) return child;
+    return Semantics(
+      container: true,
+      // The faces keep their own nodes, so the label stays just the action.
+      explicitChildNodes: true,
+      button: true,
+      label: label,
+      onTap: viewModel.togglePause,
+      child: child,
     );
   }
 }
@@ -100,7 +173,7 @@ class _CubeState extends State<_Cube> {
   Widget _faceFor(FaceSlot slot) => _faces.putIfAbsent(
     slot,
     () => RepaintBoundary(
-      child: _Face(slot: slot, size: widget.size),
+      child: CubeFace(slot: slot, size: widget.size),
     ),
   );
 
@@ -181,29 +254,4 @@ class _Shade extends StatelessWidget {
           ),
     child: child,
   );
-}
-
-/// The face in [slot]: the Clock face or a duration face.
-///
-/// Rebuilds only when its own face or upright turn changes, not on every
-/// frame the cube moves.
-class _Face extends StatelessWidget {
-  const new({required this.slot, required this.size});
-
-  final FaceSlot slot;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final (face, quarterTurns) = context.select<CubeViewModel, (Face?, int)>(
-      (viewModel) =>
-          (viewModel.faceIn(slot), viewModel.uprightQuarterTurns(slot)),
-    );
-    return FaceWidget(
-      label: face?.label ?? AppLocalizations.of(context).clockFace,
-      size: size,
-      ringColor: face == null ? null : Color(face.ringColor),
-      quarterTurns: quarterTurns,
-    );
-  }
 }

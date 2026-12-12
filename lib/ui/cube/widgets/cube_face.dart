@@ -1,0 +1,133 @@
+import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/timer/timer_state.dart';
+import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+/// The face of the cube in [slot], as [CubeViewModel] has it: the Clock
+/// face or a duration face, showing the timer if it is the timed face.
+///
+/// Rebuilds only when its own face, upright turn or timer state changes,
+/// not on every frame the cube moves. While its face is timed, the ring
+/// follows [CubeViewModel.ringLit] by repainting alone, and the digits
+/// rebuild only when [CubeViewModel.remaining] ticks over a second.
+class CubeFace extends StatelessWidget {
+  /// Creates the face in [slot] for a cube of edge [size].
+  const new({required this.slot, required this.size, super.key});
+
+  /// Which side of the cube this is.
+  final FaceSlot slot;
+
+  /// The cube's edge in logical px.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (face, quarterTurns, timer) = context
+        .select<CubeViewModel, (Face?, int, TimerState?)>(
+          (viewModel) => (
+            viewModel.faceIn(slot),
+            viewModel.uprightQuarterTurns(slot),
+            viewModel.timer.face?.slot == slot ? viewModel.timer : null,
+          ),
+        );
+    if (face == null) {
+      return FaceWidget(
+        label: AppLocalizations.of(context).clockFace,
+        size: size,
+        quarterTurns: quarterTurns,
+      );
+    }
+    if (timer == null || timer is TimerIdle) {
+      return _DurationFace(
+        face: face,
+        size: size,
+        quarterTurns: quarterTurns,
+        time: face.duration,
+      );
+    }
+    return _TimedFace(
+      face: face,
+      size: size,
+      quarterTurns: quarterTurns,
+      timer: timer,
+    );
+  }
+}
+
+/// A duration [face] that [timer] is about: arming, running, paused or
+/// finished.
+class _TimedFace extends StatelessWidget {
+  const new({
+    required this.face,
+    required this.size,
+    required this.quarterTurns,
+    required this.timer,
+  });
+
+  final Face face;
+  final double size;
+  final int quarterTurns;
+  final TimerState timer;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<CubeViewModel>();
+    final strings = AppLocalizations.of(context);
+    final (status, lit) = switch (timer) {
+      TimerArming() => (strings.timerStarting, true),
+      TimerRunning() => (null, true),
+      TimerPaused() => (strings.timerPaused, true),
+      TimerIdle() || TimerFinished() => (null, false),
+    };
+    return ValueListenableBuilder<Duration>(
+      valueListenable: viewModel.remaining,
+      builder: (context, remaining, _) => _DurationFace(
+        face: face,
+        size: size,
+        quarterTurns: quarterTurns,
+        time: remaining,
+        ringLit: lit ? viewModel.ringLit : null,
+        status: status,
+        paused: timer is TimerPaused,
+      ),
+    );
+  }
+}
+
+/// [face] drawn as a [FaceWidget] showing [time].
+class _DurationFace extends StatelessWidget {
+  const new({
+    required this.face,
+    required this.size,
+    required this.quarterTurns,
+    required this.time,
+    this.ringLit,
+    this.status,
+    this.paused = false,
+  });
+
+  final Face face;
+  final double size;
+  final int quarterTurns;
+  final Duration time;
+  final ValueListenable<double>? ringLit;
+  final String? status;
+  final bool paused;
+
+  @override
+  Widget build(BuildContext context) => FaceWidget(
+    label: face.label,
+    size: size,
+    ringColor: Color(face.ringColor),
+    time: time,
+    ringLit: ringLit,
+    status: status,
+    paused: paused,
+    quarterTurns: quarterTurns,
+  );
+}

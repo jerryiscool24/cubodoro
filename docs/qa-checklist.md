@@ -52,6 +52,7 @@ _Checks added in M1 (The cube) and M2 (The timer)._
 
 - [ ] A light haptic tick on every landing
 - [ ] Session finish vibration is felt with the app open
+- [ ] Focus-over (three long buzzes) and break-over (two quick taps) are easy to tell apart by feel
 - [ ] No haptics when the device's system haptics are off
 
 ## Chime
@@ -64,13 +65,44 @@ _Checks added in M2 (The timer)._
 
 ## Notifications
 
-_Checks added in M2 (The timer)._
+_Checks added in M2 (The timer), ticket #18. Start from a fresh install (uninstall first) so the
+permission prompts appear. Tip: edit nothing; use the 5-minute face to keep runs short._
 
-- [ ] Permission is requested on the first session start, not at launch
-- [ ] A notification arrives on time when the app is backgrounded or the phone is locked
+1. Launch the app and wait on the Clock face: no permission prompt appears.
+2. Flip to the 5-minute face and let it arm: the notification prompt appears as the countdown
+   starts. Allow it. On Android 12+ without exact-alarm access, the "Alarms & reminders" settings
+   page opens once; allow it for the exact run, deny it for the inexact run below.
+3. Lock the phone and wait for the end: the "Break over" notification arrives at the end,
+   with the phone still locked.
+4. Repeat with the app in the background (home screen, another app open) instead of locked.
+5. Start a session, unlock and return before the end: remaining time matches (within 1 s).
+6. Start a session, pause it by tapping, lock the phone past its original end: no notification.
+   Resume it, lock again: the notification arrives at the new end.
+7. Start a session and flip to the Clock face, then wait past its end: no notification.
+8. Start a session, swipe the app away (kill it), relaunch before the end: no notification fires
+   at the old end (it is cancelled on launch).
+9. Relaunch and start a session: no permission prompt appears again.
+10. Flip to a face and lock the phone within 1.5 s, while it is still arming: the notification
+    still arrives at the end.
+11. Android 12+: start a first session with exact alarms denied, allow them in Settings, return to
+    the app: the notification now arrives on time.
+12. Start a session, then restart the phone: no notification arrives for that session.
+
+- [ ] Permission is requested on the first session start, not at launch, and only once
+- [ ] iOS: notification arrives on time with the phone locked
+- [ ] Android: notification arrives on time with the phone locked
+- [ ] Notification arrives on time with the app backgrounded (iOS and Android)
 - [ ] Remaining time is correct (within 1 s) after returning to the app
-- [ ] Android 12+: works with and without the exact-alarm permission
+- [ ] Android 12+: on time with the exact-alarm permission; arrives (possibly a little late)
+      without it
+- [ ] Pausing cancels the pending notification; resuming reschedules it at the new end
 - [ ] Stopping a session cancels its pending notification
+- [ ] A notification scheduled before the app was killed is cancelled on the next launch
+- [ ] A session ending with the app open chimes and vibrates, with no duplicate notification sound
+- [ ] iOS: a session ending with the app open shows no banner
+- [ ] Locking the phone while a face is still arming still delivers the end notification
+- [ ] Android 12+: allowing exact alarms after the first start makes the running session exact on return
+- [ ] Restarting the phone mid-session leaves no notification for that session
 
 ## Reduce Motion
 
@@ -87,4 +119,5 @@ _Checks added as UI lands (M1 onwards). Test with VoiceOver and TalkBack._
 - [ ] Each face reads its label, e.g. "25 minute focus, 24 minutes 13 seconds left"
 - [ ] Flip actions are available as custom actions
 - [ ] Every interactive element has a label and a tap target of at least 48x48
+- [ ] The running face reads "Pause timer" and the paused face "Resume timer", and activating it works
 - [ ] Colour is never the only signal

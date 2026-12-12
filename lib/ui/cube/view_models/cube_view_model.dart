@@ -2,13 +2,20 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/services/alerts.dart';
+import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
+import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/timer/session.dart';
+import 'package:cubodoro/domain/timer/timer_state.dart';
+import 'package:cubodoro/ui/cube/cube_drag.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
+import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -24,21 +31,34 @@ import 'package:flutter/scheduler.dart';
 /// to the next face or back to rest, then, on landing, squashes the cube
 /// ([squashScale]) and ticks the [Haptics]. Input is ignored until both
 /// finish ([acceptsInput]). How it all moves comes from [CubeMotion].
+///
+/// Landing on a duration face arms it, and flipping away from a timed face
+/// stops it: the timer itself ([timer], [ringLit], [remaining], [stopped])
+/// lives in a [TimerController] this view model owns and forwards.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces.
   new({
     required this._facesRepository,
     required this._haptics,
+    required Clock clock,
+    required Notifications notifications,
+    required Alerts alerts,
     this._motion = CubeMotion.standard,
-  }) {
+  }) : _timer = TimerController(
+         clock: clock,
+         notifications: notifications,
+         alerts: alerts,
+       ) {
     _controller = AnimationController.unbounded(vsync: const _Vsync())
       ..addListener(_onTick);
+    _timer.addListener(notifyListeners);
     unawaited(_loadFaces());
   }
 
   final FacesRepository _facesRepository;
   final Haptics _haptics;
   final CubeMotion _motion;
+  final TimerController _timer;
   final _landed = StreamController<FaceSlot>.broadcast();
 
   /// Drives the snap (turn progress) and then the squash (0 to 1).
@@ -46,11 +66,10 @@ class CubeViewModel extends ChangeNotifier {
 
   CubeOrientation _orientation = CubeOrientation.initial;
   Map<FaceSlot, Face> _faces = Face.bySlot(Face.defaults);
-  double _cubeSize = 1;
-  Offset _travel = Offset.zero;
-  FlipAxis? _axis;
   CubeTurn _turn = CubeGestureRules.rest;
-  bool _dragging = false;
+
+  /// The drag in progress, or null when no finger is turning the cube.
+  CubeDrag? _drag;
   _Phase _phase = _Phase.idle;
   FlipDirection? _snapDirection;
   FlipAxis? _landedAxis;
@@ -69,8 +88,21 @@ class CubeViewModel extends ChangeNotifier {
   int uprightQuarterTurns(FaceSlot slot) =>
       _orientation.uprightQuarterTurns(slot);
 
+  /// Where the timer is ([TimerController.state]).
+  TimerState get timer => _timer.state;
+
+  /// How much of the timed face's ring is lit ([TimerController.ringLit]).
+  ValueListenable<double> get ringLit => _timer.ringLit;
+
+  /// The time to show on the timed face ([TimerController.remaining]).
+  ValueListenable<Duration> get remaining => _timer.remaining;
+
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _landed.stream;
+
+  /// Fires with each session stopped as incomplete when the cube landed on
+  /// another face ([TimerController.stopped]).
+  Stream<Session> get stopped => _timer.stopped;
 
   /// The way the drag in progress is turning the cube, or null before the
   /// finger has moved far enough to lock to an axis.
@@ -96,12 +128,13 @@ class CubeViewModel extends ChangeNotifier {
 
   /// A finger touched down on a cube of edge [cubeSize] logical px. Ignored,
   /// along with the rest of that drag, while the cube is snapping.
+  ///
+  /// Cancels an arm at once, so a swipe that lands after the arm would have
+  /// ended does not start a session on the face it leaves.
   void dragStart({required double cubeSize}) {
     if (!acceptsInput) return;
-    _dragging = true;
-    _cubeSize = cubeSize;
-    _travel = Offset.zero;
-    _axis = null;
+    _timer.cancelArm();
+    _drag = CubeDrag(cubeSize: cubeSize);
     _setTurn(CubeGestureRules.rest);
   }
 
@@ -111,24 +144,22 @@ class CubeViewModel extends ChangeNotifier {
   /// where it touched down, the drag locks to the dominant axis and the cube
   /// turns with the finger along it; movement across that axis is ignored.
   void dragUpdate(Offset delta) {
-    if (!_dragging) return;
-    _travel += delta;
-    _axis ??= CubeGestureRules.lockAxis(_travel);
-    _setTurn(CubeGestureRules.turnFor(_axis, _travel, cubeSize: _cubeSize));
+    if (_drag case final drag?) _setTurn(drag.moveBy(delta));
   }
 
   /// The finger lifted, moving at [velocity] logical px per second: flips
   /// if the drag passed [CubeGestureRules.flipProgress] or was flung toward
   /// its direction, otherwise springs back to rest.
   void dragEnd(Offset velocity) {
-    if (!_dragging) return;
-    _dragging = false;
+    final drag = _drag;
+    if (drag == null) return;
+    _drag = null;
     final turn = _turn;
-    final axis = _axis;
-    _axis = null;
+    final axis = drag.axis;
     final direction = turn.direction;
     if (axis == null || direction == null) {
       _setTurn(CubeGestureRules.rest);
+      _timer.restoreArm();
       return;
     }
     final speed = direction.towards(CubeGestureRules.alongAxis(axis, velocity));
@@ -141,7 +172,7 @@ class CubeViewModel extends ChangeNotifier {
         direction,
         from: turn.progress,
         to: flips ? 1 : 0,
-        velocity: CubeGestureRules.snapVelocity(speed, cubeSize: _cubeSize),
+        velocity: CubeGestureRules.snapVelocity(speed, cubeSize: drag.cubeSize),
       ),
     );
   }
@@ -149,18 +180,28 @@ class CubeViewModel extends ChangeNotifier {
   /// The drag was taken over by another gesture or the system: the cube
   /// returns to rest without flipping.
   void dragCancel() {
-    if (!_dragging) return;
-    _dragging = false;
-    _axis = null;
+    if (_drag == null) return;
+    _drag = null;
     _setTurn(CubeGestureRules.rest);
+    _timer.restoreArm();
   }
 
   /// Snaps the cube a quarter-turn in [direction] and lands on the new face,
   /// as a released swipe would. Ignored while the cube is snapping.
   void flip(FlipDirection direction) {
-    if (!acceptsInput || _dragging) return;
+    if (!acceptsInput || _drag != null) return;
+    _timer.cancelArm();
     unawaited(_snap(direction, from: 0, to: 1));
   }
+
+  /// The running face was tapped: pauses a running session, or resumes a
+  /// paused one with the time it had left. Does nothing otherwise.
+  void togglePause() => _timer.togglePause();
+
+  /// The app moved to lifecycle [state]: the timer stops ticking in the
+  /// background and catches up with the clock on resume.
+  void appLifecycleChanged(AppLifecycleState state) =>
+      _timer.appLifecycleChanged(state);
 
   /// Springs the turn toward [direction] from [from] to [to] (0 rest, 1 the
   /// next face) starting at [velocity] quarter-turns per second; on reaching
@@ -178,7 +219,10 @@ class CubeViewModel extends ChangeNotifier {
       await _controller
           .animateWith(_motion.snap(from: from, to: to, velocity: velocity))
           .orCancel;
-      if (to == 0) return;
+      if (to == 0) {
+        _timer.restoreArm();
+        return;
+      }
       _land(direction);
       _phase = _Phase.squashing;
       _controller.value = 0;
@@ -213,6 +257,8 @@ class CubeViewModel extends ChangeNotifier {
     notifyListeners();
     _landed.add(activeFace);
     unawaited(_haptics.lightTick());
+    // Arms the face landed on, stopping whatever was timed on the last.
+    _timer.arm(faceIn(activeFace));
   }
 
   void _setTurn(CubeTurn turn) {
@@ -225,6 +271,7 @@ class CubeViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _controller.dispose();
+    _timer.dispose();
     unawaited(_landed.close());
     super.dispose();
   }

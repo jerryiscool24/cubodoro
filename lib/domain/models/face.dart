@@ -77,6 +77,9 @@ final class Face {
   /// Whether the face times focus or a break.
   final FaceKind kind;
 
+  /// The session length.
+  Duration get duration => Duration(minutes: minutes);
+
   /// A copy of this face with the given fields replaced.
   Face copyWith({
     FaceSlot? slot,

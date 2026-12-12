@@ -1,5 +1,7 @@
+import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
+import 'package:cubodoro/data/services/notifications.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +17,17 @@ class MockClock extends Mock implements Clock;
 ///
 /// Prefer `FakeHaptics` when a test only needs to count ticks.
 class MockHaptics extends Mock implements Haptics;
+
+/// A mocktail [Notifications], for tests that need to stub failures.
+///
+/// Prefer `FakeNotifications` when a test only needs to see what was
+/// scheduled.
+class MockNotifications extends Mock implements Notifications;
+
+/// A mocktail [Alerts], for tests that need to stub failures.
+///
+/// Prefer `FakeAlerts` when a test only needs to see what played.
+class MockAlerts extends Mock implements Alerts;
 
 /// A mocktail [SharedPreferencesAsync], so tests never touch the platform.
 ///

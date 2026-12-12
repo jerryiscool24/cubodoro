@@ -31,17 +31,68 @@ abstract final class AppTheme {
   /// Corner radius of a cube face, as a fraction of the cube's edge.
   static const double faceCornerFraction = 0.08;
 
-  /// Width of a duration face's ring outline, as a fraction of the cube's
-  /// edge.
-  static const double faceRingFraction = 0.02;
+  /// How far the Clock face's label keeps in from every edge, as a fraction
+  /// of the cube's edge: well past the rounded corner.
+  static const double faceLabelInsetFraction = 0.1;
 
-  /// How far a face's label keeps in from every edge, as a fraction of the
-  /// cube's edge: past the rounded corner and the ring.
-  static const double faceLabelInsetFraction =
-      faceCornerFraction + faceRingFraction;
-
-  /// Height of a face's label, as a fraction of the cube's edge.
+  /// Height of the Clock face's label, as a fraction of the cube's edge.
   static const double faceLabelFraction = 0.28;
+
+  /// How far a duration face's segment ring keeps in from every edge, as a
+  /// fraction of the cube's edge.
+  static const double faceRingInsetFraction = 0.06;
+
+  /// The box a duration face's MM:SS digits fit in, as fractions of the
+  /// cube's edge. Narrow enough that its corners clear the ring.
+  static const double faceDigitsWidthFraction = 0.52;
+
+  /// See [faceDigitsWidthFraction].
+  static const double faceDigitsHeightFraction = 0.2;
+
+  /// Height of a duration face's label under its digits, as a fraction of
+  /// the cube's edge.
+  static const double faceCaptionFraction = 0.08;
+
+  /// The gap between a duration face's digits and its label, as a fraction
+  /// of the cube's edge.
+  static const double faceCaptionGapFraction = 0.03;
+
+  /// The weight of all text on a face.
+  static const FontWeight faceFontWeight = FontWeight.w600;
+
+  /// The small type of a duration face's label and status, on a cube of
+  /// edge [size].
+  static TextStyle faceCaptionStyle(ColorScheme scheme, double size) =>
+      TextStyle(
+        fontSize: size * faceCaptionFraction,
+        fontWeight: faceFontWeight,
+        color: scheme.onSurfaceVariant,
+      );
+
+  /// Opacity of a seven-segment digit's unlit segments, drawn in the text
+  /// colour so the faint "8" behind every digit suits light and dark.
+  static const double segmentOffOpacity = 0.08;
+
+  /// Opacity of a ring segment that is not lit, drawn in the face's colour.
+  static const double ringTrackOpacity = 0.25;
+
+  /// Colour of lit seven-segment digits in [scheme].
+  static Color digitColor(ColorScheme scheme) => scheme.onSurface;
+
+  /// How opaque a paused face's digits are, so they read as held.
+  static const double pausedDigitsOpacity = 0.45;
+
+  /// A paused face's lit digit segments.
+  static Color pausedDigitColor(ColorScheme scheme) =>
+      digitColor(scheme).withValues(alpha: pausedDigitsOpacity);
+
+  /// Colour of unlit seven-segment digit segments in [scheme].
+  static Color digitOffColor(ColorScheme scheme) =>
+      scheme.onSurface.withValues(alpha: segmentOffOpacity);
+
+  /// Colour of a ring segment in [ringColor] that is not lit.
+  static Color ringTrackColor(Color ringColor) =>
+      ringColor.withValues(alpha: ringTrackOpacity);
 
   /// The corner radius of a cube face of edge [size].
   static BorderRadius faceRadius(double size) =>

@@ -39,6 +39,10 @@ void main() {
     });
   });
 
+  test('duration is its length in minutes', () {
+    expect(Face.defaults[2].duration, const Duration(minutes: 25));
+  });
+
   test('copyWith changes only the given fields', () {
     const face = Face(
       slot: FaceSlot.third,

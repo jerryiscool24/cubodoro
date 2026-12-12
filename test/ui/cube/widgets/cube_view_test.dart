@@ -7,32 +7,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/helpers.dart';
-
-/// The label each face shows: the Clock face, then the default durations.
-const _clock = 'Clock';
-const List<String> _allLabels = [_clock, '5', '15', '25', '45', '60'];
+import 'cube_view_finders.dart';
 
 void main() {
-  Future<void> swipe(WidgetTester tester, Offset by) async {
-    await tester.drag(find.byType(CubeView), by);
-    await tester.pumpAndSettle();
-  }
-
-  /// Fails unless [label] is the only face label on screen.
-  void expectFrontFace(String label) {
-    for (final other in _allLabels) {
-      expect(
-        find.text(other),
-        other == label ? findsOneWidget : findsNothing,
-        reason: 'front face should be "$label"',
-      );
-    }
-  }
-
   testWidgets('a fresh install shows the Clock face first', (tester) async {
     await tester.pumpApp(clock: FakeClock(testNow));
 
-    expectFrontFace(_clock);
+    expectFrontFace(clockLabel);
   });
 
   testWidgets('swiping flips the cube to a new front face', (tester) async {
@@ -45,7 +26,18 @@ void main() {
     expectFrontFace('5');
 
     await swipe(tester, const Offset(0, 120));
-    expectFrontFace(_clock);
+    expectFrontFace(clockLabel);
+  });
+
+  testWidgets('a landed duration face shows its length in digits', (
+    tester,
+  ) async {
+    await tester.pumpApp(clock: FakeClock(testNow));
+
+    await swipe(tester, const Offset(0, -120));
+    await swipe(tester, const Offset(-120, 0));
+
+    expect(digitsOn(tester, '5'), '05:00');
   });
 
   testWidgets('a tiny drag does not flip the cube', (tester) async {
@@ -53,7 +45,7 @@ void main() {
 
     await swipe(tester, const Offset(0, -6));
 
-    expectFrontFace(_clock);
+    expectFrontFace(clockLabel);
   });
 
   testWidgets('every landed face reads upright on screen', (tester) async {
@@ -72,7 +64,7 @@ void main() {
 
     for (final (index, by) in swipes.indexed) {
       await swipe(tester, by);
-      final label = _allLabels.singleWhere(
+      final label = allFaceLabels.singleWhere(
         (text) => find.text(text).evaluate().isNotEmpty,
       );
       // Upright text has its own top-left corner up and to the left of its
@@ -97,14 +89,14 @@ void main() {
       tester,
     ) async {
       await tester.pumpApp(clock: FakeClock(testNow));
-      final before = tester.getCenter(find.text(_clock));
+      final before = tester.getCenter(find.text(clockLabel));
 
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(CubeView)),
       );
       await gesture.moveBy(const Offset(14, 0));
       await tester.pump();
-      final turned = tester.getCenter(find.text(_clock));
+      final turned = tester.getCenter(find.text(clockLabel));
 
       expect(turned.dx - before.dx, greaterThan(8), reason: 'swings right');
       expect(find.text('15'), findsOneWidget, reason: 'left face turns in');
@@ -112,12 +104,12 @@ void main() {
       await gesture.moveBy(const Offset(40, 0));
       await tester.pump();
       expect(
-        tester.getCenter(find.text(_clock)).dx,
+        tester.getCenter(find.text(clockLabel)).dx,
         greaterThan(turned.dx + 30),
         reason: 'keeps tracking the finger',
       );
       await gesture.up();
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
     });
 
     testWidgets('turns from 12 px even when a long-press competes', (
@@ -134,12 +126,14 @@ void main() {
               clock: FakeClock(testNow),
               haptics: FakeHaptics(),
               prefs: emptyPrefs(),
+              notifications: FakeNotifications(),
+              alerts: FakeAlerts(),
             ),
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      final before = tester.getCenter(find.text(_clock));
+      await tester.pumpUntilCubeRests();
+      final before = tester.getCenter(find.text(clockLabel));
 
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(CubeView)),
@@ -147,9 +141,12 @@ void main() {
       await gesture.moveBy(const Offset(14, 0));
       await tester.pump();
 
-      expect(tester.getCenter(find.text(_clock)).dx, greaterThan(before.dx));
+      expect(
+        tester.getCenter(find.text(clockLabel)).dx,
+        greaterThan(before.dx),
+      );
       await gesture.up();
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
     });
 
     testWidgets('a slow drag past 30% of a quarter-turn flips', (tester) async {
@@ -160,7 +157,7 @@ void main() {
         const Offset(140, 0),
         const Duration(seconds: 2),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace('15');
     });
@@ -173,16 +170,16 @@ void main() {
         const Offset(0, -90),
         const Duration(seconds: 2),
       );
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
-      expectFrontFace(_clock);
+      expectFrontFace(clockLabel);
     });
 
     testWidgets('a short fast fling flips', (tester) async {
       await tester.pumpApp(clock: FakeClock(testNow));
 
       await tester.fling(find.byType(CubeView), const Offset(0, -40), 1500);
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace('25');
     });
@@ -211,11 +208,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
         final label = find.text('25');
         if (label.evaluate().isNotEmpty &&
-            find.text(_clock).evaluate().isEmpty) {
+            find.text(clockLabel).evaluate().isEmpty) {
           shortest = math.min(shortest, tester.getRect(label).height);
         }
       }
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
       final rest = tester.getRect(find.text('25')).height;
 
       expect(shortest, lessThan(rest * 0.97));
@@ -227,7 +224,7 @@ void main() {
       await tester.drag(find.byType(CubeView), const Offset(0, -120));
       await tester.pump(const Duration(milliseconds: 50));
       await tester.drag(find.byType(CubeView), const Offset(-120, 0));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilCubeRests();
 
       expectFrontFace('25');
     });
