@@ -164,6 +164,26 @@
   "@settingsMoreRounds": {
     "description": "Tooltip of the settings button that raises the daily goal by one round."
   },
+  "settingsData": "Data",
+  "@settingsData": {
+    "description": "Heading of the settings section about the user's data: export and where it is kept."
+  },
+  "settingsExport": "Export",
+  "@settingsExport": {
+    "description": "Settings button that saves all the app's data to one file through the system share sheet."
+  },
+  "settingsExportDetail": "Save all your data to a file",
+  "@settingsExportDetail": {
+    "description": "Explanation under the Export button in settings."
+  },
+  "settingsExportFailed": "Couldn't export your data",
+  "@settingsExportFailed": {
+    "description": "Message shown when the export file could not be written or handed to the share sheet."
+  },
+  "settingsDataOnDevice": "Deleting the app deletes your data",
+  "@settingsDataOnDevice": {
+    "description": "Note in the settings Data section: data lives only on this device, so the user should export before deleting the app."
+  },
   "faceSemanticsParts": "{first}, {rest}",
   "@faceSemanticsParts": {
     "description": "Joins two parts of what a screen reader says about the front face, such as '25 minute focus' and '24 minutes 13 seconds left'.",
