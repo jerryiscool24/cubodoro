@@ -20,7 +20,3 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Versions mat
 - Minimum iOS version is 15 instead of the PRD's original 13, because Flutter 3.50.2 cannot
   target iOS 13 or 14.
 
-### Known issues
-
-- The Linux golden `test/ui/cube/widgets/goldens/cube_view.png` is not committed yet. It must be
-  generated on Linux (see "Tests" in `CONTRIBUTING.md`) before CI's golden test can pass.
