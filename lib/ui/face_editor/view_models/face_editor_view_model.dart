@@ -5,6 +5,10 @@ import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_problem.dart';
 import 'package:flutter/foundation.dart';
 
+/// Makes a [FaceEditorViewModel] for [face]; wired in
+/// `config/dependencies.dart`, so widgets never see the repository.
+typedef CreateFaceEditor = FaceEditorViewModel Function(Face face);
+
 /// The face editor's state: a [draft] of one duration face, edited field by
 /// field and stored through [FacesRepository] on [save].
 ///

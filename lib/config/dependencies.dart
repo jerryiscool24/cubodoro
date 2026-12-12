@@ -10,6 +10,7 @@ import 'package:cubodoro/data/services/system_clock.dart';
 import 'package:cubodoro/data/services/system_haptics.dart';
 import 'package:cubodoro/data/services/system_notifications.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,6 +57,13 @@ List<SingleChildWidget> buildProviders({
         prefs: context.read<SharedPreferencesAsync>(),
         clock: context.read<Clock>(),
       ),
+    ),
+    Provider<CreateFaceEditor>(
+      create: (context) {
+        final faces = context.read<FacesRepository>();
+        return (face) =>
+            FaceEditorViewModel(face: face, facesRepository: faces);
+      },
     ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(

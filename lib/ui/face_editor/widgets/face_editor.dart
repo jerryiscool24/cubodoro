@@ -1,4 +1,3 @@
-import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_problem.dart';
@@ -35,10 +34,7 @@ class FaceEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       ChangeNotifierProvider<FaceEditorViewModel>(
-        create: (context) => FaceEditorViewModel(
-          face: face,
-          facesRepository: context.read<FacesRepository>(),
-        ),
+        create: (context) => context.read<CreateFaceEditor>()(face),
         child: Material(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: AppTheme.faceRadius(size),
