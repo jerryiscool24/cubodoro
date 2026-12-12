@@ -1,3 +1,4 @@
+import 'package:cubodoro/data/repositories/face_save_result.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';

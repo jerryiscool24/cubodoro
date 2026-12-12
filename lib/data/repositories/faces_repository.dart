@@ -1,8 +1,8 @@
 import 'dart:convert';
 
+import 'package:cubodoro/data/repositories/face_save_result.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
-import 'package:cubodoro/domain/models/face_problem.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,38 +63,6 @@ class FacesRepository {
       return FaceSaveFailed(error);
     }
   }
-}
-
-/// What [FacesRepository.saveFace] came to.
-sealed class FaceSaveResult {
-  const new();
-}
-
-/// The face was stored.
-final class FaceSaved extends FaceSaveResult {
-  /// Creates the result for a stored [face].
-  const new(this.face);
-
-  /// The face as stored.
-  final Face face;
-}
-
-/// The face was not stored because of its [problems].
-final class FaceRejected extends FaceSaveResult {
-  /// Creates the result for a face with [problems].
-  const new(this.problems);
-
-  /// What is wrong with the face; never empty.
-  final Set<FaceProblem> problems;
-}
-
-/// The face was valid but storage failed with [error].
-final class FaceSaveFailed extends FaceSaveResult {
-  /// Creates the result for a storage failure.
-  const new(this.error);
-
-  /// What storage raised.
-  final Object error;
 }
 
 Map<String, Object> _encode(Face face) => {
