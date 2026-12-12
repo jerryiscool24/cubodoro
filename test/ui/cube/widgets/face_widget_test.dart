@@ -2,6 +2,7 @@ import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -166,6 +167,91 @@ void main() {
       expect(text.top, greaterThanOrEqualTo(digits.bottom));
       expect(text.center.dx, closeTo(ring.center.dx, 0.5));
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('a timed duration face', () {
+    late ValueNotifier<double> lit;
+
+    setUp(() => lit = ValueNotifier<double>(0.25));
+    tearDown(() => lit.dispose());
+
+    FaceWidget timedFace({String? status}) => FaceWidget(
+      label: '25',
+      size: _size,
+      ringColor: _red,
+      time: const Duration(minutes: 25),
+      ringLit: lit,
+      status: status,
+    );
+
+    testWidgets('lights its ring as far as it is told', (tester) async {
+      await pumpFace(tester, timedFace());
+
+      expect(painterOf<SegmentRingPainter>(tester).lit, 0.25);
+    });
+
+    testWidgets('repaints the ring as it changes, without rebuilding', (
+      tester,
+    ) async {
+      await pumpFace(tester, timedFace());
+      final painter = painterOf<SegmentRingPainter>(tester);
+      final ring = tester.renderObject<RenderCustomPaint>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is SegmentRingPainter,
+        ),
+      );
+      var rebuilds = 0;
+      final face = tester.element(find.byType(FaceWidget));
+      debugOnRebuildDirtyWidget = (element, _) {
+        if (element == face) rebuilds++;
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+      lit.value = 0.5;
+      expect(ring.debugNeedsPaint, isTrue);
+      await tester.pump();
+
+      expect(painterOf<SegmentRingPainter>(tester), same(painter));
+      expect(painter.lit, 0.5);
+      expect(rebuilds, 0);
+    });
+
+    testWidgets('shows its status above the digits and keeps its label', (
+      tester,
+    ) async {
+      await pumpFace(tester, timedFace(status: 'starting'));
+
+      final status = tester.getRect(find.text('starting'));
+      final digits = tester.getRect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is SevenSegmentPainter,
+        ),
+      );
+      expect(status.bottom, lessThanOrEqualTo(digits.top));
+      expect(status.center.dx, closeTo(digits.center.dx, 0.5));
+      expect(find.text('25'), findsOneWidget);
+    });
+
+    testWidgets('fades its status out as the ring lights', (tester) async {
+      await pumpFace(tester, timedFace(status: 'starting'));
+      double opacity() => tester
+          .widget<Opacity>(
+            find.ancestor(
+              of: find.text('starting'),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .opacity;
+
+      expect(opacity(), 0.75);
+
+      lit.value = 1;
+      await tester.pump();
+
+      expect(opacity(), 0);
     });
   });
 }
