@@ -5,10 +5,10 @@ import 'package:flutter/physics.dart';
 /// rest), the squash-and-stretch when it lands, and the hop when a session
 /// finishes.
 ///
-/// Every snap, squash and hop parameter lives here, so a different profile (such
-/// as one for Reduce Motion) can be swapped in by giving the view model
-/// another [CubeMotion]. `AppTheme.cubeMotion` names the standard profile;
-/// this class is kept apart from `AppTheme` so the view model can
+/// Every snap, squash and hop parameter lives here, so a different profile
+/// (such as one for Reduce Motion) can be swapped in by giving the view
+/// model another [CubeMotion]. `AppTheme.cubeMotion` names the standard
+/// profile; this class is kept apart from `AppTheme` so the view model can
 /// read it without importing Material.
 @immutable
 final class CubeMotion {

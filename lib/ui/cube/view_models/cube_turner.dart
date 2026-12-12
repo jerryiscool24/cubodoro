@@ -107,9 +107,7 @@ class CubeTurner extends ChangeNotifier {
     _hopProgress.value = 0;
     try {
       _controller.value = 0;
-      await _controller
-          .animateTo(1, duration: _motion.finishDuration)
-          .orCancel;
+      await _controller.animateTo(1, duration: _motion.finishDuration).orCancel;
     } on TickerCanceled {
       return;
     } finally {

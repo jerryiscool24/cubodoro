@@ -25,6 +25,7 @@ void main() {
       expect(AppTheme.armDelay, const Duration(milliseconds: 1500));
       expect(AppTheme.countdownPulse, const Duration(milliseconds: 1200));
       expect(AppTheme.lastMinutePulse, const Duration(seconds: 1));
+      expect(AppTheme.lastMinute, const Duration(seconds: 60));
     });
 
     test('gestures', () {

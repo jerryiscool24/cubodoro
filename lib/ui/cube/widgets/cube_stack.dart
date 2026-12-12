@@ -59,6 +59,7 @@ class _CubeStackState extends State<CubeStack> {
     return RepaintBoundary(
       child: _Squash(
         scale: viewModel.squashScale,
+        lift: viewModel.hopHeight * size,
         child: SizedBox.square(
           dimension: size,
           child: Stack(
@@ -85,19 +86,25 @@ class _CubeStackState extends State<CubeStack> {
 }
 
 /// Squashes and stretches [child] about its centre by [scale] as the cube
-/// lands.
+/// lands, and lifts it [lift] logical px as it hops.
 ///
-/// Always in the tree, so the faces are not rebuilt when a landing starts or
-/// ends. At rest the scale is 1, which paints exactly as [child] alone.
+/// Always in the tree, so the faces are not rebuilt when a landing or hop
+/// starts or ends. At rest the scale is 1 and the lift 0, which paints
+/// exactly as [child] alone.
 class _Squash extends StatelessWidget {
-  const new({required this.scale, required this.child});
+  const new({required this.scale, required this.lift, required this.child});
 
   final ({double x, double y}) scale;
+  final double lift;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Transform.scale(scaleX: scale.x, scaleY: scale.y, child: child);
+  Widget build(BuildContext context) => Transform(
+    alignment: Alignment.center,
+    transform: Matrix4.translationValues(0, -lift, 0)
+      ..scaleByDouble(scale.x, scale.y, 1, 1),
+    child: child,
+  );
 }
 
 /// Darkens [child] by [shade] (0 clear, 1 black) so faces dim as they turn

@@ -3,6 +3,7 @@ import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -329,5 +330,97 @@ void main() {
       final digits = painterOf<SevenSegmentPainter>(tester).color;
       expect(digits.a, lessThan(scheme.onSurface.a));
     });
+  });
+
+  group('in the last minute of a countdown', () {
+    /// A 25-minute face counting down with [time] left, unless [paused].
+    FaceWidget lastMinute(
+      ValueListenable<double> lit,
+      Duration time, {
+      bool paused = false,
+    }) => FaceWidget(
+      label: '25',
+      size: _size,
+      ringColor: _red,
+      time: time,
+      ringLit: lit,
+      paused: paused,
+      countingDown: !paused,
+      lastMinute: true,
+    );
+
+    double digitsWidth(WidgetTester tester) => tester
+        .getRect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomPaint && widget.painter is SevenSegmentPainter,
+          ),
+        )
+        .width;
+
+    testWidgets('turns the ring warm', (tester) async {
+      final lit = ValueNotifier<double>(42 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(tester, lastMinute(lit, const Duration(seconds: 42)));
+
+      final ring = painterOf<SegmentRingPainter>(tester);
+      expect(ring.color, AppTheme.lastMinuteRingColor);
+      expect(ring.glowColor, AppTheme.lastMinuteGlowColor);
+    });
+
+    testWidgets('pulses its digits once each second', (tester) async {
+      final lit = ValueNotifier<double>(42 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(tester, lastMinute(lit, const Duration(seconds: 42)));
+      final rest = digitsWidth(tester);
+
+      await tester.pump(AppTheme.lastMinutePulse ~/ 2);
+      expect(digitsWidth(tester), greaterThan(rest * 1.03));
+      await tester.pump(AppTheme.lastMinutePulse ~/ 2);
+      expect(digitsWidth(tester), closeTo(rest, 0.01));
+
+      await pumpFace(tester, lastMinute(lit, const Duration(seconds: 41)));
+      await tester.pump(AppTheme.lastMinutePulse ~/ 2);
+      expect(digitsWidth(tester), greaterThan(rest * 1.03));
+    });
+
+    testWidgets('pulses nothing while paused', (tester) async {
+      final lit = ValueNotifier<double>(42 / 1500);
+      addTearDown(lit.dispose);
+      await pumpFace(
+        tester,
+        lastMinute(lit, const Duration(seconds: 42), paused: true),
+      );
+      final rest = digitsWidth(tester);
+
+      await tester.pump(AppTheme.lastMinutePulse ~/ 2);
+
+      expect(digitsWidth(tester), rest);
+      expect(painterOf<SegmentRingPainter>(tester).glow, isNull);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+  });
+
+  testWidgets('glows the ring with a 1.2 s pulse while counting down', (
+    tester,
+  ) async {
+    final lit = ValueNotifier<double>(0.5);
+    addTearDown(lit.dispose);
+    await pumpFace(
+      tester,
+      FaceWidget(
+        label: '25',
+        size: _size,
+        ringColor: _red,
+        time: const Duration(minutes: 12, seconds: 30),
+        ringLit: lit,
+        countingDown: true,
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(painterOf<SegmentRingPainter>(tester).glow, closeTo(0.25, 0.01));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(painterOf<SegmentRingPainter>(tester).glow, closeTo(0, 0.01));
   });
 }
