@@ -32,7 +32,9 @@ import 'package:flutter/scheduler.dart';
 /// at the session's end. Flipping away during the arm cancels it. While a
 /// face arms or runs, a ticker reads the [Clock] each frame to move the
 /// timer on and update [ringLit] and [remaining]; it never counts time
-/// itself.
+/// itself. In the background ([appLifecycleChanged]) that ticker stops;
+/// on resume the timer catches up with the [Clock]. Nothing about a session
+/// is persisted, so a cold start is always idle.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces.
   new({
@@ -75,6 +77,7 @@ class CubeViewModel extends ChangeNotifier {
   FlipDirection? _snapDirection;
   FlipAxis? _landedAxis;
   bool _disposed = false;
+  bool _inBackground = false;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
@@ -269,6 +272,25 @@ class CubeViewModel extends ChangeNotifier {
     }
   }
 
+  /// The app moved to lifecycle [state].
+  ///
+  /// Any state but [AppLifecycleState.resumed] puts the view model in the
+  /// background: the timer ticker stops, so nothing runs in the user's
+  /// pocket. On resume the timer is recomputed from the [Clock], finishing
+  /// a session whose end passed while away, and the ticker restarts if the
+  /// timer is still live.
+  void appLifecycleChanged(AppLifecycleState state) {
+    final background = state != AppLifecycleState.resumed;
+    if (background == _inBackground) return;
+    _inBackground = background;
+    if (background) {
+      _timerTicker.stop();
+    } else {
+      _syncTimer();
+      _updateTicker();
+    }
+  }
+
   /// Moves [timer] on to wherever the [Clock] says it is now: an arm that
   /// has run its course starts its session, and a session past its end
   /// finishes. Then brings [ringLit] and [remaining] up to date.
@@ -291,13 +313,20 @@ class CubeViewModel extends ChangeNotifier {
   void _setTimer(TimerState state, {DateTime? now}) {
     _timer = state;
     _showTimer(now ?? _clock.now());
-    final live = state is TimerArming || state is TimerRunning;
+    _updateTicker();
+    notifyListeners();
+  }
+
+  /// Runs the timer ticker only while [timer] is live and the app is in
+  /// the foreground.
+  void _updateTicker() {
+    final live =
+        !_inBackground && (_timer is TimerArming || _timer is TimerRunning);
     if (live && !_timerTicker.isActive) {
       _timerTicker.start();
     } else if (!live && _timerTicker.isActive) {
       _timerTicker.stop();
     }
-    notifyListeners();
   }
 
   /// Updates [ringLit] and [remaining] for [timer] at [now].

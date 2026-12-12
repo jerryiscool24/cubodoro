@@ -79,6 +79,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
 
+    /// Moves the app through lifecycle [states] in order, as the platform
+    /// would when it goes to or comes back from the background.
+    void goThrough(WidgetTester tester, List<AppLifecycleState> states) {
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    }
+
     SegmentRingPainter ring(WidgetTester tester) =>
         tester
                 .widget<CustomPaint>(
@@ -118,6 +124,30 @@ void main() {
       await elapse(tester, const Duration(minutes: 1, seconds: 15));
       expect(digitsOn(tester, '5'), '03:45');
       expect(ring(tester).lit, 0.75);
+    });
+
+    testWidgets('freezes in the background and catches up on resume', (
+      tester,
+    ) async {
+      await landOnFiveMinutes(tester);
+      await elapse(tester, const Duration(milliseconds: 1500));
+
+      goThrough(tester, const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      await elapse(tester, const Duration(minutes: 1));
+      expect(digitsOn(tester, '5'), '05:00');
+
+      goThrough(tester, const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await tester.pump();
+      expect(digitsOn(tester, '5'), '04:00');
+      expect(ring(tester).lit, 0.8);
     });
 
     testWidgets('flipping back to the Clock face cancels the arm', (

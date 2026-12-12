@@ -22,7 +22,7 @@ class CubeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<CubeViewModel>();
-    return Scaffold(
+    final screen = Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -43,7 +43,41 @@ class CubeView extends StatelessWidget {
         ),
       ),
     );
+    return _ForwardLifecycle(viewModel: viewModel, child: screen);
   }
+}
+
+/// Tells [viewModel] each time the app's lifecycle state changes, so it
+/// can stop ticking in the background and catch up on resume.
+class _ForwardLifecycle extends StatefulWidget {
+  const new({required this.viewModel, required this.child});
+
+  final CubeViewModel viewModel;
+  final Widget child;
+
+  @override
+  State<_ForwardLifecycle> createState() => _ForwardLifecycleState();
+}
+
+class _ForwardLifecycleState extends State<_ForwardLifecycle> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onStateChange: (state) => widget.viewModel.appLifecycleChanged(state),
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Wires [pan] to [viewModel] for a cube of edge [size].
