@@ -15,5 +15,29 @@
   "timerPaused": "paused",
   "@timerPaused": {
     "description": "Shown above a duration face's digits while its session is paused; tapping the face resumes it."
+  },
+  "notificationChannelName": "Session end",
+  "@notificationChannelName": {
+    "description": "Name of the Android notification channel for session-end notifications, shown in system settings."
+  },
+  "notificationChannelDescription": "Tells you when a focus session or break is over.",
+  "@notificationChannelDescription": {
+    "description": "Description of the Android session-end notification channel, shown in system settings."
+  },
+  "notificationFocusOverTitle": "Focus session over",
+  "@notificationFocusOverTitle": {
+    "description": "Title of the notification posted when a focus session ends."
+  },
+  "notificationFocusOverBody": "Time for a break.",
+  "@notificationFocusOverBody": {
+    "description": "Body of the notification posted when a focus session ends."
+  },
+  "notificationBreakOverTitle": "Break over",
+  "@notificationBreakOverTitle": {
+    "description": "Title of the notification posted when a break ends."
+  },
+  "notificationBreakOverBody": "Time to focus.",
+  "@notificationBreakOverBody": {
+    "description": "Body of the notification posted when a break ends."
   }
 }

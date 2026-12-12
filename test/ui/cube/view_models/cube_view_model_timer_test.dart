@@ -29,6 +29,8 @@ void main() {
       facesRepository: FacesRepository(prefs: emptyPrefs()),
       haptics: FakeHaptics(),
       clock: clock,
+      notifications: FakeNotifications(),
+      alerts: FakeAlerts(),
     );
   });
 
