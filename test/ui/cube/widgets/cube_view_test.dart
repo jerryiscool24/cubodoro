@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cubodoro/config/dependencies.dart';
 import 'package:cubodoro/ui/core/cubodoro_app.dart';
+import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
@@ -58,19 +59,81 @@ void main() {
     await swipe(tester, const Offset(0, -120));
     await swipe(tester, const Offset(-120, 0));
 
-    final digits = tester.widget<CustomPaint>(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('5'),
-          matching: find.byType(FaceWidget),
-        ),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is CustomPaint && widget.painter is SevenSegmentPainter,
-        ),
-      ),
-    );
-    expect((digits.painter! as SevenSegmentPainter).text, '05:00');
+    expect(digitsOn(tester, '5'), '05:00');
+  });
+
+  group('landing on a duration face', () {
+    late FakeClock clock;
+
+    /// Lands on the 5-minute face.
+    Future<void> landOnFiveMinutes(WidgetTester tester) async {
+      clock = FakeClock(testNow);
+      await tester.pumpApp(clock: clock);
+      await swipe(tester, const Offset(-120, 0));
+      expectFrontFace('5');
+    }
+
+    /// Moves the clock on by [duration] and draws a frame.
+    Future<void> elapse(WidgetTester tester, Duration duration) async {
+      clock.advance(duration);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    SegmentRingPainter ring(WidgetTester tester) =>
+        tester
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.ancestor(
+                      of: find.text('5'),
+                      matching: find.byType(FaceWidget),
+                    ),
+                    matching: find.byWidgetPredicate(
+                      (widget) =>
+                          widget is CustomPaint &&
+                          widget.painter is SegmentRingPainter,
+                    ),
+                  ),
+                )
+                .painter!
+            as SegmentRingPainter;
+
+    testWidgets('shows "starting" while the ring lights up', (tester) async {
+      await landOnFiveMinutes(tester);
+      expect(find.text('starting'), findsOneWidget);
+      expect(ring(tester).lit, 0);
+
+      await elapse(tester, const Duration(milliseconds: 750));
+
+      expect(ring(tester).lit, 0.5);
+    });
+
+    testWidgets('then counts down with a draining ring', (tester) async {
+      await landOnFiveMinutes(tester);
+
+      await elapse(tester, const Duration(milliseconds: 1500));
+      expect(find.text('starting'), findsNothing);
+      expect(digitsOn(tester, '5'), '05:00');
+      expect(ring(tester).lit, 1);
+
+      await elapse(tester, const Duration(minutes: 1, seconds: 15));
+      expect(digitsOn(tester, '5'), '03:45');
+      expect(ring(tester).lit, 0.75);
+    });
+
+    testWidgets('flipping back to the Clock face cancels the arm', (
+      tester,
+    ) async {
+      await landOnFiveMinutes(tester);
+      clock.advance(const Duration(milliseconds: 1400));
+
+      await swipe(tester, const Offset(120, 0));
+      await elapse(tester, const Duration(seconds: 2));
+
+      expectFrontFace(_clock);
+      expect(find.text('starting'), findsNothing);
+      await swipe(tester, const Offset(-120, 0));
+      expect(digitsOn(tester, '5'), '05:00');
+    });
   });
 
   testWidgets('a tiny drag does not flip the cube', (tester) async {
@@ -257,4 +320,21 @@ void main() {
       expectFrontFace('25');
     });
   });
+}
+
+/// The digits shown on the face labelled [label].
+String digitsOn(WidgetTester tester, String label) {
+  final digits = tester.widget<CustomPaint>(
+    find.descendant(
+      of: find.ancestor(
+        of: find.text(label),
+        matching: find.byType(FaceWidget),
+      ),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.painter is SevenSegmentPainter,
+      ),
+    ),
+  );
+  return (digits.painter! as SevenSegmentPainter).text;
 }

@@ -7,5 +7,9 @@
   "clockFace": "Clock",
   "@clockFace": {
     "description": "Placeholder label on the cube's Clock face, until it shows the time."
+  },
+  "timerStarting": "starting",
+  "@timerStarting": {
+    "description": "Shown above a duration face's digits while it arms, in the 1.5 s before its session starts."
   }
 }

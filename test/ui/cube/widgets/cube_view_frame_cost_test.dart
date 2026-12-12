@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
+import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter/rendering.dart';
@@ -121,6 +123,64 @@ void main() {
       );
     }
     await release(tester, gesture);
+  });
+
+  group('while a face counts down', () {
+    late FakeClock clock;
+
+    /// Lands on the 5-minute face and lets its arm complete.
+    Future<void> startFiveMinutes(WidgetTester tester) async {
+      clock = FakeClock(testNow);
+      await tester.pumpApp(clock: clock);
+      await tester.drag(find.byType(CubeView), const Offset(-120, 0));
+      await tester.pumpUntilCubeRests();
+      clock.advance(const Duration(milliseconds: 1500));
+      await tester.pump(_frame);
+    }
+
+    /// Runs [count] frames, moving the clock on with each.
+    Future<void> countdownFrames(WidgetTester tester, int count) async {
+      for (var i = 0; i < count; i++) {
+        clock.advance(_frame);
+        await tester.pump(_frame);
+      }
+    }
+
+    testWidgets('frames within one second rebuild no face', (tester) async {
+      await startFiveMinutes(tester);
+
+      final rebuilds = await countFaceRebuilds(
+        tester,
+        () => countdownFrames(tester, 30),
+      );
+
+      expect(rebuilds, 0);
+    });
+
+    testWidgets('each frame repaints the ring and nothing else on the face', (
+      tester,
+    ) async {
+      await startFiveMinutes(tester);
+      final paints = <Type, int>{};
+      final previous = debugOnProfilePaint;
+      debugOnProfilePaint = (renderObject) {
+        if (renderObject is RenderCustomPaint) {
+          final type = renderObject.painter.runtimeType;
+          paints[type] = (paints[type] ?? 0) + 1;
+        } else if (renderObject is RenderParagraph) {
+          paints[RenderParagraph] = (paints[RenderParagraph] ?? 0) + 1;
+        }
+      };
+      try {
+        await countdownFrames(tester, 30);
+      } finally {
+        debugOnProfilePaint = previous;
+      }
+
+      expect(paints[SegmentRingPainter], 30);
+      expect(paints[SevenSegmentPainter], isNull, reason: 'digits repainted');
+      expect(paints[RenderParagraph], isNull, reason: 'label repainted');
+    });
   });
 
   testWidgets('faces loaded after the cube is built still show', (
