@@ -203,6 +203,7 @@ class _Face extends StatelessWidget {
       label: face?.label ?? AppLocalizations.of(context).clockFace,
       size: size,
       ringColor: face == null ? null : Color(face.ringColor),
+      time: face == null ? null : Duration(minutes: face.minutes),
       quarterTurns: quarterTurns,
     );
   }
