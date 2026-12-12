@@ -40,8 +40,8 @@ const String _autoCycleKey = Phase1Keys.autoCycle;
 const String _dailyGoalKey = Phase1Keys.dailyGoal;
 const String _dailyStatsKey = Phase1Keys.dailyStats;
 
-/// The setting that marks the migration done, so it runs once.
-const _migratedKey = 'phase1Migrated';
+/// The setting that marks the Phase 1 migration done, so it runs once.
+const phase1MigratedKey = 'phase1Migrated';
 
 /// Moves a Phase 1 user's faces, auto cycle, daily goal and day's count of
 /// rounds from [prefs] into [db], once and silently.
@@ -57,9 +57,10 @@ const _migratedKey = 'phase1Migrated';
 /// throws.
 Future<void> migratePhase1(AppDatabase db, SharedPreferencesAsync prefs) async {
   try {
-    final done = await (db.select(
-      db.settings,
-    )..where((setting) => setting.key.equals(_migratedKey))).getSingleOrNull();
+    final done =
+        await (db.select(db.settings)
+              ..where((setting) => setting.key.equals(phase1MigratedKey)))
+            .getSingleOrNull();
     if (done != null) return;
 
     final faces = await prefs.getString(_facesKey);
@@ -93,7 +94,7 @@ Future<void> migratePhase1(AppDatabase db, SharedPreferencesAsync prefs) async {
           );
       if (autoCycle != null) await putSetting('autoCycle', '$autoCycle');
       if (dailyGoal != null) await putSetting('dailyGoal', '$dailyGoal');
-      await putSetting(_migratedKey, 'true');
+      await putSetting(phase1MigratedKey, 'true');
     });
   } on Object catch (error) {
     debugPrint('Phase 1 migration failed, retrying next launch ($error)');

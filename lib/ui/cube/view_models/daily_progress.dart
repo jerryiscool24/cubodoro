@@ -21,7 +21,7 @@ class DailyProgress extends ChangeNotifier {
     required this._settingsRepository,
     required this._clock,
   }) {
-    unawaited(_load());
+    unawaited(reload());
   }
 
   final SessionRepository _sessionRepository;
@@ -58,7 +58,8 @@ class DailyProgress extends ChangeNotifier {
     return saving;
   }
 
-  Future<void> _load() async {
+  /// Loads the stored values again, as after a backup replaced them.
+  Future<void> reload() async {
     final goal = await _settingsRepository.loadDailyGoal();
     final rounds = await _sessionRepository.completedFocusRoundsToday();
     if (_disposed) return;

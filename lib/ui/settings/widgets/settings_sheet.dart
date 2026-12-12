@@ -70,7 +70,7 @@ class _AutoCycleTile extends StatelessWidget {
   }
 }
 
-/// Export, and the note that the data lives only on this device.
+/// Export, Import, and the note that the data lives only on this device.
 class _DataSection extends StatelessWidget {
   const new();
 
@@ -96,6 +96,12 @@ class _DataSection extends StatelessWidget {
           subtitle: Text(strings.settingsExportDetail),
           onTap: () => _export(context),
         ),
+        ListTile(
+          leading: const Icon(Icons.file_open_outlined),
+          title: Text(strings.settingsImport),
+          subtitle: Text(strings.settingsImportDetail),
+          onTap: () => _import(context),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppTheme.sheetPadding,
@@ -117,6 +123,48 @@ class _DataSection extends StatelessWidget {
       origin: origin,
     );
     if (!exported) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  Future<void> _import(BuildContext context) async {
+    final strings = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final outcome = await context.read<BackupViewModel>().import(
+      confirm: () => _confirmImport(context),
+    );
+    final message = switch (outcome) {
+      ImportOutcome.cancelled => null,
+      ImportOutcome.imported => strings.settingsImportDone,
+      ImportOutcome.newerVersion => strings.settingsImportNewer,
+      ImportOutcome.notABackup => strings.settingsImportNotABackup,
+      ImportOutcome.failed => strings.settingsImportFailed,
+    };
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  /// Asks whether to replace all the data with the picked backup.
+  static Future<bool> _confirmImport(BuildContext context) async {
+    if (!context.mounted) return false;
+    final strings = AppLocalizations.of(context);
+    final replace = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.importConfirmTitle),
+        content: Text(strings.importConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.importConfirmCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(strings.importConfirmReplace),
+          ),
+        ],
+      ),
+    );
+    return replace ?? false;
   }
 }
 

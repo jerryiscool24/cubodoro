@@ -69,6 +69,11 @@ The generated code is committed, so tests need no code generation. After changin
 2. Regenerate: `dart run build_runner build`, then `dart run drift_dev make-migrations`, which
    snapshots the new schema in `drift_schemas/` and writes its test helpers to `test/drift/`.
 3. Make sure `test/drift/app/migration_test.dart` upgrades every earlier version.
+4. Let Import read backups of the old version: add its loader to `_olderBackups` in
+   `migrations.dart` (create the old tables from the generated per-version schema, insert the
+   rows, set `user_version`), so the backup is upgraded by the same steps. Add a test in
+   `test/data/repositories/backup_repository_test.dart` that imports a backup of every earlier
+   version.
 
 ### Integration tests
 
