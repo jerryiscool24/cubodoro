@@ -1,9 +1,15 @@
 import 'package:cubodoro/config/dependencies.dart';
+import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/data/services/notifications.dart';
+import 'package:cubodoro/data/services/system_alerts.dart';
 import 'package:cubodoro/data/services/system_clock.dart';
+import 'package:cubodoro/data/services/system_notifications.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+
+import '../helpers/helpers.dart';
 
 void main() {
   testWidgets('the composition root provides the system clock', (tester) async {
@@ -21,5 +27,26 @@ void main() {
     );
 
     expect(clock, isA<SystemClock>());
+  });
+
+  testWidgets('the composition root provides the device notifications and '
+      'alerts', (tester) async {
+    late Notifications notifications;
+    late Alerts alerts;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: buildProviders(prefs: emptyPrefs()),
+        child: Builder(
+          builder: (context) {
+            notifications = context.read<Notifications>();
+            alerts = context.read<Alerts>();
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    expect(notifications, isA<SystemNotifications>());
+    expect(alerts, isA<SystemAlerts>());
   });
 }

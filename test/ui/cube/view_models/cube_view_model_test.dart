@@ -29,6 +29,8 @@ void main() {
       facesRepository: FacesRepository(prefs: prefs ?? emptyPrefs()),
       haptics: haptics,
       clock: FakeClock(testNow),
+      notifications: FakeNotifications(),
+      alerts: FakeAlerts(),
       motion: motion,
     );
     models.add(model);

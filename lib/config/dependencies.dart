@@ -1,8 +1,12 @@
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
+import 'package:cubodoro/data/services/notifications.dart';
+import 'package:cubodoro/data/services/system_alerts.dart';
 import 'package:cubodoro/data/services/system_clock.dart';
 import 'package:cubodoro/data/services/system_haptics.dart';
+import 'package:cubodoro/data/services/system_notifications.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -15,23 +19,39 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// singletons, service locators or globals.
 ///
 /// [clock] defaults to the system clock, [haptics] to the device's haptic
-/// feedback and [prefs] to the device's key-value storage; tests pass fakes.
+/// feedback, [prefs] to the device's key-value storage, [notifications] to
+/// the device's local notifications and [alerts] to its speaker and
+/// vibration; tests pass fakes.
 List<SingleChildWidget> buildProviders({
   Clock clock = const SystemClock(),
   Haptics haptics = const SystemHaptics(),
   SharedPreferencesAsync? prefs,
+  Notifications? notifications,
+  Alerts? alerts,
 }) {
   return [
     Provider<Clock>.value(value: clock),
     Provider<Haptics>.value(value: haptics),
+    Provider<SharedPreferencesAsync>(
+      create: (_) => prefs ?? SharedPreferencesAsync(),
+    ),
+    Provider<Notifications>(
+      create: (context) =>
+          notifications ??
+          SystemNotifications(prefs: context.read<SharedPreferencesAsync>()),
+    ),
+    Provider<Alerts>(create: (_) => alerts ?? SystemAlerts()),
     Provider<FacesRepository>(
-      create: (_) => FacesRepository(prefs: prefs ?? SharedPreferencesAsync()),
+      create: (context) =>
+          FacesRepository(prefs: context.read<SharedPreferencesAsync>()),
     ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(
         facesRepository: context.read<FacesRepository>(),
         haptics: context.read<Haptics>(),
         clock: context.read<Clock>(),
+        notifications: context.read<Notifications>(),
+        alerts: context.read<Alerts>(),
       ),
     ),
   ];

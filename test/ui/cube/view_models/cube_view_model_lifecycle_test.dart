@@ -26,6 +26,8 @@ void main() {
       facesRepository: FacesRepository(prefs: emptyPrefs()),
       haptics: FakeHaptics(),
       clock: clock,
+      notifications: FakeNotifications(),
+      alerts: FakeAlerts(),
     );
   });
 
@@ -166,6 +168,8 @@ void main() {
       facesRepository: FacesRepository(prefs: prefs),
       haptics: FakeHaptics(),
       clock: clock,
+      notifications: FakeNotifications(),
+      alerts: FakeAlerts(),
     );
     try {
       before.flip(FlipDirection.left);
@@ -181,6 +185,8 @@ void main() {
       facesRepository: FacesRepository(prefs: prefs),
       haptics: FakeHaptics(),
       clock: clock,
+      notifications: FakeNotifications(),
+      alerts: FakeAlerts(),
     );
     try {
       await tester.pump();

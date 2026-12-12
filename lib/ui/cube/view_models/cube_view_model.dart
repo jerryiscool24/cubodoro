@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
+import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
@@ -35,24 +37,38 @@ import 'package:flutter/scheduler.dart';
 /// timer on and update [ringLit] and [remaining]; it never counts time
 /// itself. In the background ([appLifecycleChanged]) that ticker stops;
 /// on resume the timer catches up with the [Clock]. Nothing about a session
-/// is persisted, so a cold start is always idle.
+/// is persisted, so a cold start is always idle and cancels any notification
+/// a killed session left scheduled.
+///
+/// While a session runs, a [Notifications] notification is scheduled for
+/// its end (permission is asked for when the first session starts);
+/// stopping or pausing cancels it and resuming reschedules it. A session
+/// that runs out with the app open plays the [Alerts] chime and the
+/// vibration for its face's kind instead.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces.
   new({
     required this._facesRepository,
     required this._haptics,
     required this._clock,
+    required this._notifications,
+    required this._alerts,
     this._motion = CubeMotion.standard,
   }) {
     _controller = AnimationController.unbounded(vsync: const _Vsync())
       ..addListener(_onTick);
     _timerTicker = const _Vsync().createTicker((_) => _syncTimer());
+    // Nothing about a session survives a restart, so neither may its
+    // notification.
+    unawaited(_notifications.cancelSessionEnd());
     unawaited(_loadFaces());
   }
 
   final FacesRepository _facesRepository;
   final Haptics _haptics;
   final Clock _clock;
+  final Notifications _notifications;
+  final Alerts _alerts;
   final CubeMotion _motion;
   final _landed = StreamController<FaceSlot>.broadcast();
   final _stopped = StreamController<Session>.broadcast();
@@ -80,6 +96,7 @@ class CubeViewModel extends ChangeNotifier {
   FlipAxis? _landedAxis;
   bool _disposed = false;
   bool _inBackground = false;
+  bool _permissionAsked = false;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
@@ -307,8 +324,12 @@ class CubeViewModel extends ChangeNotifier {
     );
   }
 
-  /// Stops [session] before its end, as incomplete ([stopped]).
-  void _stop(Session session) => _stopped.add(session);
+  /// Stops [session] before its end, as incomplete ([stopped]), and
+  /// cancels its notification.
+  void _stop(Session session) {
+    _stopped.add(session);
+    unawaited(_notifications.cancelSessionEnd());
+  }
 
   /// The app moved to lifecycle [state].
   ///
@@ -324,15 +345,17 @@ class CubeViewModel extends ChangeNotifier {
     if (background) {
       _timerTicker.stop();
     } else {
-      _syncTimer();
+      // A session that ran out while away has already been notified.
+      _syncTimer(alert: false);
       _updateTicker();
     }
   }
 
   /// Moves [timer] on to wherever the [Clock] says it is now: an arm that
   /// has run its course starts its session, and a session past its end
-  /// finishes. Then brings [ringLit] and [remaining] up to date.
-  void _syncTimer() {
+  /// finishes. Then brings [ringLit] and [remaining] up to date. A session
+  /// that finishes chimes and vibrates unless [alert] is false.
+  void _syncTimer({bool alert = true}) {
     final now = _clock.now();
     var next = _timer;
     if (next is TimerArming && next.isCompleteAt(now)) {
@@ -342,17 +365,38 @@ class CubeViewModel extends ChangeNotifier {
       next = TimerFinished(next.session);
     }
     if (next != _timer) {
-      _setTimer(next, now: now);
+      _setTimer(next, now: now, alert: alert);
     } else {
       _showTimer(now);
     }
   }
 
-  void _setTimer(TimerState state, {DateTime? now}) {
+  void _setTimer(TimerState state, {DateTime? now, bool alert = true}) {
+    final previous = _timer;
     _timer = state;
     _showTimer(now ?? _clock.now());
     _updateTicker();
     notifyListeners();
+    _alertOn(previous, state, alert: alert);
+  }
+
+  /// Keeps the session-end notification in step with a change of [timer]
+  /// from [previous] to [next], and, if [alert], chimes and vibrates for a
+  /// session that just finished.
+  void _alertOn(TimerState previous, TimerState next, {required bool alert}) {
+    switch ((previous, next)) {
+      case (TimerArming() || TimerPaused(), TimerRunning(:final session)):
+        unawaited(_scheduleEnd(session));
+      case (TimerRunning(), TimerPaused()):
+        unawaited(_notifications.cancelSessionEnd());
+      case (TimerRunning(), TimerFinished(:final session)) when alert:
+        // The chime takes over from the notification due now.
+        unawaited(_notifications.cancelSessionEnd());
+        unawaited(_alerts.playChime());
+        unawaited(_alerts.vibrate(VibrationPattern.endOf(session.face.kind)));
+      default:
+        break;
+    }
   }
 
   /// Runs the timer ticker only while [timer] is live and the app is in
@@ -365,6 +409,21 @@ class CubeViewModel extends ChangeNotifier {
     } else if (!live && _timerTicker.isActive) {
       _timerTicker.stop();
     }
+  }
+
+  /// Schedules the notification for the end of [session], first asking
+  /// for permission if this is the first session to start. Schedules
+  /// nothing if the session stopped or paused while the user answered.
+  Future<void> _scheduleEnd(Session session) async {
+    if (!_permissionAsked) {
+      _permissionAsked = true;
+      await _notifications.requestPermission();
+      final current = _timer;
+      if (_disposed || current is! TimerRunning || current.session != session) {
+        return;
+      }
+    }
+    await _notifications.scheduleSessionEnd(session);
   }
 
   /// Updates [ringLit] and [remaining] for [timer] at [now].

@@ -316,6 +316,8 @@ void main() {
               clock: FakeClock(testNow),
               haptics: FakeHaptics(),
               prefs: emptyPrefs(),
+              notifications: FakeNotifications(),
+              alerts: FakeAlerts(),
             ),
           ),
         ),
