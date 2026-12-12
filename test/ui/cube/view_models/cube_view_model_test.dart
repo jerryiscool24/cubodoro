@@ -388,6 +388,7 @@ void main() {
         settleDistance: 0.01,
         settleSpeed: 0.2,
         maxSnapSpeed: 6,
+        snapDuration: Duration(milliseconds: 450),
         squashDuration: Duration(seconds: 2),
         squash: 0.04,
       );
