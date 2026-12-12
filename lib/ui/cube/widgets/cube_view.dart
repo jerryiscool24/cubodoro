@@ -90,28 +90,47 @@ class _Cube extends StatelessWidget {
           : CubeGeometry.dragTurn(direction, viewModel.dragProgress),
     );
     return RepaintBoundary(
-      child: SizedBox.square(
-        dimension: size,
-        child: Stack(
-          children: [
-            for (final slot in geometry.visibleFaces)
-              Positioned.fill(
-                key: ValueKey(slot),
-                child: Transform(
-                  alignment: Alignment.center,
-                  transform: geometry.transformOf(slot),
-                  child: _Shade(
-                    shade: geometry.shadeOf(slot),
-                    size: size,
-                    child: _Face(slot: slot, size: size),
+      child: _Squash(
+        scale: viewModel.squashScale,
+        child: SizedBox.square(
+          dimension: size,
+          child: Stack(
+            children: [
+              for (final slot in geometry.visibleFaces)
+                Positioned.fill(
+                  key: ValueKey(slot),
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: geometry.transformOf(slot),
+                    child: _Shade(
+                      shade: geometry.shadeOf(slot),
+                      size: size,
+                      child: _Face(slot: slot, size: size),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Squashes and stretches [child] about its centre by [scale] as the cube
+/// lands.
+///
+/// Always in the tree, so the faces are not rebuilt when a landing starts or
+/// ends. At rest the scale is 1, which paints exactly as [child] alone.
+class _Squash extends StatelessWidget {
+  const new({required this.scale, required this.child});
+
+  final ({double x, double y}) scale;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Transform.scale(scaleX: scale.x, scaleY: scale.y, child: child);
 }
 
 /// Darkens [child] by [shade] (0 clear, 1 black) so faces dim as they turn

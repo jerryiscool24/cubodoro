@@ -36,11 +36,8 @@ abstract final class AppTheme {
   /// Height of a face's label, as a fraction of the cube's edge.
   static const double faceLabelFraction = 0.28;
 
-  /// Spring snap to the nearest face after a drag is released.
-  static const Duration snapDuration = Duration(milliseconds: 450);
-
-  /// Squash-and-stretch when the cube lands on a face.
-  static const Duration landDuration = Duration(milliseconds: 160);
+  // The spring snap after a drag is released and the squash-and-stretch on
+  // landing are in `CubeMotion`, the one place the cube's motion is tuned.
 
   /// How long the ring takes to light up before a timer starts.
   static const Duration armDelay = Duration(milliseconds: 1500);

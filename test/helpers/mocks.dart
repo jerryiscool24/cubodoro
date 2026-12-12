@@ -1,4 +1,5 @@
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/data/services/haptics.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Prefer `FakeClock` when a test only needs to control time.
 class MockClock extends Mock implements Clock;
+
+/// A mocktail [Haptics], for tests that need to stub or verify feedback.
+///
+/// Prefer `FakeHaptics` when a test only needs to count ticks.
+class MockHaptics extends Mock implements Haptics;
 
 /// A mocktail [SharedPreferencesAsync], so tests never touch the platform.
 ///
