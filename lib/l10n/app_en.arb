@@ -347,5 +347,48 @@
     "placeholders": {
       "count": {"type": "int"}
     }
+  },
+  "quoteContinue": "Continue",
+  "@quoteContinue": {
+    "description": "Button under the daily quote that dismisses it and goes on (a tap anywhere does the same)."
+  },
+  "quoteAuthor": "— {author}",
+  "@quoteAuthor": {
+    "description": "The daily quote's author, shown under the quote.",
+    "placeholders": {
+      "author": {"type": "String"}
+    }
+  },
+  "quoteSemantics": "{quote}, by {author}",
+  "@quoteSemantics": {
+    "description": "What a screen reader reads for the daily quote card.",
+    "placeholders": {
+      "quote": {"type": "String"},
+      "author": {"type": "String"}
+    }
+  },
+  "quoteShareHint": "Share",
+  "@quoteShareHint": {
+    "description": "Screen-reader hint of the long-press action on the daily quote card, which shares the quote."
+  },
+  "quoteShareText": "“{quote}” — {author}",
+  "@quoteShareText": {
+    "description": "The text handed to the share sheet when the user shares the daily quote.",
+    "placeholders": {
+      "quote": {"type": "String"},
+      "author": {"type": "String"}
+    }
+  },
+  "quoteShareFailed": "Couldn't open the share sheet.",
+  "@quoteShareFailed": {
+    "description": "Snack bar shown when sharing the daily quote fails."
+  },
+  "settingsDailyQuote": "Daily quote",
+  "@settingsDailyQuote": {
+    "description": "Settings toggle: whether a quote shows on the first launch of each day."
+  },
+  "settingsDailyQuoteDetail": "A quote on the first launch of each day",
+  "@settingsDailyQuoteDetail": {
+    "description": "Subtitle of the Daily quote toggle in Settings."
   }
 }

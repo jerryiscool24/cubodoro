@@ -1,5 +1,6 @@
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
+import 'package:cubodoro/domain/quotes/quote_schedule.dart';
 import 'package:flutter/foundation.dart';
 
 /// The single source of truth for the app's settings.
@@ -63,5 +64,59 @@ class SettingsRepository {
     // Not async: the range error must reach the caller synchronously.
     RangeError.checkValueInInterval(goal, DailyGoal.min, DailyGoal.max, 'goal');
     return _database.putSetting(dailyGoalKey, '$goal');
+  }
+
+  // Daily quote (#53): whether it shows, and which one is due.
+
+  /// The setting key holding whether the daily quote shows.
+  static const dailyQuoteKey = 'dailyQuote';
+
+  /// The setting key holding the seed of the install's quote order.
+  static const quoteSeedKey = 'quoteSeed';
+
+  /// The setting key holding the local date of the last quote shown.
+  static const lastQuoteDateKey = 'lastQuoteDate';
+
+  /// The setting key holding the last quote's place in the quote order.
+  static const quoteIndexKey = 'quoteIndex';
+
+  /// Whether the daily quote shows on the first launch of each day.
+  ///
+  /// On by default. An unreadable database falls back to the default.
+  Future<bool> loadDailyQuote() async {
+    try {
+      return await _database.setting(dailyQuoteKey) != 'false';
+    } on Object catch (error) {
+      debugPrint('SettingsRepository: falling back to daily quote on ($error)');
+      return true;
+    }
+  }
+
+  /// Stores whether the daily quote shows.
+  Future<void> saveDailyQuote(bool on) =>
+      _database.putSetting(dailyQuoteKey, '$on');
+
+  /// The install's quote schedule; null before the first quote, or if any
+  /// part of it is missing or unreadable (a new schedule starts then).
+  Future<QuoteSchedule?> loadQuoteSchedule() async {
+    try {
+      final seed = int.tryParse(await _database.setting(quoteSeedKey) ?? '');
+      final index = int.tryParse(await _database.setting(quoteIndexKey) ?? '');
+      final date = await _database.setting(lastQuoteDateKey);
+      if (seed == null || index == null || date == null) return null;
+      return QuoteSchedule(seed: seed, lastQuoteDate: date, quoteIndex: index);
+    } on Object catch (error) {
+      debugPrint('SettingsRepository: starting a new quote order ($error)');
+      return null;
+    }
+  }
+
+  /// Stores [schedule], once it has picked a quote.
+  Future<void> saveQuoteSchedule(QuoteSchedule schedule) async {
+    final date = schedule.lastQuoteDate;
+    if (date == null) return;
+    await _database.putSetting(quoteSeedKey, '${schedule.seed}');
+    await _database.putSetting(lastQuoteDateKey, date);
+    await _database.putSetting(quoteIndexKey, '${schedule.quoteIndex}');
   }
 }

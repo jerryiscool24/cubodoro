@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/repositories/shown_today_repository.dart';
 import 'package:cubodoro/domain/models/daily_screen.dart';
 import 'package:flutter/foundation.dart';
@@ -10,12 +11,14 @@ import 'package:flutter/foundation.dart';
 /// A screen counts as shown as soon as it opens, so a relaunch the same
 /// day never shows it again, even if the app was closed on it.
 class LaunchGateViewModel extends ChangeNotifier {
-  /// Starts deciding at once from [_shownToday].
-  new({required this._shownToday}) {
+  /// Starts deciding at once from [_shownToday], leaving out the daily
+  /// quote if it is turned off in [_settings].
+  new({required this._shownToday, required this._settings}) {
     unawaited(_decide());
   }
 
   final ShownTodayRepository _shownToday;
+  final SettingsRepository _settings;
 
   List<DailyScreen> _due = const [];
   bool _decided = false;
@@ -41,7 +44,9 @@ class LaunchGateViewModel extends ChangeNotifier {
   Future<void> _decide() async {
     final due = [
       for (final screen in DailyScreen.values)
-        if (!await _shownToday.isShownToday(screen)) screen,
+        if (!await _shownToday.isShownToday(screen) &&
+            (screen != DailyScreen.quote || await _settings.loadDailyQuote()))
+          screen,
     ];
     if (_disposed) return;
     _due = due;

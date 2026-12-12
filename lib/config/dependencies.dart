@@ -2,6 +2,7 @@ import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/plan_repository.dart';
+import 'package:cubodoro/data/repositories/quote_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/repositories/shown_today_repository.dart';
@@ -20,7 +21,10 @@ import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
 import 'package:cubodoro/ui/intention/view_models/intention_view_model.dart';
 import 'package:cubodoro/ui/launch/view_models/launch_gate_view_model.dart';
+import 'package:cubodoro/ui/quote/view_models/quote_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
+import 'package:cubodoro/ui/settings/view_models/daily_quote_setting.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -134,9 +138,31 @@ List<SingleChildWidget> buildProviders({
         );
       },
     ),
+    Provider<QuoteRepository>(
+      create: (context) => QuoteRepository(
+        bundle: rootBundle,
+        settings: context.read<SettingsRepository>(),
+        clock: context.read<Clock>(),
+      ),
+    ),
+    Provider<CreateQuote>(
+      create: (context) {
+        final quotes = context.read<QuoteRepository>();
+        final fileShare = context.read<FileShareService>();
+        return () => QuoteViewModel(quotes: quotes, fileShare: fileShare);
+      },
+    ),
+    ChangeNotifierProvider<DailyQuoteSetting>(
+      create: (context) => DailyQuoteSetting(
+        settings: context.read<SettingsRepository>(),
+        dataReplaced: context.read<BackupRepository>().restored,
+      ),
+    ),
     ChangeNotifierProvider<LaunchGateViewModel>(
-      create: (context) =>
-          LaunchGateViewModel(shownToday: context.read<ShownTodayRepository>()),
+      create: (context) => LaunchGateViewModel(
+        shownToday: context.read<ShownTodayRepository>(),
+        settings: context.read<SettingsRepository>(),
+      ),
     ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(

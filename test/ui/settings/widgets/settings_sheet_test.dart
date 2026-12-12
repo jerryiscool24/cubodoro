@@ -33,8 +33,9 @@ void main() {
     return (dots.painter! as DailyDotsPainter).goal;
   }
 
-  bool autoCycleShown(WidgetTester tester) =>
-      tester.widget<Switch>(find.byType(Switch)).value;
+  bool autoCycleShown(WidgetTester tester) => tester
+      .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Auto cycle'))
+      .value;
 
   IconButton button(WidgetTester tester, String tooltip) =>
       tester.widget<IconButton>(
