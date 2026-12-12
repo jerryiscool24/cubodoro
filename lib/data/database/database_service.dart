@@ -176,7 +176,11 @@ Face? _faceOf(FaceRow row) {
   );
 }
 
-Expression<bool> _endedWithin($SessionsTable session, DateTime from, DateTime to) =>
+Expression<bool> _endedWithin(
+  $SessionsTable session,
+  DateTime from,
+  DateTime to,
+) =>
     session.endedAt.isBiggerOrEqualValue(from.toUtc()) &
     session.endedAt.isSmallerThanValue(to.toUtc());
 

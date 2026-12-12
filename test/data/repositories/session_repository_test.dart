@@ -118,7 +118,10 @@ void main() {
       outcome: SessionOutcome.stopped,
     );
     final completed = sessionOn(FaceSlot.third, at: DateTime(2026, 12, 12, 9));
-    final breakAfter = sessionOn(FaceSlot.first, at: DateTime(2026, 12, 12, 10));
+    final breakAfter = sessionOn(
+      FaceSlot.first,
+      at: DateTime(2026, 12, 12, 10),
+    );
     await repository.record(breakAfter);
     await repository.record(stopped);
     await repository.record(completed);
