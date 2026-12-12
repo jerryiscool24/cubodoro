@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
@@ -7,6 +9,7 @@ import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_face.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_geometry.dart';
 import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
+import 'package:cubodoro/ui/settings/widgets/settings_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -53,7 +56,9 @@ class CubeView extends StatelessWidget {
               },
               child: _PauseSemantics(
                 child: _EditSemantics(
-                  child: Center(child: _Cube(size: size)),
+                  child: _SettingsSemantics(
+                    child: Center(child: _Cube(size: size)),
+                  ),
                 ),
               ),
             );
@@ -62,7 +67,68 @@ class CubeView extends StatelessWidget {
         ),
       ),
     );
-    return _ForwardLifecycle(viewModel: viewModel, child: screen);
+    return _ForwardLifecycle(
+      viewModel: viewModel,
+      child: _ShowSettings(viewModel: viewModel, child: screen),
+    );
+  }
+}
+
+/// Slides up the [SettingsSheet] each time [viewModel] asks for it
+/// ([CubeViewModel.settingsRequested]).
+class _ShowSettings extends StatefulWidget {
+  const new({required this.viewModel, required this.child});
+
+  final CubeViewModel viewModel;
+  final Widget child;
+
+  @override
+  State<_ShowSettings> createState() => _ShowSettingsState();
+}
+
+class _ShowSettingsState extends State<_ShowSettings> {
+  late final StreamSubscription<void> _requests;
+
+  @override
+  void initState() {
+    super.initState();
+    _requests = widget.viewModel.settingsRequested.listen((_) {
+      if (mounted) unawaited(SettingsSheet.show(context));
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_requests.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Tells a screen reader that long-pressing [child] opens the settings,
+/// while that is possible ([CubeViewModel.canOpenSettings]); otherwise adds
+/// nothing.
+class _SettingsSemantics extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<CubeViewModel>();
+    final canOpen = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.canOpenSettings,
+    );
+    if (!canOpen) return child;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      onLongPress: viewModel.longPress,
+      onLongPressHint: AppLocalizations.of(context).openSettingsAction,
+      child: child,
+    );
   }
 }
 
