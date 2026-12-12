@@ -1,0 +1,14 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        # Only the database needs code generation.
+        generate_for:
+          - lib/data/database/app_database.dart
+        options:
+          # For `dart run drift_dev make-migrations`: schema snapshots per
+          # version and their generated upgrade tests.
+          databases:
+            app: lib/data/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
