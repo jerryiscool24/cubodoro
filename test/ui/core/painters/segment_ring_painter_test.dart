@@ -51,6 +51,65 @@ void main() {
     });
   });
 
+  group('SegmentRingPainter.live', () {
+    test('lights as much of the ring as its listenable says', () {
+      final lit = ValueNotifier<double>(0.25);
+      addTearDown(lit.dispose);
+      final painter = SegmentRingPainter.live(
+        lit: lit,
+        color: _red,
+        trackColor: _faintRed,
+      );
+
+      expect(painter.lit, 0.25);
+      lit.value = 0.75;
+      expect(painter.lit, 0.75);
+    });
+
+    test('asks to repaint, without a rebuild, when the listenable changes', () {
+      final lit = ValueNotifier<double>(1);
+      addTearDown(lit.dispose);
+      final painter = SegmentRingPainter.live(
+        lit: lit,
+        color: _red,
+        trackColor: _faintRed,
+      );
+      var repaints = 0;
+      painter.addListener(() => repaints++);
+
+      lit.value = 0.99;
+
+      expect(repaints, 1);
+    });
+
+    test('is not repainted by a rebuild with the same listenable', () {
+      final lit = ValueNotifier<double>(1);
+      addTearDown(lit.dispose);
+      SegmentRingPainter build() =>
+          SegmentRingPainter.live(lit: lit, color: _red, trackColor: _faintRed);
+
+      expect(build().shouldRepaint(build()), isFalse);
+    });
+
+    test('is repainted when it swaps to a fixed ring', () {
+      final lit = ValueNotifier<double>(0);
+      addTearDown(lit.dispose);
+      final live = SegmentRingPainter.live(
+        lit: lit,
+        color: _red,
+        trackColor: _faintRed,
+      );
+      const fixed = SegmentRingPainter(
+        lit: 0,
+        color: _red,
+        trackColor: _faintRed,
+      );
+
+      expect(fixed.shouldRepaint(live), isTrue);
+      expect(live.shouldRepaint(fixed), isTrue);
+    });
+  });
+
   test('rejects a lit fraction outside 0 to 1', () {
     expect(
       () => SegmentRingPainter(lit: 1.1, color: _red, trackColor: _faintRed),
