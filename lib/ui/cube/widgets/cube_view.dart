@@ -95,6 +95,8 @@ class _CubeState extends State<_Cube> {
     if (oldWidget.size != widget.size) _faces.clear();
   }
 
+  // A method, not a widget class: the point is to hand back the very same
+  // instance every frame, which only a cache in this state can do.
   Widget _faceFor(FaceSlot slot) => _faces.putIfAbsent(
     slot,
     () => RepaintBoundary(
