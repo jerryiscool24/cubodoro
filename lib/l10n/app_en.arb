@@ -16,6 +16,14 @@
   "@timerPaused": {
     "description": "Shown above a duration face's digits while its session is paused; tapping the face resumes it."
   },
+  "timerPauseAction": "Pause timer",
+  "@timerPauseAction": {
+    "description": "Screen-reader label for tapping the cube while a session runs, which pauses it."
+  },
+  "timerResumeAction": "Resume timer",
+  "@timerResumeAction": {
+    "description": "Screen-reader label for tapping the cube while a session is paused, which resumes it."
+  },
   "notificationChannelName": "Session end",
   "@notificationChannelName": {
     "description": "Name of the Android notification channel for session-end notifications, shown in system settings."

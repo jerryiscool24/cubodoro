@@ -43,7 +43,9 @@ class CubeView extends StatelessWidget {
                       (tap) => tap.onTap = viewModel.togglePause,
                     ),
               },
-              child: Center(child: _Cube(size: size)),
+              child: _PauseSemantics(
+                child: Center(child: _Cube(size: size)),
+              ),
             );
           },
         ),
@@ -84,6 +86,37 @@ class _ForwardLifecycleState extends State<_ForwardLifecycle> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Tells a screen reader that tapping [child] pauses or resumes the timed
+/// face, while a session runs or is paused; otherwise adds nothing.
+class _PauseSemantics extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<CubeViewModel>();
+    final strings = AppLocalizations.of(context);
+    final label = context.select<CubeViewModel, String?>(
+      (viewModel) => switch (viewModel.timer) {
+        TimerRunning() => strings.timerPauseAction,
+        TimerPaused() => strings.timerResumeAction,
+        TimerIdle() || TimerArming() || TimerFinished() => null,
+      },
+    );
+    if (label == null) return child;
+    return Semantics(
+      container: true,
+      // The faces keep their own nodes, so the label stays just the action.
+      explicitChildNodes: true,
+      button: true,
+      label: label,
+      onTap: viewModel.togglePause,
+      child: child,
+    );
+  }
 }
 
 /// Wires [pan] to [viewModel] for a cube of edge [size].
