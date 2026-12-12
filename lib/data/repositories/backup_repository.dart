@@ -21,9 +21,6 @@ class BackupRepository {
   /// The value of a backup's `app` field.
   static const app = 'cubodoro';
 
-  /// The tables a backup holds, by name.
-  static const _tables = ['faces', 'plans', 'tasks', 'sessions', 'settings'];
-
   final DatabaseService _database;
   final Clock _clock;
   final _restored = StreamController<void>.broadcast();
@@ -62,7 +59,7 @@ class BackupRepository {
     if (version > _database.schemaVersion) return NewerBackup._(version);
     if (version < 1) return const NotABackup();
     final tables = <String, List<Map<String, Object?>>>{};
-    for (final table in _tables) {
+    for (final table in DatabaseService.tableNames) {
       final rows = json[table];
       if (rows is! List || rows.any((row) => row is! Map<String, Object?>)) {
         return const NotABackup();

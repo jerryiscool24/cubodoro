@@ -33,6 +33,10 @@ final Map<int, DatabaseSetup Function(TableRows tables)> _olderBackups = {};
 DatabaseSetup? olderBackupSetup(int version, TableRows tables) =>
     _olderBackups[version]?.call(tables);
 
+/// Whether this build can stage a backup written at the older schema
+/// [version] (see [_olderBackups]).
+bool canStageOlderBackup(int version) => _olderBackups.containsKey(version);
+
 /// How [db] is created at its `schemaVersion` and upgraded to it from any
 /// earlier version, one step at a time.
 MigrationStrategy migrationStrategy(AppDatabase db) => MigrationStrategy(
