@@ -99,9 +99,8 @@ void main() {
 
   testEdit('the cube does not turn while the editor is open', (tester) async {
     await flip(tester, FlipDirection.left);
-    viewModel.longPress();
-
     viewModel
+      ..longPress()
       ..dragStart(cubeSize: 200)
       ..dragUpdate(const Offset(0, -150))
       ..dragEnd(Offset.zero)
@@ -129,9 +128,9 @@ void main() {
 
   testEdit('cancelling keeps the face and arms it afresh', (tester) async {
     await flip(tester, FlipDirection.left);
-    viewModel.longPress();
-
-    viewModel.finishEditing();
+    viewModel
+      ..longPress()
+      ..finishEditing();
 
     expect(viewModel.editing, isNull);
     expect(viewModel.faceIn(FaceSlot.first), fiveMinutes);
