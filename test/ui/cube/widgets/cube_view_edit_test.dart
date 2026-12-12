@@ -119,16 +119,19 @@ void main() {
     expectFrontFace('5');
   });
 
-  testWidgets('the editor gives every control a 48 x 48 tap target', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpApp(clock: FakeClock(testNow));
-    await openEditorOnFive(tester);
+  testWidgets(
+    'every editor control meets the tap target and label guidelines',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpApp(clock: FakeClock(testNow));
+      await openEditorOnFive(tester);
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    handle.dispose();
-  });
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    },
+  );
 
   testWidgets('the editor text scales with the system text size', (
     tester,
