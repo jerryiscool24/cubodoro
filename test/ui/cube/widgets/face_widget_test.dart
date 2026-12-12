@@ -1,3 +1,4 @@
+import 'package:cubodoro/ui/core/painters/daily_dots_painter.dart';
 import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
@@ -74,6 +75,54 @@ void main() {
       expect(inside.contains(text.topLeft), isTrue);
       expect(inside.contains(text.bottomRight), isTrue);
       expect(tester.takeException(), isNull);
+    });
+
+    group("with today's rounds", () {
+      const withRounds = FaceWidget(
+        label: 'Clock',
+        size: _size,
+        dailyRounds: (
+          rounds: 3,
+          goal: 8,
+          semanticsLabel: '3 of 8 focus rounds today',
+        ),
+      );
+
+      testWidgets("draws a dot per goal slot in the theme's text colour", (
+        tester,
+      ) async {
+        await pumpFace(tester, withRounds, theme: AppTheme.dark);
+
+        final dots = painterOf<DailyDotsPainter>(tester);
+        expect((dots.rounds, dots.goal), (3, 8));
+        expect(dots.color, AppTheme.dark.colorScheme.onSurface);
+      });
+
+      testWidgets('puts the dots below the label, inside the corners', (
+        tester,
+      ) async {
+        await pumpFace(tester, withRounds);
+
+        final inside = tester
+            .getRect(find.byType(FaceWidget))
+            .deflate(_clockClearance);
+        final label = tester.getRect(find.text('Clock'));
+        final dots = tester.getRect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomPaint && widget.painter is DailyDotsPainter,
+          ),
+        );
+        expect(dots.top, greaterThanOrEqualTo(label.bottom));
+        expect(inside.contains(label.topLeft), isTrue);
+        expect(inside.contains(dots.bottomRight), isTrue);
+      });
+
+      testWidgets('reads the rounds out to a screen reader', (tester) async {
+        await pumpFace(tester, withRounds);
+
+        expect(find.bySemanticsLabel('3 of 8 focus rounds today'), findsOne);
+      });
     });
   });
 
