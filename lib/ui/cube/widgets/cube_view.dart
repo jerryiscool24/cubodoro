@@ -57,12 +57,8 @@ void _configureDrag(
     // from where it landed.
     ..dragStartBehavior = DragStartBehavior.down
     ..onStart = ((_) => viewModel.dragStart(cubeSize: size))
-    ..onUpdate = ((details) =>
-        viewModel.dragUpdate(details.delta.dx, details.delta.dy))
-    ..onEnd = ((details) => viewModel.dragEnd(
-      details.velocity.pixelsPerSecond.dx,
-      details.velocity.pixelsPerSecond.dy,
-    ))
+    ..onUpdate = ((details) => viewModel.dragUpdate(details.delta))
+    ..onEnd = ((details) => viewModel.dragEnd(details.velocity.pixelsPerSecond))
     ..onCancel = viewModel.dragCancel;
 }
 
@@ -171,7 +167,7 @@ class _Face extends StatelessWidget {
       label: face?.label ?? AppLocalizations.of(context).clockFace,
       size: size,
       ringColor: face == null ? null : Color(face.ringColor),
-      quarterTurns: viewModel.orientation.uprightQuarterTurns(slot),
+      quarterTurns: viewModel.uprightQuarterTurns(slot),
     );
   }
 }
