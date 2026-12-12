@@ -1,4 +1,5 @@
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
@@ -74,6 +75,10 @@ void main() {
     for (final face in Face.defaults) {
       final total = face.duration.inSeconds;
       final color = Color(face.ringColor);
+      final kind = switch (face.kind) {
+        FaceKind.focus => 'focus',
+        FaceKind.breakTime => 'break',
+      };
       String golden(String state) =>
           'goldens/face_${face.minutes}_${state}_$name.png';
 
@@ -86,6 +91,7 @@ void main() {
               label: face.label,
               size: _size,
               ringColor: color,
+              kind: kind,
               time: face.duration,
             ),
           );
@@ -105,6 +111,7 @@ void main() {
               label: face.label,
               size: _size,
               ringColor: color,
+              kind: kind,
               time: face.duration,
               ringLit: lit(1 / 3),
               status: 'starting',
@@ -128,6 +135,7 @@ void main() {
               label: face.label,
               size: _size,
               ringColor: color,
+              kind: kind,
               time: Duration(seconds: left),
               ringLit: lit(left / total),
               phase: const FaceCounting(),
@@ -153,6 +161,7 @@ void main() {
               label: face.label,
               size: _size,
               ringColor: color,
+              kind: kind,
               time: const Duration(seconds: 42),
               ringLit: lit(42 / total),
               phase: const FaceCounting(lastMinute: true),
@@ -183,6 +192,7 @@ void main() {
           size: _size,
           ringColor: _red,
           time: const Duration(minutes: 9, seconds: 22),
+          kind: 'focus',
           ringLit: lit,
           status: 'paused',
           phase: const FaceCounting(paused: true),
