@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
@@ -25,6 +26,10 @@ void main() {
     notifications: notifications,
     alerts: alerts,
     settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+    dailyStatsRepository: DailyStatsRepository(
+      prefs: memoryPrefs(),
+      clock: clock,
+    ),
   );
 
   setUp(() {

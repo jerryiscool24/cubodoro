@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
@@ -32,6 +33,10 @@ void main() {
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
       settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      dailyStatsRepository: DailyStatsRepository(
+        prefs: memoryPrefs(),
+        clock: FakeClock(testNow),
+      ),
       motion: motion,
     );
     models.add(model);

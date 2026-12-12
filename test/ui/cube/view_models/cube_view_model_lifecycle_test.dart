@@ -1,5 +1,6 @@
 import 'dart:ui' show AppLifecycleState;
 
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
@@ -30,6 +31,10 @@ void main() {
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
       settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      dailyStatsRepository: DailyStatsRepository(
+        prefs: memoryPrefs(),
+        clock: clock,
+      ),
     );
   });
 
@@ -173,6 +178,10 @@ void main() {
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
       settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      dailyStatsRepository: DailyStatsRepository(
+        prefs: memoryPrefs(),
+        clock: clock,
+      ),
     );
     try {
       before.flip(FlipDirection.left);
@@ -191,6 +200,10 @@ void main() {
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
       settingsRepository: SettingsRepository(prefs: emptyPrefs()),
+      dailyStatsRepository: DailyStatsRepository(
+        prefs: memoryPrefs(),
+        clock: clock,
+      ),
     );
     try {
       await tester.pump();

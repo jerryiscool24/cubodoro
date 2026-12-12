@@ -1,3 +1,4 @@
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
@@ -50,6 +51,12 @@ List<SingleChildWidget> buildProviders({
       create: (context) =>
           SettingsRepository(prefs: context.read<SharedPreferencesAsync>()),
     ),
+    Provider<DailyStatsRepository>(
+      create: (context) => DailyStatsRepository(
+        prefs: context.read<SharedPreferencesAsync>(),
+        clock: context.read<Clock>(),
+      ),
+    ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(
         facesRepository: context.read<FacesRepository>(),
@@ -58,6 +65,7 @@ List<SingleChildWidget> buildProviders({
         notifications: context.read<Notifications>(),
         alerts: context.read<Alerts>(),
         settingsRepository: context.read<SettingsRepository>(),
+        dailyStatsRepository: context.read<DailyStatsRepository>(),
       ),
     ),
   ];
