@@ -249,10 +249,10 @@ class TimerController extends ChangeNotifier {
       TimerIdle() => (0.0, Duration.zero),
       final TimerArming arming => (
         arming.progressAt(now),
-        Duration(minutes: arming.face.minutes),
+        arming.face.duration,
       ),
       TimerRunning(:final session) || TimerPaused(:final session) => (
-        session.remainingAt(now).inMicroseconds / session.total.inMicroseconds,
+        session.fractionLeftAt(now),
         _wholeSecondsUp(session.remainingAt(now)),
       ),
       TimerFinished() => (0.0, Duration.zero),

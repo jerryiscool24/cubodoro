@@ -271,9 +271,9 @@ class _Face extends StatelessWidget {
       quarterTurns: quarterTurns,
     );
     return switch (timer) {
-      null || TimerIdle() => faceShowing(Duration(minutes: face.minutes)),
+      null || TimerIdle() => faceShowing(face.duration),
       TimerArming() => faceShowing(
-        Duration(minutes: face.minutes),
+        face.duration,
         ringLit: viewModel.ringLit,
         status: AppLocalizations.of(context).timerStarting,
       ),

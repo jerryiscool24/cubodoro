@@ -19,11 +19,8 @@ final class Session {
 
   /// A session on [face] starting [at] the given time and running for the
   /// face's full length.
-  factory start(Face face, {required DateTime at}) => Session(
-    face: face,
-    startedAt: at,
-    endsAt: at.add(Duration(minutes: face.minutes)),
-  );
+  factory start(Face face, {required DateTime at}) =>
+      Session(face: face, startedAt: at, endsAt: at.add(face.duration));
 
   /// The face being timed.
   final Face face;
@@ -38,7 +35,7 @@ final class Session {
   final Duration? pausedRemaining;
 
   /// The session's full length: the face's duration.
-  Duration get total => Duration(minutes: face.minutes);
+  Duration get total => face.duration;
 
   /// Whether the session is paused.
   bool get isPaused => pausedRemaining != null;
@@ -52,13 +49,25 @@ final class Session {
     return left.isNegative ? Duration.zero : left;
   }
 
-  /// This session paused at [now], holding the time it had left then.
-  Session pauseAt(DateTime now) => Session(
-    face: face,
-    startedAt: startedAt,
-    endsAt: endsAt,
-    pausedRemaining: remainingAt(now),
+  /// How much of the session is left at [now], from 1 (all of it) to 0.
+  double fractionLeftAt(DateTime now) =>
+      remainingAt(now).inMicroseconds / total.inMicroseconds;
+
+  /// A copy of this session with the given fields replaced.
+  Session copyWith({
+    Face? face,
+    DateTime? startedAt,
+    DateTime? endsAt,
+    Duration? pausedRemaining,
+  }) => Session(
+    face: face ?? this.face,
+    startedAt: startedAt ?? this.startedAt,
+    endsAt: endsAt ?? this.endsAt,
+    pausedRemaining: pausedRemaining ?? this.pausedRemaining,
   );
+
+  /// This session paused at [now], holding the time it had left then.
+  Session pauseAt(DateTime now) => copyWith(pausedRemaining: remainingAt(now));
 
   /// This session resumed at [now]: it ends once the time it held while
   /// paused has run from [now].
