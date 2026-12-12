@@ -62,26 +62,33 @@ class FaceWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final ring = ringColor;
     final shown = time;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: AppTheme.faceRadius(size),
       ),
       child: RotatedBox(
         quarterTurns: quarterTurns,
         child: ring == null || shown == null
-            ? _clockContent(colors)
-            : _durationContent(colors, ring, shown),
+            ? _ClockContent(label: label, size: size)
+            : _DurationContent(face: this, ring: ring, shown: shown),
       ),
     );
   }
+}
 
-  /// The label alone, inset past the rounded corners and shrunk if too long
-  /// to fit.
-  Widget _clockContent(ColorScheme colors) => Padding(
+/// The Clock face's label alone, inset past the rounded corners and shrunk
+/// if too long to fit.
+class _ClockContent extends StatelessWidget {
+  const new({required this.label, required this.size});
+
+  final String label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.all(size * AppTheme.faceLabelInsetFraction),
     child: Center(
       child: FittedBox(
@@ -91,114 +98,108 @@ class FaceWidget extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: size * AppTheme.faceLabelFraction,
-            fontWeight: FontWeight.w600,
-            color: colors.onSurface,
+            fontWeight: AppTheme.faceFontWeight,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A duration [face]'s ring in [ring], with [shown] in digits and the
+/// label centred inside it.
+class _DurationContent extends StatelessWidget {
+  const new({required this.face, required this.ring, required this.shown});
+
+  final FaceWidget face;
+  final Color ring;
+  final Duration shown;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.all(face.size * AppTheme.faceRingInsetFraction),
+    // The ring repaints every frame while timed: its own layer, with the
+    // digits and label in another, keeps that from repainting them.
+    child: RepaintBoundary(
+      child: CustomPaint(
+        painter: _ringPainter(),
+        child: RepaintBoundary(
+          child: Center(
+            child: _Readout(face: face, shown: shown),
           ),
         ),
       ),
     ),
   );
 
-  /// The ring, with the digits and the label centred inside it.
-  Widget _durationContent(ColorScheme colors, Color ring, Duration shown) =>
-      Padding(
-        padding: EdgeInsets.all(size * AppTheme.faceRingInsetFraction),
-        // The ring repaints every frame while timed: its own layer, with
-        // the digits and label in another, keeps that from repainting them.
-        child: RepaintBoundary(
-          child: CustomPaint(
-            painter: _ringPainter(ring),
-            child: RepaintBoundary(
-              child: Center(child: _readout(colors, shown)),
-            ),
-          ),
-        ),
-      );
-
-  /// The status, digits and label, stacked.
-  Widget _readout(ColorScheme colors, Duration shown) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Stack(
-        clipBehavior: Clip.none,
-        children: [
-          SizedBox(
-            width: size * AppTheme.faceDigitsWidthFraction,
-            height: size * AppTheme.faceDigitsHeightFraction,
-            child: CustomPaint(
-              painter: SevenSegmentPainter(
-                text: _mmss(shown),
-                color: paused
-                    ? AppTheme.pausedDigitColor(colors)
-                    : AppTheme.digitColor(colors),
-                offColor: AppTheme.digitOffColor(colors),
-              ),
-            ),
-          ),
-          if (status case final status?)
-            // Above the digits without moving them, so they stay
-            // put when the status goes.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom:
-                  size *
-                  (AppTheme.faceDigitsHeightFraction +
-                      AppTheme.faceCaptionGapFraction),
-              child: _status(colors, status),
-            ),
-        ],
-      ),
-      SizedBox(height: size * AppTheme.faceCaptionGapFraction),
-      SizedBox(
-        width: size * AppTheme.faceDigitsWidthFraction,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: TextStyle(
-              fontSize: size * AppTheme.faceCaptionFraction,
-              fontWeight: FontWeight.w600,
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-
-  /// The ring: following [ringLit] if given, otherwise unlit.
-  SegmentRingPainter _ringPainter(Color ring) {
-    final lit = ringLit;
+  /// The ring: following the face's ring light if given, otherwise unlit.
+  SegmentRingPainter _ringPainter() {
+    final lit = face.ringLit;
     final track = AppTheme.ringTrackColor(ring);
     return lit == null
         ? SegmentRingPainter(lit: 0, color: ring, trackColor: track)
         : SegmentRingPainter.live(lit: lit, color: ring, trackColor: track);
   }
+}
 
-  /// [status] in caption type, fading out as [ringLit] rises unless
-  /// [paused].
-  Widget _status(ColorScheme colors, String status) {
-    final text = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        status,
-        maxLines: 1,
-        style: TextStyle(
-          fontSize: size * AppTheme.faceCaptionFraction,
-          fontWeight: FontWeight.w600,
-          color: colors.onSurfaceVariant,
+/// A duration [face]'s status, digits showing [shown] and label, stacked.
+class _Readout extends StatelessWidget {
+  const new({required this.face, required this.shown});
+
+  final FaceWidget face;
+  final Duration shown;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final size = face.size;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            SizedBox(
+              width: size * AppTheme.faceDigitsWidthFraction,
+              height: size * AppTheme.faceDigitsHeightFraction,
+              child: CustomPaint(
+                painter: SevenSegmentPainter(
+                  text: _mmss(shown),
+                  color: face.paused
+                      ? AppTheme.pausedDigitColor(colors)
+                      : AppTheme.digitColor(colors),
+                  offColor: AppTheme.digitOffColor(colors),
+                ),
+              ),
+            ),
+            if (face.status case final status?)
+              // Above the digits without moving them, so they stay put
+              // when the status goes.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom:
+                    size *
+                    (AppTheme.faceDigitsHeightFraction +
+                        AppTheme.faceCaptionGapFraction),
+                child: _Status(face: face, status: status),
+              ),
+          ],
         ),
-      ),
-    );
-    final lit = ringLit;
-    if (lit == null || paused) return text;
-    return ValueListenableBuilder<double>(
-      valueListenable: lit,
-      builder: (context, value, child) =>
-          Opacity(opacity: (1 - value).clamp(0.0, 1.0), child: child),
-      child: text,
+        SizedBox(height: size * AppTheme.faceCaptionGapFraction),
+        SizedBox(
+          width: size * AppTheme.faceDigitsWidthFraction,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              face.label,
+              maxLines: 1,
+              style: AppTheme.faceCaptionStyle(colors, size),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -208,5 +209,37 @@ class FaceWidget extends StatelessWidget {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
     return '${twoDigits(time.inMinutes)}:'
         '${twoDigits(time.inSeconds.remainder(60))}';
+  }
+}
+
+/// [status] in caption type above a duration [face]'s digits, fading out
+/// as its ring lights unless it is paused.
+class _Status extends StatelessWidget {
+  const new({required this.face, required this.status});
+
+  final FaceWidget face;
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        status,
+        maxLines: 1,
+        style: AppTheme.faceCaptionStyle(
+          Theme.of(context).colorScheme,
+          face.size,
+        ),
+      ),
+    );
+    final lit = face.ringLit;
+    if (lit == null || face.paused) return text;
+    return ValueListenableBuilder<double>(
+      valueListenable: lit,
+      builder: (context, value, child) =>
+          Opacity(opacity: (1 - value).clamp(0.0, 1.0), child: child),
+      child: text,
+    );
   }
 }

@@ -57,6 +57,18 @@ abstract final class AppTheme {
   /// of the cube's edge.
   static const double faceCaptionGapFraction = 0.03;
 
+  /// The weight of all text on a face.
+  static const FontWeight faceFontWeight = FontWeight.w600;
+
+  /// The small type of a duration face's label and status, on a cube of
+  /// edge [size].
+  static TextStyle faceCaptionStyle(ColorScheme scheme, double size) =>
+      TextStyle(
+        fontSize: size * faceCaptionFraction,
+        fontWeight: faceFontWeight,
+        color: scheme.onSurfaceVariant,
+      );
+
   /// Opacity of a seven-segment digit's unlit segments, drawn in the text
   /// colour so the faint "8" behind every digit suits light and dark.
   static const double segmentOffOpacity = 0.08;
