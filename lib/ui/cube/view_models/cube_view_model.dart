@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
@@ -9,6 +10,7 @@ import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
@@ -35,6 +37,9 @@ import 'package:flutter/scheduler.dart';
 /// Landing on a duration face arms it, and flipping away from a timed face
 /// stops it: the timer itself ([timer], [ringLit], [remaining], [stopped])
 /// lives in a [TimerController] this view model owns and forwards.
+///
+/// Each focus session that runs to its end counts as one of today's
+/// rounds ([roundsToday]) in the [DailyStatsRepository].
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces.
   new({
@@ -43,22 +48,27 @@ class CubeViewModel extends ChangeNotifier {
     required Clock clock,
     required Notifications notifications,
     required Alerts alerts,
+    required this._dailyStatsRepository,
     this._motion = CubeMotion.standard,
-  }) : _timer = TimerController(
+  }) : _clock = clock,
+       _timer = TimerController(
          clock: clock,
          notifications: notifications,
          alerts: alerts,
        ) {
     _controller = AnimationController.unbounded(vsync: const _Vsync())
       ..addListener(_onTick);
-    _timer.addListener(notifyListeners);
+    _timer.addListener(_onTimerChanged);
     unawaited(_loadFaces());
+    unawaited(_loadRoundsToday());
   }
 
   final FacesRepository _facesRepository;
   final Haptics _haptics;
   final CubeMotion _motion;
   final TimerController _timer;
+  final DailyStatsRepository _dailyStatsRepository;
+  final Clock _clock;
   final _landed = StreamController<FaceSlot>.broadcast();
 
   /// Drives the snap (turn progress) and then the squash (0 to 1).
@@ -74,6 +84,13 @@ class CubeViewModel extends ChangeNotifier {
   FlipDirection? _snapDirection;
   FlipAxis? _landedAxis;
   bool _disposed = false;
+
+  /// Focus rounds completed on [_roundsDay], as last read or recorded.
+  int _rounds = 0;
+  DateTime? _roundsDay;
+
+  /// The last finished session counted, so each counts once.
+  TimerFinished? _countedFinish;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _orientation;
@@ -96,6 +113,23 @@ class CubeViewModel extends ChangeNotifier {
 
   /// The time to show on the timed face ([TimerController.remaining]).
   ValueListenable<Duration> get remaining => _timer.remaining;
+
+  /// Focus rounds completed today: 0 until any are, and again from local
+  /// midnight.
+  int get roundsToday {
+    final day = _roundsDay;
+    final now = _clock.now();
+    final today =
+        day != null &&
+        day.year == now.year &&
+        day.month == now.month &&
+        day.day == now.day;
+    return today ? _rounds : 0;
+  }
+
+  /// How many focus rounds the user aims for each day.
+  // TODO(jerryiscool24): read the daily goal from SettingsRepository, #22.
+  int get dailyGoal => 8;
 
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _landed.stream;
@@ -259,6 +293,38 @@ class CubeViewModel extends ChangeNotifier {
     unawaited(_haptics.lightTick());
     // Arms the face landed on, stopping whatever was timed on the last.
     _timer.arm(faceIn(activeFace));
+  }
+
+  void _onTimerChanged() {
+    _countFocusRound();
+    notifyListeners();
+  }
+
+  /// Counts the session that just finished as one of today's rounds, if it
+  /// timed a focus face.
+  void _countFocusRound() {
+    final state = _timer.state;
+    if (state is! TimerFinished || state == _countedFinish) return;
+    _countedFinish = state;
+    if (state.session.face.kind != FaceKind.focus) return;
+    unawaited(_recordFocusRound());
+  }
+
+  Future<void> _recordFocusRound() async {
+    final rounds = await _dailyStatsRepository.recordFocusRound();
+    _setRounds(rounds);
+  }
+
+  Future<void> _loadRoundsToday() async {
+    final rounds = await _dailyStatsRepository.loadRoundsToday();
+    _setRounds(rounds);
+  }
+
+  void _setRounds(int rounds) {
+    if (_disposed) return;
+    _rounds = rounds;
+    _roundsDay = _clock.now();
+    notifyListeners();
   }
 
   void _setTurn(CubeTurn turn) {

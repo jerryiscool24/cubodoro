@@ -1,3 +1,4 @@
+import 'package:cubodoro/data/repositories/daily_stats_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
@@ -31,6 +32,10 @@ void main() {
       clock: clock,
       notifications: FakeNotifications(),
       alerts: FakeAlerts(),
+      dailyStatsRepository: DailyStatsRepository(
+        prefs: memoryPrefs(),
+        clock: clock,
+      ),
     );
   });
 
