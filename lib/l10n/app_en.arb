@@ -295,5 +295,13 @@
   "flipRightAction": "Flip right",
   "@flipRightAction": {
     "description": "Screen-reader action that turns the cube as a swipe right would, rolling the front face away to the right."
+  },
+  "intentionTitle": "Today's intention",
+  "@intentionTitle": {
+    "description": "Heading of the screen where the user plans up to three tasks for the day, shown on the first launch of each day."
+  },
+  "intentionSkip": "Skip",
+  "@intentionSkip": {
+    "description": "Button on Today's intention that goes to the cube without planning; always visible."
   }
 }
