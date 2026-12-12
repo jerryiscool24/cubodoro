@@ -102,9 +102,8 @@ void main() {
   test('reports a failed save and lets the user try again', () async {
     final prefs = MockSharedPreferencesAsync();
     when(() => prefs.getString(any())).thenAnswer((_) async => null);
-    when(
-      () => prefs.setString(any(), any()),
-    ).thenThrow(PlatformException(code: 'io'));
+    when(() => prefs.setString(any(), any()))
+        .thenThrow(PlatformException(code: 'io'));
     final failing = FaceEditorViewModel(
       face: pomodoro,
       facesRepository: FacesRepository(prefs: prefs),
