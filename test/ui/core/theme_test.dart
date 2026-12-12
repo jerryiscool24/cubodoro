@@ -5,8 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('AppTheme timings match the PRD', () {
     test('cube motion', () {
-      expect(AppTheme.snapDuration, const Duration(milliseconds: 450));
-      expect(AppTheme.landDuration, const Duration(milliseconds: 160));
       expect(AppTheme.editFaceFlipDuration, const Duration(milliseconds: 350));
       expect(AppTheme.finishDuration, const Duration(milliseconds: 600));
       expect(

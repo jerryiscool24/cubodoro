@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cubodoro/config/dependencies.dart';
 import 'package:cubodoro/ui/core/cubodoro_app.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
@@ -130,6 +132,7 @@ void main() {
           child: CubodoroApp(
             providers: buildProviders(
               clock: FakeClock(testNow),
+              haptics: FakeHaptics(),
               prefs: emptyPrefs(),
             ),
           ),
@@ -179,6 +182,51 @@ void main() {
       await tester.pumpApp(clock: FakeClock(testNow));
 
       await tester.fling(find.byType(CubeView), const Offset(0, -40), 1500);
+      await tester.pumpAndSettle();
+
+      expectFrontFace('25');
+    });
+  });
+
+  group('landing', () {
+    testWidgets('ticks the haptics once per flip', (tester) async {
+      final haptics = FakeHaptics();
+      await tester.pumpApp(clock: FakeClock(testNow), haptics: haptics);
+
+      await swipe(tester, const Offset(0, -120));
+      await swipe(tester, const Offset(-120, 0));
+      await swipe(tester, const Offset(0, -20)); // springs back
+
+      expect(haptics.lightTicks, 2);
+    });
+
+    testWidgets('squashes the landed face, then restores its size', (
+      tester,
+    ) async {
+      await tester.pumpApp(clock: FakeClock(testNow));
+
+      await tester.drag(find.byType(CubeView), const Offset(0, -120));
+      var shortest = double.infinity;
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final label = find.text('25');
+        if (label.evaluate().isNotEmpty &&
+            find.text(_clock).evaluate().isEmpty) {
+          shortest = math.min(shortest, tester.getRect(label).height);
+        }
+      }
+      await tester.pumpAndSettle();
+      final rest = tester.getRect(find.text('25')).height;
+
+      expect(shortest, lessThan(rest * 0.97));
+    });
+
+    testWidgets('a swipe during the snap is ignored', (tester) async {
+      await tester.pumpApp(clock: FakeClock(testNow));
+
+      await tester.drag(find.byType(CubeView), const Offset(0, -120));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.drag(find.byType(CubeView), const Offset(-120, 0));
       await tester.pumpAndSettle();
 
       expectFrontFace('25');
