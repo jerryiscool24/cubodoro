@@ -4,6 +4,7 @@ import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
+import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,7 +110,6 @@ class _TimedFace extends StatelessWidget {
       TimerPaused() => (strings.timerPaused, true),
       TimerIdle() || TimerFinished() => (null, false),
     };
-    final counting = timer is TimerRunning || timer is TimerPaused;
     return ValueListenableBuilder<Duration>(
       valueListenable: viewModel.remaining,
       builder: (context, remaining, _) => _DurationFace(
@@ -119,10 +119,14 @@ class _TimedFace extends StatelessWidget {
         time: remaining,
         ringLit: lit ? viewModel.ringLit : null,
         status: status,
-        paused: timer is TimerPaused,
-        countingDown: timer is TimerRunning,
-        lastMinute: counting && remaining <= AppTheme.lastMinute,
-        finish: timer is TimerFinished ? viewModel.finishProgress : null,
+        phase: switch (timer) {
+          TimerRunning() || TimerPaused() => FaceCounting(
+            paused: timer is TimerPaused,
+            lastMinute: remaining <= AppTheme.lastMinute,
+          ),
+          TimerFinished() => FaceFinishing(viewModel.finishProgress),
+          TimerIdle() || TimerArming() => const FaceStill(),
+        },
       ),
     );
   }
@@ -137,10 +141,7 @@ class _DurationFace extends StatelessWidget {
     required this.time,
     this.ringLit,
     this.status,
-    this.paused = false,
-    this.countingDown = false,
-    this.lastMinute = false,
-    this.finish,
+    this.phase = const FaceStill(),
   });
 
   final Face face;
@@ -149,10 +150,7 @@ class _DurationFace extends StatelessWidget {
   final Duration time;
   final ValueListenable<double>? ringLit;
   final String? status;
-  final bool paused;
-  final bool countingDown;
-  final bool lastMinute;
-  final ValueListenable<double>? finish;
+  final FacePhase phase;
 
   @override
   Widget build(BuildContext context) => FaceWidget(
@@ -162,10 +160,7 @@ class _DurationFace extends StatelessWidget {
     time: time,
     ringLit: ringLit,
     status: status,
-    paused: paused,
-    countingDown: countingDown,
-    lastMinute: lastMinute,
-    finish: finish,
+    phase: phase,
     quarterTurns: quarterTurns,
   );
 }

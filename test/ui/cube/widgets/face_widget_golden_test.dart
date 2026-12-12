@@ -1,5 +1,6 @@
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/ui/core/theme.dart';
+import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,7 +130,7 @@ void main() {
               ringColor: color,
               time: Duration(seconds: left),
               ringLit: lit(left / total),
-              countingDown: true,
+              phase: const FaceCounting(),
             ),
           );
           await tester.pump(AppTheme.countdownPulse ~/ 4);
@@ -154,8 +155,7 @@ void main() {
               ringColor: color,
               time: const Duration(seconds: 42),
               ringLit: lit(42 / total),
-              countingDown: true,
-              lastMinute: true,
+              phase: const FaceCounting(lastMinute: true),
             ),
           );
           await tester.pump(AppTheme.countdownPulse ~/ 4);
@@ -185,7 +185,7 @@ void main() {
           time: const Duration(minutes: 9, seconds: 22),
           ringLit: lit,
           status: 'paused',
-          paused: true,
+          phase: const FaceCounting(paused: true),
         ),
       );
 

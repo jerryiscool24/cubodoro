@@ -4,6 +4,7 @@ import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/widgets/clock_face_content.dart';
+import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,15 +17,19 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A face being timed passes [ringLit], which lights its ring and repaints
 /// only the ring as it changes, and may show a [status] above the digits
-/// that fades out as the ring lights. A [paused] face keeps its [status]
-/// and dims its digits, so it reads as paused by more than colour.
+/// that fades out as the ring lights. Its [phase] says what its session is
+/// doing:
 ///
-/// While [countingDown], the ring's leading segment glows, pulsing every
-/// [AppTheme.countdownPulse]. In the [lastMinute] the ring turns warm red
-/// and orange, and the digits of a face counting down pulse each time they
-/// change. With Reduce Motion on ([MediaQuery.disableAnimationsOf]) nothing
-/// pulses: no glow and no digit pulse. A face that has just [finish]ed
-/// bursts its ring and refills it as the finish runs from 0 to 1.
+/// - [FaceCounting]: the ring's leading segment glows, pulsing every
+///   [AppTheme.countdownPulse]. In the last minute the ring turns warm red
+///   and orange, and the digits pulse each time they change. A paused face
+///   keeps its [status] and dims its digits, and neither glows nor pulses,
+///   so it reads as paused by more than colour.
+/// - [FaceFinishing]: the ring bursts and refills as the finish runs from
+///   0 to 1, following the finish rather than [ringLit].
+///
+/// With Reduce Motion on ([MediaQuery.disableAnimationsOf]) nothing
+/// pulses: no glow and no digit pulse.
 class FaceWidget extends StatelessWidget {
   /// Creates a face of edge [size] showing [label].
   ///
@@ -37,10 +42,7 @@ class FaceWidget extends StatelessWidget {
     this.time,
     this.ringLit,
     this.status,
-    this.paused = false,
-    this.countingDown = false,
-    this.lastMinute = false,
-    this.finish,
+    this.phase = const FaceStill(),
     this.quarterTurns = 0,
     this.dailyRounds,
     super.key,
@@ -68,23 +70,26 @@ class FaceWidget extends StatelessWidget {
   /// fading out as [ringLit] rises; nothing when null.
   final String? status;
 
-  /// Whether the face's session is paused: its [status] stays rather than
-  /// fading, and its digits are dimmed.
-  final bool paused;
+  /// What the face's session is doing: still, counting down or finishing.
+  final FacePhase phase;
 
-  /// Whether the face's session is counting down: the ring's leading
-  /// segment glows and pulses.
-  final bool countingDown;
+  /// Whether the face is counting down right now, not paused.
+  bool get running => switch (phase) {
+    FaceCounting(:final running) => running,
+    _ => false,
+  };
 
-  /// Whether the face's session is in its last minute
-  /// ([AppTheme.lastMinute]): the ring is warm and, while [countingDown],
-  /// the digits pulse.
-  final bool lastMinute;
+  /// Whether the face's session is paused.
+  bool get paused => switch (phase) {
+    FaceCounting(:final paused) => paused,
+    _ => false,
+  };
 
-  /// How far through the finish of its session the face is, 0 to 1, or
-  /// null if it has not finished. Its ring follows this rather than
-  /// [ringLit].
-  final ValueListenable<double>? finish;
+  /// Whether the face's countdown is in its last minute: the ring is warm.
+  bool get lastMinute => switch (phase) {
+    FaceCounting(:final lastMinute) => lastMinute,
+    _ => false,
+  };
 
   /// Clockwise quarter-turns that make the content read upright.
   final int quarterTurns;
@@ -153,8 +158,7 @@ class _DurationContentState extends State<_DurationContent>
   }
 
   void _updateGlow() {
-    _glows =
-        widget.face.countingDown && !MediaQuery.disableAnimationsOf(context);
+    _glows = widget.face.running && !MediaQuery.disableAnimationsOf(context);
     if (_glows) {
       if (!_glow.isAnimating) _glow.repeat();
     } else {
@@ -197,7 +201,7 @@ class _DurationContentState extends State<_DurationContent>
     final face = widget.face;
     final ring = face.lastMinute ? AppTheme.lastMinuteRingColor : widget.ring;
     final track = AppTheme.ringTrackColor(ring);
-    if (face.finish case final finish?) {
+    if (face.phase case FaceFinishing(progress: final finish)) {
       return SegmentRingPainter.live(
         lit: finish,
         burst: finish,
@@ -288,7 +292,7 @@ class _DigitsState extends State<_Digits> with SingleTickerProviderStateMixin {
   );
 
   bool get _pulses =>
-      widget.face.countingDown &&
+      widget.face.running &&
       widget.face.lastMinute &&
       !MediaQuery.disableAnimationsOf(context);
 

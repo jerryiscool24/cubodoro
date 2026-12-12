@@ -2,6 +2,7 @@ import 'package:cubodoro/ui/core/painters/daily_dots_painter.dart';
 import 'package:cubodoro/ui/core/painters/segment_ring_painter.dart';
 import 'package:cubodoro/ui/core/painters/seven_segment_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
+import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -316,7 +317,7 @@ void main() {
           time: const Duration(minutes: 25),
           ringLit: lit,
           status: 'paused',
-          paused: true,
+          phase: const FaceCounting(paused: true),
         ),
       );
       final scheme = Theme.of(tester.element(find.byType(FaceWidget)))
@@ -344,9 +345,7 @@ void main() {
       ringColor: _red,
       time: time,
       ringLit: lit,
-      paused: paused,
-      countingDown: !paused,
-      lastMinute: true,
+      phase: FaceCounting(paused: paused, lastMinute: true),
     );
 
     double digitsWidth(WidgetTester tester) => tester
@@ -414,7 +413,7 @@ void main() {
         ringColor: _red,
         time: const Duration(minutes: 12, seconds: 30),
         ringLit: lit,
-        countingDown: true,
+        phase: const FaceCounting(),
       ),
     );
 
@@ -446,8 +445,7 @@ void main() {
           ringColor: _red,
           time: time,
           ringLit: lit,
-          countingDown: true,
-          lastMinute: time <= AppTheme.lastMinute,
+          phase: FaceCounting(lastMinute: time <= AppTheme.lastMinute),
         );
 
     testWidgets('does not pulse its ring', (tester) async {
