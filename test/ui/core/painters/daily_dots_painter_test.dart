@@ -5,7 +5,7 @@ import 'package:mocktail/mocktail.dart';
 
 const _ink = Color(0xFF1B1B1F);
 
-class _MockCanvas extends Mock implements Canvas {}
+class _MockCanvas extends Mock implements Canvas;
 
 void main() {
   setUpAll(() {

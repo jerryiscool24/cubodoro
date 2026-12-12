@@ -5,7 +5,7 @@ import 'package:cubodoro/ui/core/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Today's focus [rounds] against the daily [goal], with the words a screen
+/// Today's focus rounds against the daily goal, with the words a screen
 /// reader speaks for them.
 typedef DailyRounds = ({int rounds, int goal, String semanticsLabel});
 
