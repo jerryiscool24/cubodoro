@@ -217,6 +217,15 @@ class DatabaseService {
     });
   }
 
+  /// Deletes every row of every table by dropping the tables and creating
+  /// them again at [schemaVersion], as on a fresh install.
+  ///
+  /// One transaction: if it fails, nothing changes.
+  Future<void> deleteAll() async {
+    final db = await _db;
+    await db.transaction(db.recreateTables);
+  }
+
   /// Whether a backup written at schema [version] can be restored by this
   /// build: the current version, or an older one it has a loader for.
   bool canRestore(int version) =>

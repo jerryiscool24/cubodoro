@@ -28,6 +28,7 @@ void main() {
       BackupViewModel(
         backupRepository: BackupRepository(
           database: database,
+          prefs: emptyPrefs(),
           clock: FakeClock(testNow),
         ),
         fileShare: FakeFileShareService()..picked = picked,
