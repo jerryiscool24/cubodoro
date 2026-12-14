@@ -1,3 +1,6 @@
+import 'package:cubodoro/data/repositories/shown_today_repository.dart';
+import 'package:cubodoro/domain/models/daily_screen.dart';
+import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/ui/core/painters/daily_dots_painter.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/intention/widgets/intention_view.dart';
@@ -10,7 +13,13 @@ import '../../../helpers/helpers.dart';
 void main() {
   late MockSharedPreferencesAsync prefs;
 
-  setUp(() => prefs = memoryPrefs());
+  // The daily quote (#53) was already shown today, so the app opens on the
+  // intention.
+  setUp(
+    () => prefs = memoryPrefs({
+      ShownTodayRepository.keyFor(DailyScreen.quote): localDateKey(testNow),
+    }),
+  );
 
   /// The goal the Clock face's dots are drawn for.
   int dotsGoal(WidgetTester tester) {
