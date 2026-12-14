@@ -29,14 +29,20 @@ class DataWipeRepository {
       debugPrint('DataWipeRepository: deleting the database failed ($error)');
       return DeleteAllFailed(error);
     }
+    final result = await _clearPrefs();
+    // Only now, so whatever starts again reads the cleared preferences.
     _deleted.add(null);
+    return result;
+  }
+
+  Future<DeleteAllResult> _clearPrefs() async {
     try {
       await _prefs.clear();
+      return const AllDataDeleted();
     } on Object catch (error) {
       debugPrint('DataWipeRepository: clearing preferences failed ($error)');
       return DeleteAllFailed(error);
     }
-    return const AllDataDeleted();
   }
 
   /// Fires after each [deleteAll] that emptied the database, so the app
