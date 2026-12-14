@@ -216,6 +216,10 @@ abstract final class AppTheme {
   /// The widest the check-in card grows, in logical px, on a tablet.
   static const double checkInMaxWidth = 480;
 
+  /// How long the day recap takes to fade in over the cube, unless Reduce
+  /// Motion is on.
+  static const Duration recapEntrance = Duration(milliseconds: 300);
+
   /// The smallest tap target, in logical px, on each side: the design
   /// language's floor, which every button theme enforces.
   static const double minTapTarget = 44;

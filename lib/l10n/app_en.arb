@@ -444,5 +444,69 @@
   "checkInSwitchTask": "Switch task",
   "@checkInSwitchTask": {
     "description": "Check-in button after a break: makes the next open task of the plan current, wrapping to the first."
+  },
+  "recapButton": "Recap",
+  "@recapButton": {
+    "description": "Button on the Clock face that opens today's recap."
+  },
+  "recapButtonLabel": "Today's recap",
+  "@recapButtonLabel": {
+    "description": "Screen-reader label of the Recap button on the Clock face."
+  },
+  "recapTitle": "Today",
+  "@recapTitle": {
+    "description": "Heading of the day recap screen, which shows what the user got done today."
+  },
+  "recapClose": "Close",
+  "@recapClose": {
+    "description": "Tooltip and screen-reader label of the button that closes the day recap and returns to the cube."
+  },
+  "recapTasksFigure": "{done} of {planned}",
+  "@recapTasksFigure": {
+    "description": "The day recap's tasks figure, drawn large: tasks done of tasks planned today.",
+    "placeholders": {
+      "done": {"type": "int"},
+      "planned": {"type": "int"}
+    }
+  },
+  "recapTasksCaption": "tasks done",
+  "@recapTasksCaption": {
+    "description": "Caption under the day recap's tasks figure."
+  },
+  "recapTasksLabel": "{done} of {planned} {planned, plural, =1{task} other{tasks}} done",
+  "@recapTasksLabel": {
+    "description": "What a screen reader says for the day recap's tasks figure.",
+    "placeholders": {
+      "done": {"type": "int"},
+      "planned": {"type": "int"}
+    }
+  },
+  "recapPomodorosCaption": "{count, plural, =1{Pomodoro} other{Pomodoros}}",
+  "@recapPomodorosCaption": {
+    "description": "Caption under the day recap's figure of focus sessions completed today.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "recapPomodorosLabel": "{count} {count, plural, =1{Pomodoro} other{Pomodoros}} completed",
+  "@recapPomodorosLabel": {
+    "description": "What a screen reader says for the day recap's figure of focus sessions completed today.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "recapMinutesCaption": "focus {minutes, plural, =1{minute} other{minutes}}",
+  "@recapMinutesCaption": {
+    "description": "Caption under the day recap's figure of minutes focused today.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "recapMinutesLabel": "{minutes} focus {minutes, plural, =1{minute} other{minutes}}",
+  "@recapMinutesLabel": {
+    "description": "What a screen reader says for the day recap's figure of minutes focused today.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
   }
 }

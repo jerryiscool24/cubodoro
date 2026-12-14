@@ -10,6 +10,7 @@ import 'package:cubodoro/ui/cube/widgets/cube_semantics.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_stack.dart';
 import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
 import 'package:cubodoro/ui/intention/widgets/intention_view.dart';
+import 'package:cubodoro/ui/recap/widgets/recap_view.dart';
 import 'package:cubodoro/ui/settings/widgets/settings_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,8 @@ import 'package:provider/provider.dart';
 ///
 /// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
 /// A tap pauses or resumes the running face. On the Clock face a Plan
-/// button reopens Today's intention. A [CheckInCard] shows at the bottom
+/// button reopens Today's intention and a Recap button opens the day
+/// recap. A [CheckInCard] shows at the bottom
 /// while a check-in waits for an answer. [CubeSemantics] offers the same
 /// commands to a screen reader.
 class CubeView extends StatelessWidget {
@@ -49,6 +51,10 @@ class CubeView extends StatelessWidget {
                       ),
                     );
                   },
+                ),
+                const Align(
+                  alignment: Alignment.topLeft,
+                  child: _RecapButton(),
                 ),
                 const Align(
                   alignment: Alignment.topRight,
@@ -92,6 +98,30 @@ class _PlanButton extends StatelessWidget {
           ),
         ),
         child: Text(strings.planButton),
+      ),
+    );
+  }
+}
+
+/// The Recap button: opens the day recap over the cube. Shown, like the
+/// Plan button, only while the Clock face is in front and at rest.
+class _RecapButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.canOpenSettings,
+    );
+    if (!visible) return const SizedBox.shrink();
+    final strings = AppLocalizations.of(context);
+    return Semantics(
+      label: strings.recapButtonLabel,
+      button: true,
+      excludeSemantics: true,
+      child: TextButton(
+        onPressed: () => RecapView.show(context),
+        child: Text(strings.recapButton),
       ),
     );
   }
