@@ -1,61 +1,10 @@
 import 'dart:async';
 
 import 'package:cubodoro/data/services/clock.dart';
-import 'package:cubodoro/domain/models/task.dart';
+import 'package:cubodoro/domain/models/check_in.dart';
+import 'package:cubodoro/domain/models/check_in_answer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-
-/// When a check-in is asked.
-enum CheckInKind {
-  /// A focus session ran to its end: `Done with [task]?`, answered Keep
-  /// going ([CheckInAnswer.stay]) or Done ([CheckInAnswer.moveOn]).
-  afterFocus,
-
-  /// A break ran to its end: `Back to [task]?`, answered Continue
-  /// ([CheckInAnswer.stay]) or Switch task ([CheckInAnswer.moveOn]).
-  afterBreak,
-}
-
-/// How a check-in was answered. What each means is up to whoever asked.
-enum CheckInAnswer {
-  /// Keep the task current: Keep going after focus, Continue after a
-  /// break. Also what no answer
-  /// before the deadline counts as.
-  stay,
-
-  /// Move off the task: Done after focus, Switch task after a break.
-  moveOn,
-}
-
-/// A question about the current [task], asked as a session ends, waiting
-/// for an answer until [deadline].
-@immutable
-final class CheckIn {
-  /// Creates a check-in of [kind] about [task].
-  const new({required this.kind, required this.task, required this.deadline});
-
-  /// How long a check-in waits for an answer after its session ends.
-  static const timeout = Duration(seconds: 10);
-
-  /// When it is asked, and so what it asks.
-  final CheckInKind kind;
-
-  /// The task it asks about.
-  final Task task;
-
-  /// When no answer counts as [CheckInAnswer.stay], by the [Clock].
-  final DateTime deadline;
-
-  @override
-  bool operator ==(Object other) =>
-      other is CheckIn &&
-      other.kind == kind &&
-      other.task == task &&
-      other.deadline == deadline;
-
-  @override
-  int get hashCode => Object.hash(kind, task, deadline);
-}
 
 /// The check-in card's view model: holds the one [pending] check-in and
 /// times it out. Owned by `CubeViewModel`, which asks ([ask]) when a

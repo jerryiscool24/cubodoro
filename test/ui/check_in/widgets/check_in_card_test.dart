@@ -1,7 +1,7 @@
 import 'package:cubodoro/data/repositories/task_repository.dart';
+import 'package:cubodoro/domain/models/check_in.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
-import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:flutter_test/flutter_test.dart';

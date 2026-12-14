@@ -1,5 +1,7 @@
+import 'package:cubodoro/domain/models/check_in.dart';
+import 'package:cubodoro/domain/models/check_in_answer.dart';
+import 'package:cubodoro/domain/models/check_in_kind.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
-import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:material_ui/material_ui.dart';

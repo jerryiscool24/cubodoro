@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/domain/models/check_in.dart';
+import 'package:cubodoro/domain/models/check_in_answer.dart';
+import 'package:cubodoro/domain/models/check_in_kind.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
