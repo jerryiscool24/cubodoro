@@ -5,17 +5,18 @@ import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
+import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
-import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
+import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
@@ -25,11 +26,11 @@ import 'package:cubodoro/ui/cube/view_models/session_endings.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 import 'package:flutter/foundation.dart';
 
-/// The hub of the cube screen: the only thing the cube widgets talk to.
+/// The hub of the cube screen: the cube widgets reach everything through it.
 ///
 /// Combines the faces with the cube maths. The active face is always
 /// derived from [orientation], never stored. It decides what landings and
-/// long-presses mean; collaborators it owns and forwards do the rest:
+/// long-presses mean; collaborators it owns, forwards or exposes do the rest:
 ///
 /// - [CubeFaces] holds the faces from [FacesRepository] ([faceIn]) and
 ///   which one's editor is open ([editing]);
@@ -39,17 +40,21 @@ import 'package:flutter/foundation.dart';
 ///   [finishProgress]); input is ignored while it moves ([acceptsInput]);
 /// - a [TimerController] times the face landed on ([timer], [ringLit],
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
-/// - a [DailyProgress] counts each focus session that runs to its end as
-///   one of today's rounds ([roundsToday]) against the [dailyGoal], which
-///   follows today's plan;
+/// - a [DailyProgress] ([today]) counts today's rounds against the goal,
+///   which follows today's plan, and names the current task and its
+///   session;
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over;
-/// - [SessionEndings] logs each session that ends, then hops and rolls.
+/// - a [CheckInViewModel] ([checkIn]) holds the question a finished
+///   session asks about the current task;
+/// - [SessionEndings] logs each session that ends, then hops, checks in
+///   and rolls.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings,
   /// loading them again each time [dataReplaced] fires (after an import).
   /// Today's plan is read from [planRepository] (none means nothing is ever
-  /// planned) and read again each time [planChanged] fires.
+  /// planned) and read again each time [planChanged] fires. A check-in
+  /// answered Done marks its task done through [taskRepository].
   new({
     required FacesRepository facesRepository,
     required Haptics haptics,
@@ -59,6 +64,7 @@ class CubeViewModel extends ChangeNotifier {
     required SettingsRepository settingsRepository,
     required SessionRepository sessionRepository,
     PlanRepository? planRepository,
+    TaskRepository? taskRepository,
     Stream<void>? planChanged,
     CubeMotion motion = CubeMotion.standard,
     Stream<void>? dataReplaced,
@@ -77,7 +83,8 @@ class CubeViewModel extends ChangeNotifier {
        _autoCycle = AutoCycle(
          settingsRepository: settingsRepository,
          clock: clock,
-       ) {
+       ),
+       _checkIn = CheckInViewModel(clock: clock) {
     _faces = CubeFaces(facesRepository: facesRepository, timer: _timer);
     _turner = CubeTurner(
       haptics: haptics,
@@ -92,6 +99,8 @@ class CubeViewModel extends ChangeNotifier {
       faces: _faces,
       turner: _turner,
       clock: clock,
+      checkIn: _checkIn,
+      tasks: taskRepository,
     );
     _faces.addListener(notifyListeners);
     _timer.addListener(notifyListeners);
@@ -105,6 +114,7 @@ class CubeViewModel extends ChangeNotifier {
   final TimerController _timer;
   final DailyProgress _progress;
   final AutoCycle _autoCycle;
+  final CheckInViewModel _checkIn;
   late final SessionEndings _endings;
   late final StreamSubscription<void>? _reloading;
   final _settingsRequested = StreamController<void>.broadcast();
@@ -136,9 +146,6 @@ class CubeViewModel extends ChangeNotifier {
 
   /// The time to show on the timed face ([TimerController.remaining]).
   ValueListenable<Duration> get remaining => _timer.remaining;
-
-  /// Focus rounds completed today ([DailyProgress.roundsToday]).
-  int get roundsToday => _progress.roundsToday;
 
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _turner.landed;
@@ -265,24 +272,15 @@ class CubeViewModel extends ChangeNotifier {
   /// Turns auto cycle on or off, and stores the choice.
   Future<void> setAutoCycle(bool on) => _autoCycle.setOn(on);
 
-  /// How many focus rounds the user aims for today: the sum of today's
-  /// plan's estimates, or [fixedDailyGoal] with nothing planned.
-  int get dailyGoal => _progress.goal;
+  /// Today's rounds against the daily goal, the current task and its
+  /// session, and the fixed goal set in settings. Changes to it notify
+  /// this view model's listeners too.
+  DailyProgress get today => _progress;
 
-  /// The daily goal set in settings, used when nothing is planned.
-  int get fixedDailyGoal => _progress.fixedGoal;
-
-  /// Whether [fixedDailyGoal] can go a round lower: it is above
-  /// [DailyGoal.min].
-  bool get canLowerDailyGoal => fixedDailyGoal > DailyGoal.min;
-
-  /// Whether [fixedDailyGoal] can go a round higher: it is below
-  /// [DailyGoal.max].
-  bool get canRaiseDailyGoal => fixedDailyGoal < DailyGoal.max;
-
-  /// Sets the fixed daily goal ([DailyProgress.setGoal]); it applies at
-  /// once and is stored.
-  Future<void> setDailyGoal(int goal) => _progress.setGoal(goal);
+  /// The check-in card's view model: a focus session that ran to its end
+  /// with a current task asks `Done with [task]?` and holds the roll to
+  /// the break until answered; a break asks `Back to [task]?`.
+  CheckInViewModel get checkIn => _checkIn;
 
   @override
   void dispose() {
@@ -293,6 +291,7 @@ class CubeViewModel extends ChangeNotifier {
     _timer.dispose();
     _progress.dispose();
     _autoCycle.dispose();
+    _checkIn.dispose();
     unawaited(_settingsRequested.close());
     super.dispose();
   }

@@ -7,6 +7,7 @@ import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/domain/models/plan_progress.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:flutter/foundation.dart';
@@ -61,8 +62,23 @@ class DailyProgress extends ChangeNotifier {
   /// The goal from settings, used when nothing is planned.
   int get fixedGoal => _fixedGoal;
 
+  /// Whether [fixedGoal] can go a round lower: it is above [DailyGoal.min].
+  bool get canLowerGoal => _fixedGoal > DailyGoal.min;
+
+  /// Whether [fixedGoal] can go a round higher: it is below
+  /// [DailyGoal.max].
+  bool get canRaiseGoal => _fixedGoal < DailyGoal.max;
+
   /// The task focus rounds count toward ([PlanProgress.currentTask]).
   Task? get currentTask => progress.currentTask;
+
+  /// Which session of the [currentTask] the next or running focus round
+  /// is ([PlanProgress.session]).
+  PlanSession? get session => progress.session;
+
+  /// The tasks to store to switch off the [currentTask]
+  /// ([PlanProgress.switchedTasks]).
+  List<Task> get switchedTasks => progress.switchedTasks;
 
   /// Adds [record] of a session that ended to the log, then reads today's
   /// log again.

@@ -92,7 +92,7 @@ void main() {
   testRounds('the daily goal defaults to 8', (tester) async {
     await tester.pump();
 
-    expect(viewModel.dailyGoal, 8);
+    expect(viewModel.today.goal, 8);
   });
 
   testRounds('starts with the rounds stored for today', (tester) async {
@@ -103,7 +103,7 @@ void main() {
     viewModel = build();
     await tester.pump();
 
-    expect(viewModel.roundsToday, 3);
+    expect(viewModel.today.roundsToday, 3);
   });
 
   testRounds('a completed focus round counts and is stored', (tester) async {
@@ -111,7 +111,7 @@ void main() {
     await runToEnd(tester);
     await tester.pump();
 
-    expect(viewModel.roundsToday, 1);
+    expect(viewModel.today.roundsToday, 1);
     expect(
       await log().completedFocusRoundsToday(),
       1,
@@ -128,7 +128,7 @@ void main() {
     viewModel = build();
     await tester.pump();
 
-    expect(viewModel.roundsToday, 1);
+    expect(viewModel.today.roundsToday, 1);
   });
 
   testRounds('a finished session counts only once', (tester) async {
@@ -138,7 +138,7 @@ void main() {
     viewModel.togglePause();
     await tester.pump();
 
-    expect(viewModel.roundsToday, 1);
+    expect(viewModel.today.roundsToday, 1);
   });
 
   testRounds('a completed break does not count', (tester) async {
@@ -147,7 +147,7 @@ void main() {
     await runToEnd(tester);
     await tester.pump();
 
-    expect(viewModel.roundsToday, 0);
+    expect(viewModel.today.roundsToday, 0);
   });
 
   testRounds('a stopped focus session does not count', (tester) async {
@@ -157,7 +157,7 @@ void main() {
     await flip(tester, FlipDirection.down);
     await tester.pump();
 
-    expect(viewModel.roundsToday, 0);
+    expect(viewModel.today.roundsToday, 0);
     verifyNever(() => prefs.setString(any(), any()));
   });
 
@@ -168,11 +168,11 @@ void main() {
     await flipToFocus(tester);
     await runToEnd(tester);
     await tester.pump();
-    expect(viewModel.roundsToday, 1);
+    expect(viewModel.today.roundsToday, 1);
 
     clock.setTo(DateTime(2026, 12, 13, 0, 1));
 
-    expect(viewModel.roundsToday, 0);
+    expect(viewModel.today.roundsToday, 0);
   });
 
   group('the session log', () {

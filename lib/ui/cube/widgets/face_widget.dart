@@ -12,11 +12,13 @@ import 'package:material_ui/material_ui.dart';
 /// [ringColor]) shows [time] as MM:SS in seven-segment digits inside a
 /// 24-segment ring of its colour, with its [label] underneath and its
 /// [kind] under that, so focus and break faces differ by more than colour.
+/// A focus face running with a plan shows the current [task] between the
+/// digits and the label.
 ///
 /// A face being timed passes [ringLit], which lights its ring and repaints
-/// only the ring as it changes, and may show a [status] above the digits
-/// that fades out as the ring lights. Its [phase] says what its session is
-/// doing:
+/// only the ring as it changes, and may show a [status] above the digits.
+/// While arming the status fades out as the ring lights; while counting
+/// down it stays. Its [phase] says what its session is doing:
 ///
 /// - [FaceCounting]: the ring's leading segment glows, pulsing every
 ///   [AppTheme.countdownPulse]. In the last minute the ring turns warm red
@@ -42,6 +44,7 @@ class FaceWidget extends StatelessWidget {
     this.kind,
     this.ringLit,
     this.status,
+    this.task,
     this.phase = const FaceStill(),
     this.quarterTurns = 0,
     this.dailyRounds,
@@ -73,6 +76,10 @@ class FaceWidget extends StatelessWidget {
   /// A word shown above a duration face's digits, such as "starting",
   /// fading out as [ringLit] rises; nothing when null.
   final String? status;
+
+  /// The task shown under a duration face's digits, as it reads (see
+  /// `TaskLine`); nothing when null.
+  final String? task;
 
   /// What the face's session is doing: still, counting down or finishing.
   final FacePhase phase;

@@ -32,6 +32,14 @@
   "@timerPaused": {
     "description": "Shown above a duration face's digits while its session is paused; tapping the face resumes it."
   },
+  "timerPlanSession": "session {number} of {total}",
+  "@timerPlanSession": {
+    "description": "Shown above a focus face's digits while its session runs with a plan: which session of the current task this is, against the task's estimate.",
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "timerPauseAction": "Pause timer",
   "@timerPauseAction": {
     "description": "Screen-reader action (and double-tap hint) on the cube while a session runs, which pauses it."
@@ -406,5 +414,35 @@
   "intentionCarryOverHint": "add to today",
   "@intentionCarryOverHint": {
     "description": "Screen-reader hint of an unfinished task from an earlier day on Today's intention: what tapping it does."
+  },
+  "checkInDoneQuestion": "Done with {task}?",
+  "@checkInDoneQuestion": {
+    "description": "Check-in card shown when a focus session ends: asks whether the current task is finished.",
+    "placeholders": {
+      "task": {"type": "String"}
+    }
+  },
+  "checkInKeepGoing": "Keep going",
+  "@checkInKeepGoing": {
+    "description": "Check-in button after a focus session: the task is not finished and stays current."
+  },
+  "checkInDone": "Done",
+  "@checkInDone": {
+    "description": "Check-in button after a focus session: marks the task done, so the next task becomes current."
+  },
+  "checkInBackQuestion": "Back to {task}?",
+  "@checkInBackQuestion": {
+    "description": "Check-in card shown when a break ends: asks whether to go back to the current task.",
+    "placeholders": {
+      "task": {"type": "String"}
+    }
+  },
+  "checkInContinue": "Continue",
+  "@checkInContinue": {
+    "description": "Check-in button after a break: the current task stays current."
+  },
+  "checkInSwitchTask": "Switch task",
+  "@checkInSwitchTask": {
+    "description": "Check-in button after a break: makes the next open task of the plan current, wrapping to the first."
   }
 }

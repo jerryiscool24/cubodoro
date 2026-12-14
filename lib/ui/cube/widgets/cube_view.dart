@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/check_in/widgets/check_in_card.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
@@ -18,8 +19,9 @@ import 'package:provider/provider.dart';
 ///
 /// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
 /// A tap pauses or resumes the running face. On the Clock face a Plan
-/// button reopens Today's intention. [CubeSemantics] offers the
-/// same commands to a screen reader.
+/// button reopens Today's intention. A [CheckInCard] shows at the bottom
+/// while a check-in waits for an answer. [CubeSemantics] offers the same
+/// commands to a screen reader.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
   const new({super.key});
@@ -51,6 +53,10 @@ class CubeView extends StatelessWidget {
                 const Align(
                   alignment: Alignment.topRight,
                   child: _PlanButton(),
+                ),
+                const Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CheckInCard(),
                 ),
               ],
             ),

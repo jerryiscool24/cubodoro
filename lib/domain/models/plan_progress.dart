@@ -1,5 +1,6 @@
 import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/models/task.dart';
@@ -60,14 +61,34 @@ final class PlanProgress {
     );
   }
 
-  /// Which session of the [currentTask] the next focus round is: its
-  /// `number` (the rounds done on it plus one) `of` its estimate. Null
-  /// with no current task. The number can pass the estimate when a task
-  /// takes longer than planned.
-  ({int number, int of})? get session {
+  /// The tasks to store, with new orders, to switch off the [currentTask]:
+  /// the open tasks move round one place in the order, so the next open
+  /// task after the current one comes first (and so is current), and the
+  /// current one goes last. Done and other closed tasks keep their places.
+  ///
+  /// Empty with fewer than two open tasks: there is nothing to switch to.
+  List<Task> get switchedTasks {
+    if (!isPlanned) return const [];
+    final open = [
+      for (final task in plan.tasks)
+        if (task.status == TaskStatus.open) task,
+    ]..sort((a, b) => a.order.compareTo(b.order));
+    if (open.length < 2) return const [];
+    final rotated = [...open.skip(1), open.first];
+    return [
+      for (var i = 0; i < open.length; i++)
+        rotated[i].copyWith(order: open[i].order),
+    ];
+  }
+
+  /// Which session of the [currentTask] the next focus round is: the
+  /// rounds done on it plus one, of its estimate. Null with no current
+  /// task. The number can pass the estimate when a task takes longer than
+  /// planned.
+  PlanSession? get session {
     final task = currentTask;
     if (task == null) return null;
-    return (number: roundsDoneOn(task) + 1, of: task.estimate);
+    return PlanSession(number: roundsDoneOn(task) + 1, of: task.estimate);
   }
 
   /// The completed focus rounds in [records] logged against [task], on any

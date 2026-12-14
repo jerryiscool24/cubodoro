@@ -5,6 +5,7 @@ import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/helpers.dart';
 
 /// The daily goal follows today's plan, and focus rounds count toward the
-/// current task (#51).
+/// current task (#51); the current task and its session N of M show while
+/// focusing (#55).
 ///
 /// Time moves only when a test advances the [FakeClock]. Nothing sleeps.
 void main() {
@@ -99,11 +101,11 @@ void main() {
 
   group('the daily goal', () {
     testPlan('is the fixed goal with no plan', (tester) async {
-      expect(viewModel.dailyGoal, 8);
+      expect(viewModel.today.goal, 8);
     });
 
     testPlan('is the sum of the estimates with a plan', (tester) async {
-      expect(viewModel.dailyGoal, 5);
+      expect(viewModel.today.goal, 5);
     }, estimates: [2, 3]);
 
     testPlan('follows an estimate as it changes', (tester) async {
@@ -113,17 +115,17 @@ void main() {
       await tasks.saveTask(second.copyWith(estimate: 4));
       await tester.pump();
 
-      expect(viewModel.dailyGoal, 6);
+      expect(viewModel.today.goal, 6);
     }, estimates: [2, 3]);
 
     testPlan('set in settings changes the fallback, not the planned goal', (
       tester,
     ) async {
-      await viewModel.setDailyGoal(10);
+      await viewModel.today.setGoal(10);
       await tester.pump();
 
-      expect(viewModel.fixedDailyGoal, 10);
-      expect(viewModel.dailyGoal, 5);
+      expect(viewModel.today.fixedGoal, 10);
+      expect(viewModel.today.goal, 5);
     }, estimates: [2, 3]);
   });
 
@@ -136,7 +138,7 @@ void main() {
         database: deviceDatabase(prefs),
       ).planOn(testNow)).tasks;
       expect(record.taskId, first.id);
-      expect(viewModel.roundsToday, 1);
+      expect(viewModel.today.roundsToday, 1);
     }, estimates: [2, 3]);
 
     testPlan('gives a break no task', (tester) async {
@@ -152,6 +154,27 @@ void main() {
 
       final [record] = await log().recordsOn(testNow);
       expect(record.taskId, isNull);
+    });
+  });
+
+  group('the current task', () {
+    testPlan('is the first task of the plan, in its first session', (
+      tester,
+    ) async {
+      expect(viewModel.today.currentTask?.title, 'Task 1');
+      expect(viewModel.today.session, const PlanSession(number: 1, of: 2));
+    }, estimates: [2, 3]);
+
+    testPlan('moves on a session once a focus round is done', (tester) async {
+      await completeFocus(tester);
+
+      expect(viewModel.today.currentTask?.title, 'Task 1');
+      expect(viewModel.today.session, const PlanSession(number: 2, of: 2));
+    }, estimates: [2, 3]);
+
+    testPlan('is none with no plan', (tester) async {
+      expect(viewModel.today.currentTask, isNull);
+      expect(viewModel.today.session, isNull);
     });
   });
 }
