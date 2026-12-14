@@ -13,10 +13,10 @@ import 'package:provider/provider.dart';
 /// Open tasks from the last seven days are offered under the plan while
 /// it has room; tapping one adds it to today.
 ///
-/// Every edit is stored at once through its own [IntentionViewModel]. Skip
-/// is always visible; Start focusing shows once a task is planned. Both
-/// call [onDone], and whoever opened the screen moves on (the launch gate
-/// to the cube).
+/// Every edit is stored at once through its own [IntentionViewModel].
+/// Start focusing and Skip are always there, planned or not; both call
+/// [onDone], and whoever opened the screen moves on (the launch gate to the
+/// cube).
 ///
 /// Its text scales with the system text size, scrolling when it no longer
 /// fits, and every control is at least 44 x 44.
@@ -73,13 +73,11 @@ class _IntentionScreen extends StatelessWidget {
               for (final offer in viewModel.offers)
                 _CarryOverTile(key: ValueKey(offer.task.id), offer: offer),
             ],
-            if (viewModel.tasks.isNotEmpty) ...[
-              const SizedBox(height: AppTheme.sheetPadding),
-              FilledButton(
-                onPressed: onDone,
-                child: Text(strings.intentionStart),
-              ),
-            ],
+            const SizedBox(height: AppTheme.sheetPadding),
+            FilledButton(
+              onPressed: onDone,
+              child: Text(strings.intentionStart),
+            ),
           ],
         ),
       ),

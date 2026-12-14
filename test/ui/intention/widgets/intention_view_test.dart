@@ -141,6 +141,18 @@ void main() {
     expect(await savedTasks(tester), [('Write the report', 1)]);
   });
 
+  testWidgets('Start focusing goes to the cube with nothing planned', (
+    tester,
+  ) async {
+    await openIntention(tester);
+
+    await tester.tap(find.text('Start focusing'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CubeView), findsOneWidget);
+    expect(await savedTasks(tester), isEmpty);
+  });
+
   testWidgets('Skip goes to the cube without a plan', (tester) async {
     await openIntention(tester);
 
