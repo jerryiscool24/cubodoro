@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
+import 'package:cubodoro/data/repositories/data_wipe_repository.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,8 +29,11 @@ void main() {
       BackupViewModel(
         backupRepository: BackupRepository(
           database: database,
-          prefs: emptyPrefs(),
           clock: FakeClock(testNow),
+        ),
+        dataWipeRepository: DataWipeRepository(
+          database: database,
+          prefs: emptyPrefs(),
         ),
         fileShare: FakeFileShareService()..picked = picked,
       );

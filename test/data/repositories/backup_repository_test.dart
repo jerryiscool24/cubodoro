@@ -35,11 +35,7 @@ void main() {
       NativeDatabase.opened(storage, closeUnderlyingOnClose: false),
     );
     clock = FakeClock(testNow);
-    repository = BackupRepository(
-      database: database,
-      prefs: emptyPrefs(),
-      clock: clock,
-    );
+    repository = BackupRepository(database: database, clock: clock);
   });
 
   tearDown(() async {
@@ -209,11 +205,7 @@ void main() {
       other = DatabaseService(
         NativeDatabase.opened(otherStorage, closeUnderlyingOnClose: false),
       );
-      otherRepository = BackupRepository(
-        database: other,
-        prefs: emptyPrefs(),
-        clock: clock,
-      );
+      otherRepository = BackupRepository(database: other, clock: clock);
     });
 
     tearDown(() async {
@@ -342,11 +334,7 @@ void main() {
       when(() => later.schemaVersion).thenReturn(3);
       when(() => later.canRestore(any())).thenReturn(false);
       when(() => later.canRestore(2)).thenReturn(true);
-      final laterRepository = BackupRepository(
-        database: later,
-        prefs: emptyPrefs(),
-        clock: clock,
-      );
+      final laterRepository = BackupRepository(database: later, clock: clock);
 
       final check = laterRepository.check(fileOf(walkBackup()));
 
@@ -492,11 +480,7 @@ void main() {
         ]),
       });
       final phone = deviceDatabase(prefs);
-      final phoneRepository = BackupRepository(
-        database: phone,
-        prefs: emptyPrefs(),
-        clock: clock,
-      );
+      final phoneRepository = BackupRepository(database: phone, clock: clock);
       expect(await phone.faces(), hasLength(1));
       // A backup from a phone that never ran Phase 1.
       final backup = walkBackup()..['faces'] = <Object?>[];
@@ -509,66 +493,6 @@ void main() {
       addTearDown(restarted.close);
       expect(await restarted.faces(), isEmpty);
       expect(await restarted.setting('dailyGoal'), '3');
-    });
-  });
-
-  group('delete all', () {
-    test('leaves every table empty at the current schema, ready for new '
-        'data', () async {
-      await seedFakeYear(database, storage);
-
-      expect(await repository.deleteAll(), isTrue);
-
-      expect(jsonOf(await repository.exportFile()), {
-        'app': 'cubodoro',
-        'schemaVersion': 1,
-        'faces': <Object?>[],
-        'plans': <Object?>[],
-        'tasks': <Object?>[],
-        'sessions': <Object?>[],
-        'settings': <Object?>[],
-      });
-      expect(storage.userVersion, 1);
-      final settings = SettingsRepository(database: database);
-      await settings.saveDailyGoal(4);
-      expect(await settings.loadDailyGoal(), 4);
-    });
-
-    test('clears the preferences', () async {
-      final prefs = memoryPrefs({'shownOn.quote': '2026-12-12'});
-      final deleting = BackupRepository(
-        database: database,
-        prefs: prefs,
-        clock: clock,
-      );
-
-      expect(await deleting.deleteAll(), isTrue);
-
-      expect(await prefs.getString('shownOn.quote'), isNull);
-    });
-
-    test('tells listeners the data was replaced and deleted', () async {
-      final replaced = <void>[];
-      final deleted = <void>[];
-      repository.replaced.listen(replaced.add);
-      repository.deleted.listen(deleted.add);
-
-      await repository.deleteAll();
-      await pumpEventQueue();
-
-      expect(replaced, hasLength(1));
-      expect(deleted, hasLength(1));
-    });
-
-    test('that fails says so, without telling listeners', () async {
-      final deleted = <void>[];
-      repository.deleted.listen(deleted.add);
-      await database.close();
-
-      expect(await repository.deleteAll(), isFalse);
-      await pumpEventQueue();
-
-      expect(deleted, isEmpty);
     });
   });
 }

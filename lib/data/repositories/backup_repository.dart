@@ -5,28 +5,25 @@ import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// The single source of truth for all the app's data as a whole: backups
-/// of it as one JSON file, and deleting it.
+/// The single source of truth for backups of all the app's data as one
+/// JSON file: exporting them and restoring them.
 ///
 /// The file is one JSON object: `app` (always `cubodoro`), the
 /// `schemaVersion` of the database that wrote it, then one array of rows
 /// per table (`faces`, `plans`, `tasks`, `sessions`, `settings`). Dates in
 /// rows are ISO 8601 strings in UTC.
 class BackupRepository {
-  /// Creates the repository over the app's [_database] and [_prefs],
-  /// naming files by the local date on [_clock].
-  new({required this._database, required this._prefs, required this._clock});
+  /// Creates the repository over the app's [_database], naming files by
+  /// the local date on [_clock].
+  new({required this._database, required this._clock});
 
   /// The value of a backup's `app` field.
   static const app = 'cubodoro';
 
   final DatabaseService _database;
-  final SharedPreferencesAsync _prefs;
   final Clock _clock;
   final _replaced = StreamController<void>.broadcast();
-  final _deleted = StreamController<void>.broadcast();
 
   /// Every row of every table, as a backup file named after today's local
   /// date: `cubodoro-backup-YYYY-MM-DD.json`.
@@ -100,40 +97,12 @@ class BackupRepository {
     return RestoreResult.restored;
   }
 
-  /// Deletes all the app's data, as on a fresh install: clears the
-  /// preferences, then drops the database's tables and creates them again
-  /// at the current schema.
-  ///
-  /// Completes with whether everything was deleted, never throwing. The
-  /// preferences go first, so a failure never leaves Phase 1 values behind
-  /// to migrate into an emptied database. After a delete, [replaced] and
-  /// [deleted] fire.
-  Future<bool> deleteAll() async {
-    try {
-      await _prefs.clear();
-      await _database.deleteAll();
-    } on Object catch (error) {
-      debugPrint('BackupRepository: delete all failed ($error)');
-      return false;
-    }
-    _replaced.add(null);
-    _deleted.add(null);
-    return true;
-  }
-
-  /// Fires after each [restore] or [deleteAll] that replaced the app's
-  /// data, so whatever shows it can load it again.
+  /// Fires after each [restore] that replaced the app's data, so whatever
+  /// shows it can load it again.
   Stream<void> get replaced => _replaced.stream;
 
-  /// Fires after each [deleteAll], so the app can start again as on a
-  /// fresh install.
-  Stream<void> get deleted => _deleted.stream;
-
-  /// Stops [replaced] and [deleted].
-  Future<void> dispose() async {
-    await _replaced.close();
-    await _deleted.close();
-  }
+  /// Stops [replaced].
+  Future<void> dispose() => _replaced.close();
 }
 
 /// What a file picked for import holds ([BackupRepository.check]).
