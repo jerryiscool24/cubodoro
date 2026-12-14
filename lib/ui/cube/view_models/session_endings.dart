@@ -145,15 +145,9 @@ class SessionEndings {
     Task task, {
     required DateTime endedAt,
   }) async {
-    final answer = await _checkIn.ask(
-      CheckIn(
-        kind: CheckInKind.afterFocus,
-        task: task,
-        deadline: endedAt.add(CheckIn.timeout),
-      ),
-    );
-    if (_disposed || answer != CheckInAnswer.moveOn) return;
-    await _tasks?.saveTask(task.copyWith(status: TaskStatus.done));
+    if (await _movesOn(CheckInKind.afterFocus, task, endedAt: endedAt)) {
+      await _tasks?.saveTask(task.copyWith(status: TaskStatus.done));
+    }
   }
 
   /// Asks `Back to [task]?` of a break that ended at [endedAt]; Switch
@@ -164,17 +158,25 @@ class SessionEndings {
     Task task, {
     required DateTime endedAt,
   }) async {
-    final answer = await _checkIn.ask(
-      CheckIn(
-        kind: CheckInKind.afterBreak,
-        task: task,
-        deadline: endedAt.add(CheckIn.timeout),
-      ),
-    );
-    if (_disposed || answer != CheckInAnswer.moveOn) return;
+    if (!await _movesOn(CheckInKind.afterBreak, task, endedAt: endedAt)) {
+      return;
+    }
     final switched = _progress.progress.switchedTasks;
-    if (switched.isEmpty) return;
-    await _tasks?.saveTasks(switched);
+    if (switched.isNotEmpty) await _tasks?.saveTasks(switched);
+  }
+
+  /// Asks a check-in of [kind] about [task] for a session that ended at
+  /// [endedAt]; true once it is answered [CheckInAnswer.moveOn], unless
+  /// this was disposed meanwhile.
+  Future<bool> _movesOn(
+    CheckInKind kind,
+    Task task, {
+    required DateTime endedAt,
+  }) async {
+    final answer = await _checkIn.ask(
+      CheckIn.after(endedAt, kind: kind, task: task),
+    );
+    return !_disposed && answer == CheckInAnswer.moveOn;
   }
 
   /// Stops following the timer; a finish under way stops after its hop.
