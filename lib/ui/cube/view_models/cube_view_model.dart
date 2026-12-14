@@ -14,6 +14,8 @@ import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/plan_progress.dart';
+import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
@@ -41,7 +43,8 @@ import 'package:flutter/foundation.dart';
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
 /// - a [DailyProgress] counts each focus session that runs to its end as
 ///   one of today's rounds ([roundsToday]) against the [dailyGoal], which
-///   follows today's plan;
+///   follows today's plan, and names the [currentTask] and its
+///   [planSession];
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over;
 /// - [SessionEndings] logs each session that ends, then hops and rolls.
@@ -268,6 +271,16 @@ class CubeViewModel extends ChangeNotifier {
   /// How many focus rounds the user aims for today: the sum of today's
   /// plan's estimates, or [fixedDailyGoal] with nothing planned.
   int get dailyGoal => _progress.goal;
+
+  /// The task focus rounds count toward: the first open task of today's
+  /// plan ([PlanProgress.currentTask]); null with nothing planned or every
+  /// task done.
+  Task? get currentTask => _progress.currentTask;
+
+  /// Which session of the [currentTask] the next or running focus round
+  /// is, `number` of `of` ([PlanProgress.session]); null with no current
+  /// task.
+  ({int number, int of})? get planSession => _progress.progress.session;
 
   /// The daily goal set in settings, used when nothing is planned.
   int get fixedDailyGoal => _progress.fixedGoal;

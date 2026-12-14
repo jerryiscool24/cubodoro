@@ -13,7 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/helpers.dart';
 
 /// The daily goal follows today's plan, and focus rounds count toward the
-/// current task (#51).
+/// current task (#51); the current task and its session N of M show while
+/// focusing (#55).
 ///
 /// Time moves only when a test advances the [FakeClock]. Nothing sleeps.
 void main() {
@@ -152,6 +153,27 @@ void main() {
 
       final [record] = await log().recordsOn(testNow);
       expect(record.taskId, isNull);
+    });
+  });
+
+  group('the current task', () {
+    testPlan('is the first task of the plan, in its first session', (
+      tester,
+    ) async {
+      expect(viewModel.currentTask?.title, 'Task 1');
+      expect(viewModel.planSession, (number: 1, of: 2));
+    }, estimates: [2, 3]);
+
+    testPlan('moves on a session once a focus round is done', (tester) async {
+      await completeFocus(tester);
+
+      expect(viewModel.currentTask?.title, 'Task 1');
+      expect(viewModel.planSession, (number: 2, of: 2));
+    }, estimates: [2, 3]);
+
+    testPlan('is none with no plan', (tester) async {
+      expect(viewModel.currentTask, isNull);
+      expect(viewModel.planSession, isNull);
     });
   });
 }
