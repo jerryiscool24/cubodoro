@@ -159,13 +159,11 @@ class SessionEndings {
     if (!await _movesOn(CheckInKind.afterFocus, task, endedAt: endedAt)) {
       return false;
     }
-    final othersOpen = _progress.progress.plan.tasks.any(
-      (other) => other.id != task.id && other.status == TaskStatus.open,
-    );
+    final finishesPlan = _progress.progress.plan.isLastOpen(task);
     final tasks = _tasks;
     if (tasks == null) return false;
     final saved = await tasks.saveTask(task.copyWith(status: TaskStatus.done));
-    return !othersOpen && saved is TaskSaved;
+    return finishesPlan && saved is TaskSaved;
   }
 
   /// Asks `Back to [task]?` of a break that ended at [endedAt]; Switch
