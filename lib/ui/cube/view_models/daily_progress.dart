@@ -38,10 +38,7 @@ class DailyProgress extends ChangeNotifier {
   final Clock _clock;
   late final StreamSubscription<void>? _planChanges;
 
-  late DayPlan _plan = DayPlan(
-    date: localDateKey(_clock.now()),
-    tasks: const [],
-  );
+  late DayPlan _plan = DayPlan.empty(localDateKey(_clock.now()));
   List<SessionRecord> _records = const [];
   int _fixedGoal = DailyGoal.standard;
   bool _disposed = false;
@@ -110,7 +107,7 @@ class DailyProgress extends ChangeNotifier {
   Future<DayPlan> _planToday() async {
     final now = _clock.now();
     return await _planRepository?.planOn(now) ??
-        DayPlan(date: localDateKey(now), tasks: const []);
+        DayPlan.empty(localDateKey(now));
   }
 
   /// Today's session log; an unreadable database reads as empty rather
