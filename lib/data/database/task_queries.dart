@@ -72,6 +72,16 @@ class TaskQueries {
     );
   }
 
+  /// Stores each of [tasks] as [update] does: all of them or none.
+  Future<void> updateAll(List<Task> tasks) async {
+    final db = await _db();
+    await db.transaction(() async {
+      for (final task in tasks) {
+        await update(task);
+      }
+    });
+  }
+
   /// Stores [task] in the plan of [date] as [add] does, and marks the
   /// stored task with [originalId], which it was carried over from,
   /// carried. Both happen or neither does.

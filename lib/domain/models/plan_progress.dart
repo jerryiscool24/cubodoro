@@ -60,6 +60,26 @@ final class PlanProgress {
     );
   }
 
+  /// The tasks to store, with new orders, to switch off the [currentTask]:
+  /// the open tasks move round one place in the order, so the next open
+  /// task after the current one comes first (and so is current), and the
+  /// current one goes last. Done and other closed tasks keep their places.
+  ///
+  /// Empty with fewer than two open tasks: there is nothing to switch to.
+  List<Task> get switchedTasks {
+    if (!isPlanned) return const [];
+    final open = [
+      for (final task in plan.tasks)
+        if (task.status == TaskStatus.open) task,
+    ]..sort((a, b) => a.order.compareTo(b.order));
+    if (open.length < 2) return const [];
+    final rotated = [...open.skip(1), open.first];
+    return [
+      for (var i = 0; i < open.length; i++)
+        rotated[i].copyWith(order: open[i].order),
+    ];
+  }
+
   /// Which session of the [currentTask] the next focus round is: its
   /// `number` (the rounds done on it plus one) `of` its estimate. Null
   /// with no current task. The number can pass the estimate when a task

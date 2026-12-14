@@ -54,6 +54,22 @@ class TaskRepository {
     return TaskSaved(task);
   });
 
+  /// Stores each of [tasks], tasks read from one plan, as [saveTask] does,
+  /// all of them or none, announced once on [changed]: so a plan read
+  /// meanwhile never sees half of a reorder.
+  ///
+  /// The first task with a problem rejects them all ([TaskRejected]) and
+  /// nothing is stored; a storage failure is returned as [TaskSaveFailed].
+  /// The result of storing them all is the last task saved.
+  Future<TaskSaveResult> saveTasks(List<Task> tasks) => _store(() async {
+    for (final task in tasks) {
+      final problems = task.problems;
+      if (problems.isNotEmpty) return TaskRejected(problems);
+    }
+    await _database.tasks.updateAll(tasks);
+    return TaskSaved(tasks.last);
+  });
+
   /// The open tasks from the [CarryOver.offerDays] days before today, by
   /// the [Clock], offered to today's plan: oldest first, each with the
   /// focus rounds completed on it.
