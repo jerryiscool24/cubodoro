@@ -41,6 +41,21 @@ void main() {
       expect(params.sharePositionOrigin, const Rect.fromLTWH(10, 20, 30, 40));
     });
 
+    test('hands text to the share sheet', () async {
+      final platform = _RecordingSharePlatform();
+      final service = SystemFileShareService(share: SharePlus.custom(platform));
+
+      await service.shareText(
+        'Lost time is never found again.',
+        origin: const Rect.fromLTWH(1, 2, 3, 4),
+      );
+
+      final params = platform.shared.single;
+      expect(params.text, 'Lost time is never found again.');
+      expect(params.files, anyOf(isNull, isEmpty));
+      expect(params.sharePositionOrigin, const Rect.fromLTWH(1, 2, 3, 4));
+    });
+
     test('reads the file the user picks, offering JSON files', () async {
       final picker = _FakeFileSelector()
         ..picked = XFile.fromData(

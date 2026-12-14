@@ -9,6 +9,9 @@ final class FakeFileShareService implements FileShareService {
   /// Every file handed to the share sheet, oldest first.
   final List<FileData> shared = [];
 
+  /// Every text handed to the share sheet, oldest first.
+  final List<String> sharedTexts = [];
+
   /// The error the next shares throw, as when the share sheet fails to
   /// open; none by default.
   Exception? shareError;
@@ -24,6 +27,12 @@ final class FakeFileShareService implements FileShareService {
   Future<void> shareFile(FileData file, {Rect? origin}) async {
     if (shareError case final error?) throw error;
     shared.add(file);
+  }
+
+  @override
+  Future<void> shareText(String text, {Rect? origin}) async {
+    if (shareError case final error?) throw error;
+    sharedTexts.add(text);
   }
 
   @override

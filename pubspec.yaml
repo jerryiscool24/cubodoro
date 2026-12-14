@@ -46,6 +46,9 @@ flutter:
     # Placeholder session-end chime, generated (two decaying sine tones);
     # swap the file to change the sound.
     - assets/audio/chime.wav
+    # The daily quotes, built from tool/quotes/quotes.txt by
+    # tool/quotes/build_quotes.dart.
+    - assets/quotes/quotes.json
     # The fonts' SIL Open Font License texts, shown on the licence page
     # (lib/ui/core/fonts.dart).
     - assets/fonts/space_grotesk/OFL.txt

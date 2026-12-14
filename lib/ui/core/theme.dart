@@ -188,6 +188,23 @@ abstract final class AppTheme {
   /// How long a face must be pressed to open its editor or app settings.
   static const Duration longPressDuration = Duration(milliseconds: 500);
 
+  /// The daily quote card's entrance: a fade, with a rise of
+  /// [quoteCardRise] unless Reduce Motion is on.
+  static const Duration quoteCardEntrance = Duration(milliseconds: 600);
+
+  /// How far, in logical px, the daily quote card rises as it fades in.
+  static const double quoteCardRise = 24;
+
+  /// How strongly the cube behind the daily quote is blurred, as the
+  /// sigma of a Gaussian blur.
+  static const double quoteBackdropBlur = 16;
+
+  /// How opaque the frosted-glass quote card is over the blurred cube.
+  static const double quoteCardOpacity = 0.6;
+
+  /// The widest the daily quote card grows, in logical px, on a tablet.
+  static const double quoteCardMaxWidth = 480;
+
   /// The smallest tap target, in logical px, on each side: the design
   /// language's floor, which every button theme enforces.
   static const double minTapTarget = 44;

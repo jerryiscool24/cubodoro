@@ -14,7 +14,8 @@ void main() {
 
   setUp(() => prefs = memoryPrefs());
 
-  /// Opens Today's intention on the local day of [now].
+  /// Opens Today's intention on the local day of [now], past the daily
+  /// quote.
   Future<void> openIntention(WidgetTester tester, DateTime now) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpApp(
@@ -22,6 +23,9 @@ void main() {
       prefs: prefs,
       openOnCube: false,
     );
+    // Each day opens on the daily quote (#53) first.
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
     expect(find.byType(IntentionView), findsOneWidget);
   }
 

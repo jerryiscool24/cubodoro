@@ -1,0 +1,472 @@
+author | died | work | published | text
+# The daily quotes, curated from public-domain works: every author died
+# before 1956 and every work (and, for a translation, the translation cited)
+# was published before 1929. One quote per line, columns separated by |.
+# Years of death for ancient authors are approximate (negative = BC).
+#
+# After editing, run `dart run tool/quotes/build_quotes.dart` to rebuild
+# assets/quotes/quotes.json. A person reviews this list before release
+# (#54): check each line against the work it cites.
+
+# Benjamin Franklin
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Lost time is never found again.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Early to bed, and early to rise, makes a man healthy, wealthy, and wise.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Diligence is the mother of good luck.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Plough deep while sluggards sleep, and you shall have corn to sell and to keep.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | One today is worth two tomorrows.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Have you somewhat to do tomorrow, do it today.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Little strokes fell great oaks.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Dost thou love life? Then do not squander time, for that's the stuff life is made of.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | The sleeping fox catches no poultry.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Sloth makes all things difficult, but industry all easy.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | He that riseth late must trot all day, and shall scarce overtake his business at night.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Drive thy business, let not that drive thee.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Industry need not wish.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | At the working man's house hunger looks in, but dares not enter.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Constant dropping wears away stones.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Sloth, like rust, consumes faster than labour wears, while the used key is always bright.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Experience keeps a dear school, but fools will learn in no other.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Since thou art not sure of a minute, throw not away an hour.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | There are no gains without pains.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Leisure is time for doing something useful.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Employ thy time well, if thou meanest to gain leisure.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Want of care does us more damage than want of knowledge.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Beware of little expenses; a small leak will sink a great ship.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Laziness travels so slowly, that poverty soon overtakes him.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Keep thy shop, and thy shop will keep thee.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | If you would have your business done, go; if not, send.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | The cat in gloves catches no mice.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Work while it is called today, for you know not how much you may be hindered tomorrow.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | If time be of all things the most precious, wasting time must be the greatest prodigality.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | For want of a nail the shoe was lost; for want of a shoe the horse was lost; and for want of a horse the rider was lost.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Fools make feasts, and wise men eat them.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Creditors have better memories than debtors.
+Benjamin Franklin | 1790 | The Way to Wealth | 1758 | Pride breakfasted with plenty, dined with poverty, and supped with infamy.
+Benjamin Franklin | 1790 | Poor Richard's Almanack | 1737 | Well done is better than well said.
+Benjamin Franklin | 1790 | The Autobiography of Benjamin Franklin | 1868 | Resolve to perform what you ought; perform without fail what you resolve.
+Benjamin Franklin | 1790 | The Autobiography of Benjamin Franklin | 1868 | Lose no time; be always employ'd in something useful; cut off all unnecessary actions.
+Benjamin Franklin | 1790 | The Autobiography of Benjamin Franklin | 1868 | Let all your things have their places; let each part of your business have its time.
+
+# Ralph Waldo Emerson
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | Trust thyself: every heart vibrates to that iron string.
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | Nothing can bring you peace but yourself.
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | A foolish consistency is the hobgoblin of little minds.
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | Insist on yourself; never imitate.
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | Nothing is at last sacred but the integrity of your own mind.
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | What I must do is all that concerns me, not what the people think.
+Ralph Waldo Emerson | 1882 | Self-Reliance, in Essays: First Series | 1841 | Life only avails, not the having lived.
+Ralph Waldo Emerson | 1882 | Circles, in Essays: First Series | 1841 | Nothing great was ever achieved without enthusiasm.
+Ralph Waldo Emerson | 1882 | Friendship, in Essays: First Series | 1841 | The only way to have a friend is to be one.
+Ralph Waldo Emerson | 1882 | Heroism, in Essays: First Series | 1841 | Self-trust is the essence of heroism.
+Ralph Waldo Emerson | 1882 | Experience, in Essays: Second Series | 1844 | To finish the moment, to find the journey's end in every step of the road, to live the greatest number of good hours, is wisdom.
+Ralph Waldo Emerson | 1882 | Nature | 1836 | To the attentive eye, each moment of the year has its own beauty.
+Ralph Waldo Emerson | 1882 | The American Scholar | 1837 | Books are the best of things, well used; abused, among the worst.
+Ralph Waldo Emerson | 1882 | Power, in The Conduct of Life | 1860 | The one prudence in life is concentration; the one evil is dissipation.
+Ralph Waldo Emerson | 1882 | Power, in The Conduct of Life | 1860 | Concentration is the secret of strength in politics, in war, in trade, in short, in all management of human affairs.
+Ralph Waldo Emerson | 1882 | Works and Days, in Society and Solitude | 1870 | Write it on your heart that every day is the best day in the year.
+Ralph Waldo Emerson | 1882 | Works and Days, in Society and Solitude | 1870 | One of the illusions is that the present hour is not the critical, decisive hour.
+
+# Henry David Thoreau
+Henry David Thoreau | 1862 | Walden | 1854 | Our life is frittered away by detail. Simplify, simplify.
+Henry David Thoreau | 1862 | Walden | 1854 | I went to the woods because I wished to live deliberately.
+Henry David Thoreau | 1862 | Walden | 1854 | Time is but the stream I go a-fishing in.
+Henry David Thoreau | 1862 | Walden | 1854 | As if you could kill time without injuring eternity.
+Henry David Thoreau | 1862 | Walden | 1854 | If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.
+Henry David Thoreau | 1862 | Walden | 1854 | The mass of men lead lives of quiet desperation.
+Henry David Thoreau | 1862 | Walden | 1854 | Rather than love, than money, than fame, give me truth.
+Henry David Thoreau | 1862 | Walden | 1854 | If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.
+Henry David Thoreau | 1862 | Walden | 1854 | A man is rich in proportion to the number of things which he can afford to let alone.
+Henry David Thoreau | 1862 | Walden | 1854 | Every morning was a cheerful invitation to make my life of equal simplicity, and I may say innocence, with Nature herself.
+Henry David Thoreau | 1862 | Walden | 1854 | Morning is when I am awake and there is a dawn in me.
+Henry David Thoreau | 1862 | Walden | 1854 | To affect the quality of the day, that is the highest of arts.
+Henry David Thoreau | 1862 | Walden | 1854 | Only that day dawns to which we are awake.
+Henry David Thoreau | 1862 | Walden | 1854 | I never found the companion that was so companionable as solitude.
+Henry David Thoreau | 1862 | Walden | 1854 | Things do not change; we change.
+Henry David Thoreau | 1862 | Walden | 1854 | However mean your life is, meet it and live it; do not shun it and call it hard names.
+Henry David Thoreau | 1862 | Walden | 1854 | Let us spend one day as deliberately as Nature, and not be thrown off the track by every nutshell and mosquito's wing that falls on the rails.
+Henry David Thoreau | 1862 | Walden | 1854 | In proportion as he simplifies his life, the laws of the universe will appear less complex.
+Henry David Thoreau | 1862 | Walden | 1854 | Not till we are lost, in other words not till we have lost the world, do we begin to find ourselves.
+Henry David Thoreau | 1862 | Walden | 1854 | The cost of a thing is the amount of what I will call life which is required to be exchanged for it, immediately or in the long run.
+Henry David Thoreau | 1862 | Walden | 1854 | I had three chairs in my house; one for solitude, two for friendship, three for society.
+Henry David Thoreau | 1862 | Walking | 1862 | In wildness is the preservation of the world.
+Henry David Thoreau | 1862 | Letters to Various Persons | 1865 | It is not enough to be industrious; so are the ants. What are you industrious about?
+Henry David Thoreau | 1862 | Letters to Various Persons | 1865 | Be not simply good; be good for something.
+Henry David Thoreau | 1862 | Familiar Letters | 1894 | What is the use of a house if you haven't got a tolerable planet to put it on?
+Henry David Thoreau | 1862 | The Journal of Henry D. Thoreau | 1906 | Methinks that the moment my legs begin to move, my thoughts begin to flow.
+
+# Marcus Aurelius
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Very little indeed is necessary for living a happy life.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Thou wilt give thyself relief, if thou doest every act of thy life as if it were the last.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | The best way of avenging thyself is not to become like the wrong doer.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | If thou art pained by any external thing, it is not this thing that disturbs thee, but thy own judgement about it.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Do not act as if thou wert going to live ten thousand years. While thou livest, while it is in thy power, be good.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | No longer talk at all about the kind of man that a good man ought to be, but be such.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | In the morning when thou risest unwillingly, let this thought be present: I am rising to the work of a human being.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Nowhere either with more quiet or more freedom from trouble does a man retire than into his own soul.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Occupy thyself with few things, says the philosopher, if thou wouldst be tranquil.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Remember that every man lives only this present time, which is an indivisible point.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Let not future things disturb thee, for thou wilt come to them, if it shall be necessary, having with thee the same reason which now thou usest for present things.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Do not disturb thyself by thinking of the whole of thy life.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts.
+Marcus Aurelius | 180 | Meditations, tr. George Long | 1862 | The perfection of moral character consists in this, in passing every day as the last, and in being neither violently excited nor torpid nor playing the hypocrite.
+
+# Epictetus
+Epictetus | 135 | The Encheiridion, tr. George Long | 1877 | Of things some are in our power, and others are not.
+Epictetus | 135 | The Encheiridion, tr. George Long | 1877 | Men are disturbed not by the things which happen, but by the opinions about the things.
+Epictetus | 135 | The Encheiridion, tr. George Long | 1877 | Seek not that the things which happen should happen as you wish; but wish the things which happen to be as they are, and you will have a tranquil flow of life.
+Epictetus | 135 | The Discourses, tr. George Long | 1877 | Every habit and faculty is maintained and increased by the corresponding actions.
+Epictetus | 135 | The Discourses, tr. George Long | 1877 | If then you wish to be a good reader, read; if a writer, write.
+Epictetus | 135 | The Discourses, tr. George Long | 1877 | It is impossible for a man to begin to learn that which he thinks that he knows.
+Epictetus | 135 | The Discourses, tr. George Long | 1877 | No great thing is produced suddenly, since not even the grape or the fig is.
+
+# Seneca
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Hold every hour in your grasp. Lay hold of to-day's task, and you will not need to depend so much upon to-morrow's.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | While we are postponing, life speeds by.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Nothing, Lucilius, is ours, except time.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | The largest portion of our life passes while we are doing ill, a goodly share while we are doing nothing, and the whole while we are doing that which is not to the purpose.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Everywhere means nowhere.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | It is not the man who has too little, but the man who craves more, that is poor.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | The primary indication, to my thinking, of a well-ordered mind is a man's ability to remain in one place and linger in his own company.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | I feel, my dear Lucilius, that I am being not only reformed, but transformed.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Men learn while they teach.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | If you live according to nature, you will never be poor; if you live according to opinion, you will never be rich.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | You need a change of soul rather than a change of climate.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Let us cherish and love old age; for it is full of pleasure if one knows how to use it.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Every day ought to be regulated as if it closed the series, as if it rounded out and completed our existence.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | If you wish to be loved, love.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Philosophy teaches us to act, not to speak.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1917 | Believe me, real joy is a serious thing.
+Seneca | 65 | Moral Letters to Lucilius, tr. Richard M. Gummere | 1920 | We should follow, men say, the example of the bees, who flit about and cull the flowers that are suitable for producing honey.
+
+# William Shakespeare
+William Shakespeare | 1616 | Hamlet, in the First Folio | 1623 | We know what we are, but know not what we may be.
+William Shakespeare | 1616 | Hamlet, in the First Folio | 1623 | This above all: to thine own self be true.
+William Shakespeare | 1616 | Hamlet, in the First Folio | 1623 | There is nothing either good or bad, but thinking makes it so.
+William Shakespeare | 1616 | Hamlet, in the First Folio | 1623 | The readiness is all.
+William Shakespeare | 1616 | Hamlet, in the First Folio | 1623 | Brevity is the soul of wit.
+William Shakespeare | 1616 | Measure for Measure, in the First Folio | 1623 | Our doubts are traitors, and make us lose the good we oft might win, by fearing to attempt.
+William Shakespeare | 1616 | Richard II, in the First Folio | 1623 | I wasted time, and now doth time waste me.
+William Shakespeare | 1616 | The Merry Wives of Windsor, in the First Folio | 1623 | Better three hours too soon than a minute too late.
+William Shakespeare | 1616 | The Tempest, in the First Folio | 1623 | What's past is prologue.
+William Shakespeare | 1616 | Julius Caesar, in the First Folio | 1623 | There is a tide in the affairs of men, which, taken at the flood, leads on to fortune.
+William Shakespeare | 1616 | Julius Caesar, in the First Folio | 1623 | The fault, dear Brutus, is not in our stars, but in ourselves.
+William Shakespeare | 1616 | Julius Caesar, in the First Folio | 1623 | Cowards die many times before their deaths; the valiant never taste of death but once.
+William Shakespeare | 1616 | Troilus and Cressida, in the First Folio | 1623 | Things won are done; joy's soul lies in the doing.
+William Shakespeare | 1616 | Troilus and Cressida, in the First Folio | 1623 | Modest doubt is call'd the beacon of the wise.
+William Shakespeare | 1616 | Othello, in the First Folio | 1623 | How poor are they that have not patience! What wound did ever heal but by degrees?
+William Shakespeare | 1616 | Othello, in the First Folio | 1623 | The robb'd that smiles steals something from the thief.
+William Shakespeare | 1616 | Romeo and Juliet, in the First Folio | 1623 | Wisely and slow; they stumble that run fast.
+William Shakespeare | 1616 | All's Well That Ends Well, in the First Folio | 1623 | Love all, trust a few, do wrong to none.
+William Shakespeare | 1616 | All's Well That Ends Well, in the First Folio | 1623 | Our remedies oft in ourselves do lie, which we ascribe to heaven.
+William Shakespeare | 1616 | Antony and Cleopatra, in the First Folio | 1623 | To business that we love we rise betime, and go to't with delight.
+William Shakespeare | 1616 | King John, in the First Folio | 1623 | Strong reasons make strong actions.
+William Shakespeare | 1616 | King John, in the First Folio | 1623 | Be great in act, as you have been in thought.
+William Shakespeare | 1616 | Henry VI, Part 2, in the First Folio | 1623 | Ignorance is the curse of God, knowledge the wing wherewith we fly to heaven.
+William Shakespeare | 1616 | Henry VI, Part 3, in the First Folio | 1623 | Every cloud engenders not a storm.
+William Shakespeare | 1616 | As You Like It, in the First Folio | 1623 | All the world's a stage, and all the men and women merely players.
+William Shakespeare | 1616 | As You Like It, in the First Folio | 1623 | Sweet are the uses of adversity.
+William Shakespeare | 1616 | Twelfth Night, in the First Folio | 1623 | Some are born great, some achieve greatness, and some have greatness thrust upon 'em.
+William Shakespeare | 1616 | A Midsummer Night's Dream, in the First Folio | 1623 | Love looks not with the eyes, but with the mind.
+William Shakespeare | 1616 | A Midsummer Night's Dream, in the First Folio | 1623 | The course of true love never did run smooth.
+William Shakespeare | 1616 | Macbeth, in the First Folio | 1623 | Come what come may, time and the hour runs through the roughest day.
+William Shakespeare | 1616 | Macbeth, in the First Folio | 1623 | What's done cannot be undone.
+William Shakespeare | 1616 | King Lear, in the First Folio | 1623 | Nothing will come of nothing.
+William Shakespeare | 1616 | Venus and Adonis | 1593 | Make use of time, let not advantage slip.
+
+# Samuel Johnson
+Samuel Johnson | 1784 | Rasselas | 1759 | Great works are performed, not by strength, but perseverance.
+Samuel Johnson | 1784 | Rasselas | 1759 | Do not suffer life to stagnate; it will grow muddy for want of motion.
+Samuel Johnson | 1784 | Rasselas | 1759 | Nothing will ever be attempted, if all possible objections must be first overcome.
+Samuel Johnson | 1784 | Rasselas | 1759 | Few things are impossible to diligence and skill.
+Samuel Johnson | 1784 | Rasselas | 1759 | Example is always more efficacious than precept.
+Samuel Johnson | 1784 | The Rambler, No. 103 | 1751 | Curiosity is one of the permanent and certain characteristics of a vigorous mind.
+Samuel Johnson | 1784 | James Boswell, The Life of Samuel Johnson | 1791 | When a man is tired of London, he is tired of life; for there is in London all that life can afford.
+Samuel Johnson | 1784 | James Boswell, The Life of Samuel Johnson | 1791 | Knowledge is of two kinds. We know a subject ourselves, or we know where we can find information upon it.
+Samuel Johnson | 1784 | James Boswell, The Life of Samuel Johnson | 1791 | Depend upon it, Sir, when a man knows he is to be hanged in a fortnight, it concentrates his mind wonderfully.
+
+# Francis Bacon
+Francis Bacon | 1626 | Of Studies, in Essays | 1625 | Some books are to be tasted, others to be swallowed, and some few to be chewed and digested.
+Francis Bacon | 1626 | Of Studies, in Essays | 1625 | Reading maketh a full man; conference a ready man; and writing an exact man.
+Francis Bacon | 1626 | Of Studies, in Essays | 1625 | Studies serve for delight, for ornament, and for ability.
+Francis Bacon | 1626 | Of Ceremonies and Respects, in Essays | 1625 | A wise man will make more opportunities than he finds.
+Francis Bacon | 1626 | Of Innovations, in Essays | 1625 | He that will not apply new remedies must expect new evils; for time is the greatest innovator.
+Francis Bacon | 1626 | Of Dispatch, in Essays | 1625 | To choose time is to save time.
+Francis Bacon | 1626 | Of Dispatch, in Essays | 1625 | Affected dispatch is one of the most dangerous things to business that can be.
+Francis Bacon | 1626 | Of Beauty, in Essays | 1625 | There is no excellent beauty that hath not some strangeness in the proportion.
+Francis Bacon | 1626 | Of Great Place, in Essays | 1625 | Men in great place are thrice servants.
+Francis Bacon | 1626 | The Advancement of Learning | 1605 | If a man will begin with certainties, he shall end in doubts; but if he will be content to begin with doubts, he shall end in certainties.
+
+# Confucius
+Confucius | -479 | The Analects, tr. James Legge | 1861 | Is it not pleasant to learn with a constant perseverance and application?
+Confucius | -479 | The Analects, tr. James Legge | 1861 | Learning without thought is labour lost; thought without learning is perilous.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | When you know a thing, to hold that you know it; and when you do not know a thing, to allow that you do not know it; this is knowledge.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | The superior man is modest in his speech, but exceeds in his actions.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | Do not be desirous to have things done quickly; do not look at small advantages. Desire to have things done quickly prevents their being done thoroughly.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | When we see men of worth, we should think of equalling them; when we see men of a contrary character, we should turn inwards and examine ourselves.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | The mechanic, who wishes to do his work well, must first sharpen his tools.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | What the superior man seeks, is in himself. What the mean man seeks, is in others.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | I am not concerned that I have no place, I am concerned how I may fit myself for one.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | To see what is right and not to do it is want of courage.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | When you have faults, do not fear to abandon them.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | Hold faithfulness and sincerity as first principles.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | The superior man wishes to be slow in his speech and earnest in his conduct.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | Fine words and an insinuating appearance are seldom associated with true virtue.
+Confucius | -479 | The Analects, tr. James Legge | 1861 | I will not be afflicted at men's not knowing me; I will be afflicted that I do not know men.
+
+# Laozi
+Laozi | -400 | Tao Te Ching, tr. James Legge | 1891 | The journey of a thousand li commenced with a single step.
+Laozi | -400 | Tao Te Ching, tr. James Legge | 1891 | He who knows other men is discerning; he who knows himself is intelligent.
+Laozi | -400 | Tao Te Ching, tr. James Legge | 1891 | He who is satisfied with his lot is rich.
+Laozi | -400 | Tao Te Ching, tr. James Legge | 1891 | All difficult things in the world are sure to arise from a previous state in which they were easy, and all great things from one in which they were small.
+
+# Aesop
+Aesop | -564 | Aesop's Fables, tr. George Fyler Townsend | 1867 | Slow but steady wins the race.
+Aesop | -564 | Aesop's Fables, tr. George Fyler Townsend | 1867 | Self-help is the best help.
+Aesop | -564 | Aesop's Fables, tr. George Fyler Townsend | 1867 | Little friends may prove great friends.
+Aesop | -564 | Aesop's Fables, tr. George Fyler Townsend | 1867 | Necessity is the mother of invention.
+
+# Samuel Smiles and those he quotes
+Samuel Smiles | 1904 | Self-Help | 1859 | He who never made a mistake never made a discovery.
+Samuel Smiles | 1904 | Self-Help | 1859 | Lost wealth may be replaced by industry, lost knowledge by study, lost health by temperance or medicine, but lost time is gone for ever.
+Samuel Smiles | 1904 | Self-Help | 1859 | Practical wisdom is only to be learnt in the school of experience.
+Samuel Smiles | 1904 | Self-Help | 1859 | We learn wisdom from failure much more than from success.
+Richard Cecil | 1810 | quoted in Samuel Smiles, Self-Help | 1859 | The shortest way to do many things is to do only one thing at once.
+
+# Thomas Carlyle
+Thomas Carlyle | 1881 | Past and Present | 1843 | Blessed is he who has found his work; let him ask no other blessedness.
+Thomas Carlyle | 1881 | Past and Present | 1843 | Every noble work is at first impossible.
+Thomas Carlyle | 1881 | Signs of the Times | 1829 | Our main business is not to see what lies dimly at a distance, but to do what lies clearly at hand.
+Thomas Carlyle | 1881 | Sartor Resartus | 1836 | Do the Duty which lies nearest thee, which thou knowest to be a Duty! Thy second Duty will already have become clearer.
+Thomas Carlyle | 1881 | Sartor Resartus | 1836 | Produce! Produce! Were it but the pitifullest infinitesimal fraction of a Product, produce it, in God's name!
+Thomas Carlyle | 1881 | Sartor Resartus | 1836 | Work while it is called Today; for the Night cometh, wherein no man can work.
+
+# Alexander Pope
+Alexander Pope | 1744 | An Essay on Criticism | 1711 | To err is human, to forgive divine.
+Alexander Pope | 1744 | An Essay on Criticism | 1711 | A little learning is a dang'rous thing.
+Alexander Pope | 1744 | An Essay on Criticism | 1711 | Fools rush in where angels fear to tread.
+Alexander Pope | 1744 | An Essay on Man | 1734 | Hope springs eternal in the human breast.
+Alexander Pope | 1744 | An Essay on Man | 1734 | Know then thyself, presume not God to scan; the proper study of mankind is man.
+Alexander Pope | 1744 | An Essay on Man | 1734 | Order is Heav'n's first law.
+
+# Henry Wadsworth Longfellow
+Henry Wadsworth Longfellow | 1882 | A Psalm of Life | 1838 | Let us, then, be up and doing, with a heart for any fate; still achieving, still pursuing, learn to labor and to wait.
+Henry Wadsworth Longfellow | 1882 | A Psalm of Life | 1838 | Lives of great men all remind us we can make our lives sublime.
+Henry Wadsworth Longfellow | 1882 | A Psalm of Life | 1838 | Art is long, and Time is fleeting.
+Henry Wadsworth Longfellow | 1882 | The Ladder of St. Augustine | 1858 | The heights by great men reached and kept were not attained by sudden flight, but they, while their companions slept, were toiling upward in the night.
+Henry Wadsworth Longfellow | 1882 | The Village Blacksmith | 1840 | Something attempted, something done, has earned a night's repose.
+Henry Wadsworth Longfellow | 1882 | Kavanagh | 1849 | We judge ourselves by what we feel capable of doing, while others judge us by what we have already done.
+
+# Alfred, Lord Tennyson
+Alfred, Lord Tennyson | 1892 | Ulysses | 1842 | To strive, to seek, to find, and not to yield.
+Alfred, Lord Tennyson | 1892 | Ulysses | 1842 | I am a part of all that I have met.
+Alfred, Lord Tennyson | 1892 | Ulysses | 1842 | Though much is taken, much abides.
+Alfred, Lord Tennyson | 1892 | In Memoriam A.H.H. | 1850 | 'Tis better to have loved and lost than never to have loved at all.
+Alfred, Lord Tennyson | 1892 | Locksley Hall | 1842 | Knowledge comes, but wisdom lingers.
+Alfred, Lord Tennyson | 1892 | Morte d'Arthur | 1842 | The old order changeth, yielding place to new.
+
+# Robert Browning
+Robert Browning | 1889 | Andrea del Sarto | 1855 | Ah, but a man's reach should exceed his grasp, or what's a heaven for?
+Robert Browning | 1889 | Rabbi Ben Ezra | 1864 | Grow old along with me! The best is yet to be.
+Robert Browning | 1889 | Pippa Passes | 1841 | God's in his heaven, all's right with the world!
+
+# The Romantics
+John Keats | 1821 | Endymion | 1818 | A thing of beauty is a joy for ever.
+John Keats | 1821 | Ode on a Grecian Urn | 1820 | Beauty is truth, truth beauty.
+John Keats | 1821 | Life, Letters, and Literary Remains of John Keats | 1848 | Nothing ever becomes real till it is experienced.
+Percy Bysshe Shelley | 1822 | Ode to the West Wind | 1820 | If Winter comes, can Spring be far behind?
+William Wordsworth | 1850 | The World Is Too Much With Us | 1807 | The world is too much with us; late and soon, getting and spending, we lay waste our powers.
+William Wordsworth | 1850 | My Heart Leaps Up | 1807 | The Child is father of the Man.
+William Wordsworth | 1850 | The Tables Turned | 1798 | Come forth into the light of things, let Nature be your teacher.
+Lord Byron | 1824 | Don Juan, Canto XIV | 1823 | 'Tis strange, but true; for truth is always strange; stranger than fiction.
+Samuel Taylor Coleridge | 1834 | Table Talk | 1835 | Prose: words in their best order; poetry: the best words in the best order.
+Robert Burns | 1796 | To a Mouse | 1786 | The best laid schemes o' mice an' men gang aft agley.
+Sir Walter Scott | 1832 | Marmion | 1808 | Oh what a tangled web we weave, when first we practise to deceive!
+
+# William Blake
+William Blake | 1827 | Auguries of Innocence | 1863 | To see a World in a Grain of Sand and a Heaven in a Wild Flower, hold Infinity in the palm of your hand and Eternity in an hour.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | The busy bee has no time for sorrow.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | Energy is Eternal Delight.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | What is now proved was once only imagin'd.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | No bird soars too high, if he soars with his own wings.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | The road of excess leads to the palace of wisdom.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | Think in the morning. Act in the noon. Eat in the evening. Sleep in the night.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | He whose face gives no light, shall never become a star.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | Expect poison from the standing water.
+William Blake | 1827 | The Marriage of Heaven and Hell | 1790 | The cistern contains: the fountain overflows.
+
+# American poets
+Walt Whitman | 1892 | Song of Myself | 1855 | Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)
+Walt Whitman | 1892 | Preface to Leaves of Grass | 1855 | Re-examine all you have been told at school or church or in any book, dismiss whatever insults your own soul.
+Walt Whitman | 1892 | Song of the Open Road | 1856 | Afoot and light-hearted I take to the open road.
+Emily Dickinson | 1886 | Poems, Second Series | 1891 | Hope is the thing with feathers that perches in the soul.
+Emily Dickinson | 1886 | Poems | 1890 | If I can stop one heart from breaking, I shall not live in vain.
+Emily Dickinson | 1886 | Poems, Third Series | 1896 | The brain is wider than the sky.
+Henry van Dyke | 1933 | Time Is, in Music and Other Poems | 1904 | Time is too slow for those who wait, too swift for those who fear, too long for those who grieve, too short for those who rejoice; but for those who love, time is not.
+Ella Wheeler Wilcox | 1919 | Solitude | 1883 | Laugh, and the world laughs with you; weep, and you weep alone.
+
+# Charles Dickens
+Charles Dickens | 1870 | David Copperfield | 1850 | Procrastination is the thief of time. Collar him!
+Charles Dickens | 1870 | David Copperfield | 1850 | Annual income twenty pounds, annual expenditure nineteen nineteen and six, result happiness.
+Charles Dickens | 1870 | David Copperfield | 1850 | I never could have done what I have done, without the habits of punctuality, order, and diligence, without the determination to concentrate myself on one object at a time.
+Charles Dickens | 1870 | A Tale of Two Cities | 1859 | It was the best of times, it was the worst of times.
+Charles Dickens | 1870 | A Christmas Carol | 1843 | I will live in the Past, the Present, and the Future.
+Charles Dickens | 1870 | Great Expectations | 1861 | Take nothing on its looks; take everything on evidence. There's no better rule.
+Edward Young | 1765 | Night Thoughts | 1742 | Procrastination is the thief of time.
+
+# Novelists
+Jane Austen | 1817 | Pride and Prejudice | 1813 | Think only of the past as its remembrance gives you pleasure.
+Jane Austen | 1817 | Mansfield Park | 1814 | We have all a better guide in ourselves, if we would attend to it, than any other person can be.
+Jane Austen | 1817 | Emma | 1815 | One half of the world cannot understand the pleasures of the other.
+George Eliot | 1880 | Middlemarch | 1872 | What do we live for, if it is not to make life less difficult to each other?
+George Eliot | 1880 | Middlemarch | 1872 | The growing good of the world is partly dependent on unhistoric acts.
+Charlotte Brontë | 1855 | Jane Eyre | 1847 | I am no bird; and no net ensnares me.
+Louisa May Alcott | 1888 | Little Women | 1868 | I'm not afraid of storms, for I'm learning how to sail my ship.
+Anthony Trollope | 1882 | An Autobiography | 1883 | A small daily task, if it be really daily, will beat the labours of a spasmodic Hercules.
+Anthony Trollope | 1882 | An Autobiography | 1883 | Three hours a day will produce as much as a man ought to write.
+Joseph Conrad | 1924 | Heart of Darkness | 1902 | I don't like work, no man does, but I like what is in the work, the chance to find yourself.
+Edith Wharton | 1937 | Vesalius in Zante | 1902 | There are two ways of spreading light: to be the candle or the mirror that reflects it.
+
+# Robert Louis Stevenson
+Robert Louis Stevenson | 1894 | Travels with a Donkey in the Cevennes | 1879 | For my part, I travel not to go anywhere, but to go. I travel for travel's sake. The great affair is to move.
+Robert Louis Stevenson | 1894 | El Dorado, in Virginibus Puerisque | 1881 | To travel hopefully is a better thing than to arrive, and the true success is to labour.
+Robert Louis Stevenson | 1894 | An Apology for Idlers, in Virginibus Puerisque | 1881 | Extreme busyness, whether at school or college, kirk or market, is a symptom of deficient vitality.
+Robert Louis Stevenson | 1894 | A Christmas Sermon, in Across the Plains | 1892 | To be honest, to be kind, to earn a little and to spend a little less.
+Robert Louis Stevenson | 1894 | Happy Thought, in A Child's Garden of Verses | 1885 | The world is so full of a number of things, I'm sure we should all be as happy as kings.
+
+# Lewis Carroll
+Lewis Carroll | 1898 | Alice's Adventures in Wonderland | 1865 | Begin at the beginning, and go on till you come to the end: then stop.
+Lewis Carroll | 1898 | Alice's Adventures in Wonderland | 1865 | Take care of the sense, and the sounds will take care of themselves.
+Lewis Carroll | 1898 | Through the Looking-Glass | 1871 | Now, here, you see, it takes all the running you can do, to keep in the same place.
+Lewis Carroll | 1898 | Through the Looking-Glass | 1871 | Why, sometimes I've believed as many as six impossible things before breakfast.
+Lewis Carroll | 1898 | Through the Looking-Glass | 1871 | It's a poor sort of memory that only works backwards.
+Lewis Carroll | 1898 | Through the Looking-Glass | 1871 | The rule is, jam to-morrow and jam yesterday, but never jam to-day.
+
+# Mark Twain
+Mark Twain | 1910 | Pudd'nhead Wilson | 1894 | Let us endeavor so to live that when we come to die even the undertaker will be sorry.
+Mark Twain | 1910 | Pudd'nhead Wilson | 1894 | Put all your eggs in the one basket and watch that basket.
+Mark Twain | 1910 | Pudd'nhead Wilson | 1894 | Few things are harder to put up with than the annoyance of a good example.
+Mark Twain | 1910 | Pudd'nhead Wilson | 1894 | Habit is habit, and not to be flung out of the window by any man, but coaxed down-stairs a step at a time.
+Mark Twain | 1910 | Pudd'nhead Wilson | 1894 | Courage is resistance to fear, mastery of fear, not absence of fear.
+Mark Twain | 1910 | Following the Equator | 1897 | Truth is stranger than fiction, but it is because Fiction is obliged to stick to possibilities; Truth isn't.
+Mark Twain | 1910 | The Late Benjamin Franklin, in Sketches New and Old | 1875 | Never put off till to-morrow what you can do day after to-morrow just as well.
+Mark Twain | 1910 | The Adventures of Tom Sawyer | 1876 | Work consists of whatever a body is obliged to do, and Play consists of whatever a body is not obliged to do.
+
+# Oscar Wilde
+Oscar Wilde | 1900 | The Picture of Dorian Gray | 1891 | The only way to get rid of a temptation is to yield to it.
+Oscar Wilde | 1900 | The Picture of Dorian Gray | 1891 | Nowadays people know the price of everything and the value of nothing.
+Oscar Wilde | 1900 | Lady Windermere's Fan | 1893 | Experience is the name every one gives to their mistakes.
+Oscar Wilde | 1900 | Lady Windermere's Fan | 1893 | We are all in the gutter, but some of us are looking at the stars.
+Oscar Wilde | 1900 | Lady Windermere's Fan | 1893 | I can resist everything except temptation.
+Oscar Wilde | 1900 | An Ideal Husband | 1899 | To love oneself is the beginning of a lifelong romance.
+Oscar Wilde | 1900 | The Importance of Being Earnest | 1899 | The truth is rarely pure and never simple.
+
+# American speeches and letters
+Abraham Lincoln | 1865 | Gettysburg Address | 1863 | The world will little note, nor long remember what we say here, but it can never forget what they did here.
+Abraham Lincoln | 1865 | Second Inaugural Address | 1865 | With malice toward none, with charity for all.
+Abraham Lincoln | 1865 | Letter to Isham Reavis, in Complete Works | 1894 | Always bear in mind that your own resolution to succeed is more important than any other one thing.
+Abraham Lincoln | 1865 | Annual Message to Congress | 1862 | The dogmas of the quiet past are inadequate to the stormy present.
+Frederick Douglass | 1895 | West India Emancipation speech | 1857 | If there is no struggle there is no progress.
+Booker T. Washington | 1915 | Up from Slavery | 1901 | Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.
+Booker T. Washington | 1915 | Up from Slavery | 1901 | No race can prosper till it learns that there is as much dignity in tilling a field as in writing a poem.
+Theodore Roosevelt | 1919 | Citizenship in a Republic | 1910 | It is not the critic who counts; not the man who points out how the strong man stumbles, or where the doer of deeds could have done them better.
+Thomas Paine | 1809 | The American Crisis | 1776 | These are the times that try men's souls.
+Thomas Paine | 1809 | The American Crisis | 1776 | What we obtain too cheap, we esteem too lightly.
+Thomas Jefferson | 1826 | The Declaration of Independence | 1776 | We hold these truths to be self-evident, that all men are created equal.
+
+# William James
+William James | 1910 | The Principles of Psychology | 1890 | My experience is what I agree to attend to.
+William James | 1910 | The Principles of Psychology | 1890 | Every one knows what attention is.
+William James | 1910 | The Principles of Psychology | 1890 | The art of being wise is the art of knowing what to overlook.
+William James | 1910 | The Principles of Psychology | 1890 | Seize the very first possible opportunity to act on every resolution you make.
+William James | 1910 | The Principles of Psychology | 1890 | Never suffer an exception to occur till the new habit is securely rooted in your life.
+William James | 1910 | The Principles of Psychology | 1890 | There is no more miserable human being than one in whom nothing is habitual but indecision.
+William James | 1910 | The Principles of Psychology | 1890 | Keep the faculty of effort alive in you by a little gratuitous exercise every day.
+William James | 1910 | Is Life Worth Living?, in The Will to Believe | 1897 | Believe that life is worth living, and your belief will help create the fact.
+William James | 1910 | The Energies of Men | 1907 | Compared with what we ought to be, we are only half awake.
+William James | 1910 | The Letters of William James | 1920 | Nothing is so fatiguing as the eternal hanging on of an uncompleted task.
+
+# Essayists and thinkers
+Oliver Wendell Holmes Sr. | 1894 | The Autocrat of the Breakfast-Table | 1858 | I find the great thing in this world is not so much where we stand, as in what direction we are moving.
+Oliver Wendell Holmes Sr. | 1894 | The Professor at the Breakfast-Table | 1860 | A moment's insight is sometimes worth a life's experience.
+John Ruskin | 1900 | Unto This Last | 1862 | There is no wealth but life.
+John Ruskin | 1900 | The Stones of Venice | 1851 | Remember that the most beautiful things in the world are the most useless; peacocks and lilies for instance.
+John Stuart Mill | 1873 | On Liberty | 1859 | He who knows only his own side of the case, knows little of that.
+John Stuart Mill | 1873 | Autobiography | 1873 | Ask yourself whether you are happy, and you cease to be so.
+Charles Darwin | 1882 | The Descent of Man | 1871 | Ignorance more frequently begets confidence than does knowledge.
+Plato | -348 | Apology, in The Dialogues of Plato, tr. Benjamin Jowett | 1871 | The life which is unexamined is not worth living.
+Plato | -348 | The Republic, tr. Benjamin Jowett | 1871 | The beginning is the most important part of any work.
+Jonathan Swift | 1745 | Thoughts on Various Subjects | 1711 | Vision is the art of seeing things invisible.
+Jonathan Swift | 1745 | Thoughts on Various Subjects | 1711 | When a true genius appears in the world, you may know him by this sign, that the dunces are all in confederacy against him.
+Joseph Addison | 1719 | The Tatler, No. 147 | 1710 | Reading is to the mind what exercise is to the body.
+Joseph Addison | 1719 | Cato | 1713 | Content thyself to be obscurely good.
+Edmund Burke | 1797 | Letters on a Regicide Peace | 1796 | Example is the school of mankind, and they will learn at no other.
+Oliver Goldsmith | 1774 | The Citizen of the World | 1762 | Our greatest glory is, not in never falling, but in rising every time we fall.
+Isaac Newton | 1727 | Letter to Robert Hooke, in David Brewster, Memoirs of Sir Isaac Newton | 1855 | If I have seen further it is by standing on the shoulders of Giants.
+Blaise Pascal | 1662 | The Provincial Letters, tr. Thomas M'Crie | 1847 | I have made this letter longer than usual, only because I have not had the time to make it shorter.
+John Lubbock | 1913 | The Use of Life | 1894 | Rest is not idleness, and to lie sometimes on the grass under trees on a summer's day is by no means a waste of time.
+John Muir | 1914 | My First Summer in the Sierra | 1911 | When we try to pick out anything by itself, we find it hitched to everything else in the Universe.
+John Muir | 1914 | Our National Parks | 1901 | Thousands of tired, nerve-shaken, over-civilized people are beginning to find out that going to the mountains is going home.
+
+# Lord Chesterfield
+Lord Chesterfield | 1773 | Letters to His Son | 1774 | Know the true value of time; snatch, seize, and enjoy every moment of it. No idleness, no laziness, no procrastination: never put off till tomorrow what you can do today.
+Lord Chesterfield | 1773 | Letters to His Son | 1774 | There is time enough for everything in the course of the day, if you do but one thing at once; but there is not time enough in the year, if you will do two things at a time.
+Lord Chesterfield | 1773 | Letters to His Son | 1774 | Whatever is worth doing at all, is worth doing well.
+Lord Chesterfield | 1773 | Letters to His Son | 1774 | Dispatch is the soul of business.
+
+# Poets of earlier centuries
+John Milton | 1674 | Paradise Lost | 1667 | The mind is its own place, and in itself can make a Heav'n of Hell, a Hell of Heav'n.
+John Milton | 1674 | On His Blindness | 1673 | They also serve who only stand and wait.
+John Donne | 1631 | Devotions upon Emergent Occasions | 1624 | No man is an island, entire of itself.
+Robert Herrick | 1674 | To the Virgins, to Make Much of Time, in Hesperides | 1648 | Gather ye rosebuds while ye may, old Time is still a-flying.
+Andrew Marvell | 1678 | To His Coy Mistress | 1681 | But at my back I always hear Time's wingèd chariot hurrying near.
+Thomas Gray | 1771 | Elegy Written in a Country Churchyard | 1751 | Full many a flower is born to blush unseen, and waste its sweetness on the desert air.
+William Cowper | 1800 | The Task | 1785 | Variety's the very spice of life, that gives it all its flavour.
+Omar Khayyam | 1131 | Rubaiyat of Omar Khayyam, tr. Edward FitzGerald | 1859 | The Moving Finger writes; and, having writ, moves on.
+George Herbert | 1633 | Jacula Prudentum | 1651 | Living well is the best revenge.
+George Herbert | 1633 | Jacula Prudentum | 1651 | One father is more than a hundred schoolmasters.
+
+# Later writers
+Rudyard Kipling | 1936 | If—, in Rewards and Fairies | 1910 | If you can fill the unforgiving minute with sixty seconds' worth of distance run, yours is the Earth and everything that's in it.
+Rudyard Kipling | 1936 | If—, in Rewards and Fairies | 1910 | If you can keep your head when all about you are losing theirs and blaming it on you.
+Rudyard Kipling | 1936 | If—, in Rewards and Fairies | 1910 | If you can meet with Triumph and Disaster and treat those two impostors just the same.
+G. K. Chesterton | 1936 | What's Wrong with the World | 1910 | If a thing is worth doing, it is worth doing badly.
+G. K. Chesterton | 1936 | Orthodoxy | 1908 | Angels can fly because they can take themselves lightly.
+G. K. Chesterton | 1936 | Tremendous Trifles | 1909 | The world will never starve for want of wonders; but only for want of wonder.
+Arthur Conan Doyle | 1930 | A Study in Scarlet | 1887 | It is a capital mistake to theorise before you have all the evidence. It biases the judgment.
+Arthur Conan Doyle | 1930 | The Sign of the Four | 1890 | When you have eliminated the impossible, whatever remains, however improbable, must be the truth.
+Arthur Conan Doyle | 1930 | A Scandal in Bohemia, in The Adventures of Sherlock Holmes | 1892 | You see, but you do not observe.
+Arthur Conan Doyle | 1930 | A Case of Identity, in The Adventures of Sherlock Holmes | 1892 | It has long been an axiom of mine that the little things are infinitely the most important.
+Jerome K. Jerome | 1927 | Three Men in a Boat | 1889 | I like work: it fascinates me. I can sit and look at it for hours.
+Jerome K. Jerome | 1927 | Idle Thoughts of an Idle Fellow | 1886 | It is impossible to enjoy idling thoroughly unless one has plenty of work to do.
+Ambrose Bierce | 1914 | The Devil's Dictionary | 1911 | Patience, n. A minor form of despair, disguised as a virtue.
+Ambrose Bierce | 1914 | The Devil's Dictionary | 1911 | Future, n. That period of time in which our affairs prosper, our friends are true and our happiness is assured.
+Ambrose Bierce | 1914 | The Devil's Dictionary | 1911 | Habit, n. A shackle for the free.
+Charles Spurgeon | 1892 | Salt-Cellars | 1887 | By perseverance the snail reached the ark.
+W. B. Yeats | 1939 | He Wishes for the Cloths of Heaven, in The Wind Among the Reeds | 1899 | Tread softly because you tread on my dreams.
+
+# Arnold Bennett
+Arnold Bennett | 1931 | How to Live on Twenty-Four Hours a Day | 1908 | You wake up in the morning, and lo! your purse is magically filled with twenty-four hours of the unmanufactured tissue of the universe of your life!
+Arnold Bennett | 1931 | How to Live on Twenty-Four Hours a Day | 1908 | No one can take it from you. It is unstealable.
+Arnold Bennett | 1931 | How to Live on Twenty-Four Hours a Day | 1908 | Time is the inexplicable raw material of everything. With it, all is possible; without it, nothing.
+Arnold Bennett | 1931 | How to Live on Twenty-Four Hours a Day | 1908 | You cannot waste to-morrow; it is kept for you.
+Arnold Bennett | 1931 | How to Live on Twenty-Four Hours a Day | 1908 | The supply of time is truly a daily miracle, an affair genuinely astonishing when one examines it.
+Arnold Bennett | 1931 | How to Live on Twenty-Four Hours a Day | 1908 | Beware of undertaking too much at the start. Be content with quite a little.
+Henry Ford | 1947 | My Life and Work | 1922 | Failure is only the opportunity more intelligently to begin again.
+Henry Ford | 1947 | My Life and Work | 1922 | Nothing is particularly hard if you divide it into small jobs.
+Vincent van Gogh | 1890 | The Letters of Vincent van Gogh to His Brother, tr. Johanna van Gogh-Bonger | 1927 | Great things are not done by impulse, but by a series of small things brought together.
+
+# From other languages, in early translations
+Kahlil Gibran | 1931 | The Prophet | 1923 | Work is love made visible.
+Kahlil Gibran | 1931 | The Prophet | 1923 | Your daily life is your temple and your religion.
+Kahlil Gibran | 1931 | The Prophet | 1923 | Yesterday is but today's memory, and tomorrow is today's dream.
+Rabindranath Tagore | 1941 | Stray Birds | 1916 | If you shed tears when you miss the sun, you also miss the stars.
+Rabindranath Tagore | 1941 | Stray Birds | 1916 | Let life be beautiful like summer flowers and death like autumn leaves.
+Rabindranath Tagore | 1941 | Stray Birds | 1916 | You cannot cross the sea merely by standing and staring at the water.
+Rabindranath Tagore | 1941 | Gitanjali | 1912 | Where the mind is without fear and the head is held high.
+The Buddha | -483 | The Dhammapada, tr. F. Max Müller | 1881 | All that we are is the result of what we have thought: it is founded on our thoughts, it is made up of our thoughts.
+The Buddha | -483 | The Dhammapada, tr. F. Max Müller | 1881 | As rain breaks through an ill-thatched house, passion will break through an unreflecting mind.
+The Buddha | -483 | The Dhammapada, tr. F. Max Müller | 1881 | Let a wise man blow off the impurities of his self, as a smith blows off the impurities of silver, one by one, little by little, and from time to time.
+Publilius Syrus | -43 | The Moral Sayings of Publius Syrus, tr. Darius Lyman | 1856 | It is a bad plan that admits of no modification.
+Publilius Syrus | -43 | The Moral Sayings of Publius Syrus, tr. Darius Lyman | 1856 | Practice is the best of all instructors.
