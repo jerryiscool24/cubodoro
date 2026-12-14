@@ -16,7 +16,8 @@ const _red = Color(0xFFEF5350);
 ///
 /// The Clock face has no timer, so it has one state. Each duration face is
 /// shown idle, arming, running and in its last 60 s, saved as
-/// `goldens/face_<minutes>_<state>.png`. Goldens are compared on
+/// `goldens/face_<minutes>_<state>.png`. Beyond it: a running focus face
+/// with a task line, and a paused face. Goldens are compared on
 /// Linux only (see test/flutter_test_config.dart and CONTRIBUTING.md).
 void main() {
   setUpAll(loadAppFonts);
@@ -175,6 +176,35 @@ void main() {
       });
     });
   }
+
+  // Beyond the matrix: a focus face running with a plan (#55).
+  testWidgets('a running focus face with a task line matches its golden', (
+    tester,
+  ) async {
+    // 9:22 left in the second of three sessions on a task whose name is
+    // cut at 20 characters.
+    await pumpFace(
+      tester,
+      theme,
+      FaceWidget(
+        label: '25',
+        size: _size,
+        ringColor: _red,
+        time: const Duration(minutes: 9, seconds: 22),
+        kind: 'focus',
+        ringLit: lit(562 / 1500),
+        status: 'session 2 of 3',
+        task: 'Refactor the session…',
+        phase: const FaceCounting(),
+      ),
+    );
+    await tester.pump(AppTheme.countdownPulse ~/ 4);
+
+    await expectLater(
+      find.byType(FaceWidget),
+      matchesGoldenFile('goldens/face_25_running_task.png'),
+    );
+  });
 
   // Beyond the matrix: pausing is the only other state a face shows.
   testWidgets('a paused duration face matches its golden', (tester) async {
