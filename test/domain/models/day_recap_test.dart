@@ -160,4 +160,33 @@ void main() {
       expect((result.tasksDone, result.tasksPlanned), (0, 0));
     });
   });
+
+  test('copyWith changes only the figures given', () {
+    const recap = DayRecap(
+      tasksDone: 1,
+      tasksPlanned: 3,
+      pomodoros: 4,
+      focusMinutes: 100,
+    );
+
+    expect(recap.copyWith(), recap);
+    expect(
+      recap.copyWith(tasksDone: 2, focusMinutes: 125),
+      const DayRecap(
+        tasksDone: 2,
+        tasksPlanned: 3,
+        pomodoros: 4,
+        focusMinutes: 125,
+      ),
+    );
+    expect(
+      recap.copyWith(tasksPlanned: 0, pomodoros: 0),
+      const DayRecap(
+        tasksDone: 1,
+        tasksPlanned: 0,
+        pomodoros: 0,
+        focusMinutes: 100,
+      ),
+    );
+  });
 }

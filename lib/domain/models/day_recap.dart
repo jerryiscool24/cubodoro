@@ -66,6 +66,19 @@ final class DayRecap {
   /// Whether anything was planned that day.
   bool get isPlanned => tasksPlanned > 0;
 
+  /// This recap with the given figures changed.
+  DayRecap copyWith({
+    int? tasksDone,
+    int? tasksPlanned,
+    int? pomodoros,
+    int? focusMinutes,
+  }) => DayRecap(
+    tasksDone: tasksDone ?? this.tasksDone,
+    tasksPlanned: tasksPlanned ?? this.tasksPlanned,
+    pomodoros: pomodoros ?? this.pomodoros,
+    focusMinutes: focusMinutes ?? this.focusMinutes,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is DayRecap &&
