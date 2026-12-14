@@ -13,6 +13,18 @@ class TomatoPainter extends CustomPainter {
   /// An outlined fruit's stroke as a fraction of its diameter.
   static const double strokeFraction = 0.12;
 
+  /// How far the fruit sits below the canvas's centre, as a fraction of
+  /// its diameter, so fruit and stalk together are centred.
+  static const double dropFraction = 0.08;
+
+  /// The stalk's height, and half the width of its leaf, as a fraction of
+  /// the fruit's radius.
+  static const double stalkFraction = 0.35;
+
+  /// How far below the top of the fruit the leaf sits, as a fraction of
+  /// its radius.
+  static const double leafDropFraction = 0.05;
+
   /// Whether the fruit is filled: a Pomodoro counted in the estimate.
   final bool filled;
 
@@ -23,7 +35,7 @@ class TomatoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final diameter = size.shortestSide * fruitFraction;
     final stroke = diameter * strokeFraction;
-    final centre = size.center(Offset(0, diameter * 0.08));
+    final centre = size.center(Offset(0, diameter * dropFraction));
     final radius = diameter / 2;
     final fruit = Paint()
       ..color = color
@@ -31,6 +43,8 @@ class TomatoPainter extends CustomPainter {
       ..strokeWidth = stroke;
     canvas.drawCircle(centre, filled ? radius : radius - stroke / 2, fruit);
     final top = centre.dy - radius;
+    final stalkLength = radius * stalkFraction;
+    final leafY = top + radius * leafDropFraction;
     final stalk = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -39,12 +53,12 @@ class TomatoPainter extends CustomPainter {
     canvas
       ..drawLine(
         Offset(centre.dx, top),
-        Offset(centre.dx, top - radius * 0.35),
+        Offset(centre.dx, top - stalkLength),
         stalk,
       )
       ..drawLine(
-        Offset(centre.dx - radius * 0.35, top + radius * 0.05),
-        Offset(centre.dx + radius * 0.35, top + radius * 0.05),
+        Offset(centre.dx - stalkLength, leafY),
+        Offset(centre.dx + stalkLength, leafY),
         stalk,
       );
   }
