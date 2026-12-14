@@ -96,6 +96,21 @@ void main() {
     expect(await savedTasks(tester), [('Final draft', 1)]);
   });
 
+  testWidgets('a title cleared and left shows its saved title again', (
+    tester,
+  ) async {
+    await openIntention(tester);
+    await addTask(tester, 'Draft');
+
+    await tester.enterText(find.widgetWithText(TextField, 'Draft'), '   ');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextField, 'New task'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'Draft'), findsOneWidget);
+    expect(await savedTasks(tester), [('Draft', 1)]);
+  });
+
   testWidgets('a removed task is gone', (tester) async {
     await openIntention(tester);
     await addTask(tester, 'One');

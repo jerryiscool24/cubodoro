@@ -15,7 +15,8 @@ typedef CreateIntention = IntentionViewModel Function();
 /// to it, stored at once.
 ///
 /// Today is the local day the [Clock] reads when the view model is made.
-/// Edits name a task by its id, so they apply to its latest state.
+/// Edits take a task as shown and apply to its latest state, found by its
+/// id.
 class IntentionViewModel extends ChangeNotifier {
   /// Creates the view model and starts reading today's plan.
   new({
@@ -62,38 +63,39 @@ class IntentionViewModel extends ChangeNotifier {
     if (result case TaskSaved(:final task)) _update([..._tasks, task]);
   }
 
-  /// Renames the task with [id] to [title]. A blank or too long title is
-  /// not stored, and the task keeps its stored title.
-  Future<void> rename(int id, String title) =>
-      _save(id, (task) => task.copyWith(title: title.trim()));
+  /// Renames [shown] to [title]. A blank or too long title is not
+  /// stored, and the task keeps its stored title.
+  Future<void> rename(Task shown, String title) =>
+      _save(shown, (task) => task.copyWith(title: title.trim()));
 
-  /// Sets the estimate of the task with [id] to [estimate] Pomodoros, 1
-  /// to 4.
-  Future<void> setEstimate(int id, int estimate) =>
-      _save(id, (task) => task.copyWith(estimate: estimate));
+  /// Sets the estimate of [shown] to [estimate] Pomodoros, 1 to 4.
+  Future<void> setEstimate(Task shown, int estimate) =>
+      _save(shown, (task) => task.copyWith(estimate: estimate));
 
-  /// Removes the task with [id] from today's plan.
-  Future<void> remove(int id) async {
-    final task = _taskWith(id);
+  /// Removes [shown] from today's plan. A task carried over from an
+  /// earlier day is offered again.
+  Future<void> remove(Task shown) async {
+    final task = _latest(shown);
     if (task == null) return;
     if (await _taskRepository.removeTask(task)) await _reload();
   }
 
-  Future<void> _save(int id, Task Function(Task task) change) async {
-    final task = _taskWith(id);
+  Future<void> _save(Task shown, Task Function(Task task) change) async {
+    final task = _latest(shown);
     if (task == null) return;
     final result = await _taskRepository.saveTask(change(task));
     if (result case TaskSaved(task: final saved)) {
       _update([
         for (final other in _tasks)
-          if (other.id == id) saved else other,
+          if (other.id == saved.id) saved else other,
       ]);
     }
   }
 
-  Task? _taskWith(int id) {
+  /// The latest state of [shown] in today's plan; none once it is gone.
+  Task? _latest(Task shown) {
     for (final task in _tasks) {
-      if (task.id == id) return task;
+      if (task.id == shown.id) return task;
     }
     return null;
   }
