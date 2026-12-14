@@ -12,8 +12,6 @@ import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
-import 'package:cubodoro/domain/models/check_in.dart';
-import 'package:cubodoro/domain/models/check_in_answer.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
@@ -52,8 +50,9 @@ import 'package:flutter/foundation.dart';
 ///   [planSession];
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over;
-/// - a [CheckInViewModel] holds the [checkIn] a finished session asks
-///   about the current task, and times it out;
+/// - a [CheckInViewModel] ([checkIn]) holds the question a finished
+///   session asks about the current task; the check-in card talks to it
+///   directly;
 /// - [SessionEndings] logs each session that ends, then hops, checks in
 ///   and rolls.
 class CubeViewModel extends ChangeNotifier {
@@ -113,7 +112,6 @@ class CubeViewModel extends ChangeNotifier {
     _timer.addListener(notifyListeners);
     _progress.addListener(notifyListeners);
     _autoCycle.addListener(notifyListeners);
-    _checkIn.addListener(notifyListeners);
     _reloading = dataReplaced?.listen((_) => _reload());
   }
 
@@ -297,16 +295,10 @@ class CubeViewModel extends ChangeNotifier {
   /// task.
   PlanSession? get planSession => _progress.session;
 
-  /// The check-in waiting for an answer, or null when none is: a focus
-  /// session that ran to its end with a current task asks
-  /// `Done with [task]?` and holds the roll to the break until
-  /// [answerCheckIn] or its [CheckIn.deadline]; a break that ran to its
-  /// end asks `Back to [task]?`.
-  CheckIn? get checkIn => _checkIn.pending;
-
-  /// Answers the pending [checkIn] ([CheckInViewModel.answer]); nothing
-  /// happens when none is pending.
-  void answerCheckIn(CheckInAnswer answer) => _checkIn.answer(answer);
+  /// The check-in card's view model: a focus session that ran to its end
+  /// with a current task asks `Done with [task]?` and holds the roll to
+  /// the break until answered; a break asks `Back to [task]?`.
+  CheckInViewModel get checkIn => _checkIn;
 
   /// The daily goal set in settings, used when nothing is planned.
   int get fixedDailyGoal => _progress.fixedGoal;

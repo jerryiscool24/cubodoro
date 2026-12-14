@@ -2,13 +2,14 @@ import 'package:cubodoro/domain/models/check_in.dart';
 import 'package:cubodoro/domain/models/check_in_answer.dart';
 import 'package:cubodoro/domain/models/check_in_kind.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// The check-in card: shows the pending [CubeViewModel.checkIn], if any,
-/// and forwards the answer to [CubeViewModel.answerCheckIn]. Nothing
+/// The check-in card: shows the [CheckInViewModel.pending] check-in of
+/// [CubeViewModel.checkIn], if any, and answers it there. Nothing
 /// otherwise.
 ///
 /// A screen reader reads the question out as the card appears (a live
@@ -20,31 +21,40 @@ class CheckInCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final checkIn = context.select<CubeViewModel, CheckIn?>(
-      (viewModel) => viewModel.checkIn,
-    );
-    if (checkIn == null) return const SizedBox.shrink();
-    // A new key per check-in replays the entrance for each one.
-    return Padding(
-      padding: const EdgeInsets.all(AppTheme.sheetPadding),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppTheme.checkInMaxWidth),
-        child: _Entrance(key: ObjectKey(checkIn), child: _Card(checkIn)),
-      ),
+    final viewModel = context.read<CubeViewModel>().checkIn;
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) {
+        final checkIn = viewModel.pending;
+        if (checkIn == null) return const SizedBox.shrink();
+        // A new key per check-in replays the entrance for each one.
+        return Padding(
+          padding: const EdgeInsets.all(AppTheme.sheetPadding),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppTheme.checkInMaxWidth,
+            ),
+            child: _Entrance(
+              key: ObjectKey(checkIn),
+              child: _Card(checkIn, viewModel: viewModel),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
 /// The card asking [checkIn]'s question, with its two answers.
 class _Card extends StatelessWidget {
-  const new(this.checkIn);
+  const new(this.checkIn, {required this.viewModel});
 
   final CheckIn checkIn;
+  final CheckInViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final viewModel = context.read<CubeViewModel>();
     final (question, stay, moveOn) = switch (checkIn.kind) {
       CheckInKind.afterFocus => (
         strings.checkInDoneQuestion(checkIn.task.title),
@@ -85,16 +95,14 @@ class _Card extends StatelessWidget {
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: () =>
-                          viewModel.answerCheckIn(CheckInAnswer.stay),
+                      onPressed: () => viewModel.answer(CheckInAnswer.stay),
                       child: Text(stay),
                     ),
                   ),
                   const SizedBox(width: AppTheme.sheetPadding),
                   Expanded(
                     child: FilledButton(
-                      onPressed: () =>
-                          viewModel.answerCheckIn(CheckInAnswer.moveOn),
+                      onPressed: () => viewModel.answer(CheckInAnswer.moveOn),
                       child: Text(moveOn),
                     ),
                   ),
