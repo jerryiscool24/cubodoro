@@ -32,14 +32,14 @@ class CubeSemantics extends StatelessWidget {
     final viewModel = context.read<CubeViewModel>();
     final strings = AppLocalizations.of(context);
     // Only what is spoken or offered: not every frame of a turn.
-    final (face, timer, canOpenSettings, canEdit, rounds, goal) = context
+    final (face, timer, isClockAtRest, canEdit, rounds, goal) = context
         .select<CubeViewModel, _Spoken>(_spoken);
     final pauseLabel = switch (timer) {
       TimerRunning() => strings.timerPauseAction,
       TimerPaused() => strings.timerResumeAction,
       _ => null,
     };
-    final longPressLabel = canOpenSettings
+    final longPressLabel = isClockAtRest
         ? strings.openSettingsAction
         : canEdit
         ? strings.editFaceAction
@@ -67,7 +67,7 @@ class CubeSemantics extends StatelessWidget {
   static _Spoken _spoken(CubeViewModel viewModel) => (
     viewModel.faceIn(viewModel.activeFace),
     viewModel.timer.face?.slot == viewModel.activeFace ? viewModel.timer : null,
-    viewModel.canOpenSettings,
+    viewModel.isClockAtRest,
     viewModel.canEdit,
     viewModel.today.roundsToday,
     viewModel.today.goal,

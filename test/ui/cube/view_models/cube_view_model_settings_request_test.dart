@@ -47,7 +47,7 @@ void main() {
   testRequest('a long-press on the Clock face asks for settings', (
     tester,
   ) async {
-    expect(viewModel.canOpenSettings, isTrue);
+    expect(viewModel.isClockAtRest, isTrue);
 
     viewModel.longPress();
     await tester.pump();
@@ -61,7 +61,7 @@ void main() {
   ) async {
     viewModel.flip(FlipDirection.left);
     await tester.pumpUntilCubeRests(viewModel);
-    expect(viewModel.canOpenSettings, isFalse);
+    expect(viewModel.isClockAtRest, isFalse);
 
     viewModel.longPress();
     await tester.pump();

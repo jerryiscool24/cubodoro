@@ -246,17 +246,17 @@ class CubeViewModel extends ChangeNotifier {
 
   /// Whether the Clock face is in front and the cube is at rest, so no
   /// session runs: a long-press asks for the settings sheet, and the Plan
-  /// button shows.
-  bool get canOpenSettings => _idle && activeFace == FaceSlot.clock;
+  /// and Recap buttons show.
+  bool get isClockAtRest => _idle && activeFace == FaceSlot.clock;
 
   /// Fires each time a long-press asks for the settings sheet.
   Stream<void> get settingsRequested => _settingsRequested.stream;
 
   /// The cube was long-pressed: on the Clock face asks for the settings
-  /// sheet ([canOpenSettings]); on a duration face opens its editor
+  /// sheet ([isClockAtRest]); on a duration face opens its editor
   /// ([canEdit], [CubeFaces.startEditing]). Does nothing otherwise.
   void longPress() {
-    if (canOpenSettings) {
+    if (isClockAtRest) {
       _settingsRequested.add(null);
     } else if (canEdit) {
       _faces.startEditing(activeFace);
