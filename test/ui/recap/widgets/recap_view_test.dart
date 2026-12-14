@@ -7,6 +7,7 @@ import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/recap/widgets/recap_view.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/helpers.dart';
@@ -107,5 +108,47 @@ void main() {
     expect(find.byType(RecapView), findsNothing);
     expect(find.byType(CubeView), findsOneWidget);
     semantics.dispose();
+  });
+
+  group('Reduce Motion', () {
+    tearDown(
+      () => TestWidgetsFlutterBinding.instance.platformDispatcher
+          .clearAccessibilityFeaturesTestValue(),
+    );
+
+    /// How opaque the recap is on the first frame after the Recap button
+    /// is tapped, with Reduce Motion [on] or off.
+    Future<double> firstFrameOpacity(
+      WidgetTester tester, {
+      required bool on,
+    }) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: on);
+      await tester.pumpApp(clock: clock, prefs: prefs);
+      await tester.tap(recapButton());
+      await tester.pump();
+      await tester.pump();
+      final fade = tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: find.byType(RecapView),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      final opacity = fade.opacity.value;
+      await tester.pumpAndSettle();
+      return opacity;
+    }
+
+    testWidgets('on, the recap appears at once, without fading in', (
+      tester,
+    ) async {
+      expect(await firstFrameOpacity(tester, on: true), 1);
+    });
+
+    testWidgets('off, the recap fades in', (tester) async {
+      expect(await firstFrameOpacity(tester, on: false), lessThan(1));
+    });
   });
 }
