@@ -414,5 +414,20 @@
   "intentionCarryOverHint": "add to today",
   "@intentionCarryOverHint": {
     "description": "Screen-reader hint of an unfinished task from an earlier day on Today's intention: what tapping it does."
+  },
+  "checkInDoneQuestion": "Done with {task}?",
+  "@checkInDoneQuestion": {
+    "description": "Check-in card shown when a focus session ends: asks whether the current task is finished.",
+    "placeholders": {
+      "task": {"type": "String"}
+    }
+  },
+  "checkInKeepGoing": "Keep going",
+  "@checkInKeepGoing": {
+    "description": "Check-in button after a focus session: the task is not finished and stays current."
+  },
+  "checkInDone": "Done",
+  "@checkInDone": {
+    "description": "Check-in button after a focus session: marks the task done, so the next task becomes current."
   }
 }

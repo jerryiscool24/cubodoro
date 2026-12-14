@@ -206,6 +206,16 @@ abstract final class AppTheme {
   /// The widest the daily quote card grows, in logical px, on a tablet.
   static const double quoteCardMaxWidth = 480;
 
+  /// How long the check-in card takes to fade in, rising by [checkInRise]
+  /// unless Reduce Motion is on.
+  static const Duration checkInEntrance = Duration(milliseconds: 300);
+
+  /// How far the check-in card rises as it fades in, in logical px.
+  static const double checkInRise = 16;
+
+  /// The widest the check-in card grows, in logical px, on a tablet.
+  static const double checkInMaxWidth = 480;
+
   /// The smallest tap target, in logical px, on each side: the design
   /// language's floor, which every button theme enforces.
   static const double minTapTarget = 44;
