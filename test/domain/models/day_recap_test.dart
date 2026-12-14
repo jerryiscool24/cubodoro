@@ -130,7 +130,11 @@ void main() {
 
     test('counts the done tasks of the planned ones', () {
       final result = recap(
-        tasks: [write.copyWith(status: TaskStatus.done), review, email],
+        tasks: [
+          write.copyWith(status: TaskStatus.done),
+          review,
+          email,
+        ],
       );
 
       expect((result.tasksDone, result.tasksPlanned), (1, 3));
