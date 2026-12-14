@@ -27,7 +27,7 @@ class SessionRepository {
   /// one record must never break the cube.
   Future<void> record(SessionRecord record) async {
     try {
-      await _database.addSessionRecord(record);
+      await _database.sessions.add(record);
     } on Object catch (error) {
       debugPrint('SessionRepository: could not record $record ($error)');
     }
@@ -41,9 +41,7 @@ class SessionRepository {
   Future<SessionLogResult> recordsOn(DateTime day) async {
     final (:from, :to) = _dayBounds(day);
     try {
-      return SessionLogRead(
-        await _database.sessionRecordsEnded(from: from, to: to),
-      );
+      return SessionLogRead(await _database.sessions.ended(from: from, to: to));
     } on Object catch (error) {
       debugPrint('SessionRepository: could not read $day ($error)');
       return SessionLogUnreadable(error);
@@ -56,7 +54,7 @@ class SessionRepository {
   Future<int> completedFocusRoundsToday() async {
     try {
       final (:from, :to) = _dayBounds(_clock.now());
-      return await _database.countSessionRecords(
+      return await _database.sessions.count(
         kind: FaceKind.focus,
         outcome: SessionOutcome.completed,
         from: from,

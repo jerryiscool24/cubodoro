@@ -136,6 +136,14 @@ const Map<FaceKind, String> faceKindNames = {
   FaceKind.breakTime: 'break',
 };
 
+/// The [FaceKind] stored as [name] ([faceKindNames]); none for `clock` or
+/// anything else.
+FaceKind? faceKindNamed(String name) => switch (name) {
+  'focus' => FaceKind.focus,
+  'break' => FaceKind.breakTime,
+  _ => null,
+};
+
 /// The drift database behind `DatabaseService`.
 @DriftDatabase(tables: [Faces, Plans, Tasks, Sessions, Settings])
 class AppDatabase extends _$AppDatabase {

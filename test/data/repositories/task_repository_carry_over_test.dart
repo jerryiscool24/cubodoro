@@ -50,7 +50,7 @@ void main() {
     SessionOutcome outcome = SessionOutcome.completed,
   }) {
     final ended = daysAgo(days);
-    return database.addSessionRecord(
+    return database.sessions.add(
       SessionRecord(
         slot: FaceSlot.first,
         kind: FaceKind.focus,

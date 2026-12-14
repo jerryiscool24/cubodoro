@@ -3,12 +3,10 @@ import 'package:cubodoro/data/database/backup_tables.dart';
 import 'package:cubodoro/data/database/damaged_backup_exception.dart';
 import 'package:cubodoro/data/database/migrations.dart';
 import 'package:cubodoro/data/database/phase1_migration.dart';
+import 'package:cubodoro/data/database/session_queries.dart';
 import 'package:cubodoro/data/database/task_queries.dart';
 import 'package:cubodoro/domain/models/face.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
-import 'package:cubodoro/domain/models/session_outcome.dart';
-import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -26,8 +24,9 @@ typedef TableRows = Map<String, List<Map<String, Object?>>>;
 /// The app's one local database: every table, behind plain Dart methods.
 ///
 /// Built once in the composition root and handed to the repositories, which
-/// are its only callers. This file and the migrations are the only code
-/// that may use drift or SQL.
+/// are its only callers. The code in `lib/data/database/` (this file, the
+/// query classes it hands out, the migrations) is the only code that may
+/// use drift or SQL.
 class DatabaseService {
   /// Opens the database over [executor].
   ///
@@ -55,6 +54,9 @@ class DatabaseService {
 
   /// The day plans' tasks: reading, adding, changing and removing them.
   late final TaskQueries tasks = TaskQueries(() => _db);
+
+  /// The session log: adding records, reading and counting them.
+  late final SessionQueries sessions = SessionQueries(() => _db);
 
   final AppDatabase _database;
   final SharedPreferencesAsync? _phase1Prefs;
@@ -112,50 +114,6 @@ class DatabaseService {
         .insertOnConflictUpdate(
           SettingsCompanion.insert(key: key, value: value),
         );
-  }
-
-  /// Adds [record] to the session log.
-  Future<void> addSessionRecord(SessionRecord record) async {
-    final db = await _db;
-    await db.into(db.sessions).insert(_sessionRowOf(record));
-  }
-
-  /// The session records that ended from [from] up to but not including
-  /// [to], in the order they ended.
-  Future<List<SessionRecord>> sessionRecordsEnded({
-    required DateTime from,
-    required DateTime to,
-  }) async {
-    final db = await _db;
-    final rows =
-        await (db.select(db.sessions)
-              ..where((session) => _endedWithin(session, from, to))
-              ..orderBy([
-                (session) => OrderingTerm(expression: session.endedAt),
-                (session) => OrderingTerm(expression: session.id),
-              ]))
-            .get();
-    return [for (final row in rows) ?_sessionRecordOf(row)];
-  }
-
-  /// How many [kind] session records ended with [outcome] from [from] up to
-  /// but not including [to].
-  Future<int> countSessionRecords({
-    required FaceKind kind,
-    required SessionOutcome outcome,
-    required DateTime from,
-    required DateTime to,
-  }) async {
-    final db = await _db;
-    final count = db.sessions.id.count();
-    final query = db.selectOnly(db.sessions)
-      ..addColumns([count])
-      ..where(
-        _endedWithin(db.sessions, from, to) &
-            db.sessions.outcome.equalsValue(outcome) &
-            db.sessions.kind.equals(faceKindNames[kind]!),
-      );
-    return await query.map((row) => row.read(count)).getSingle() ?? 0;
   }
 
   /// The name of every table, in the order a backup lists them: each
@@ -247,15 +205,8 @@ FacesCompanion _rowOf(Face face) => FacesCompanion.insert(
   ringColor: face.ringColor,
 );
 
-/// The [FaceKind] stored as [name]; none for `clock` or anything else.
-FaceKind? _kindOf(String name) => switch (name) {
-  'focus' => FaceKind.focus,
-  'break' => FaceKind.breakTime,
-  _ => null,
-};
-
 Face? _faceOf(FaceRow row) {
-  final kind = _kindOf(row.kind);
+  final kind = faceKindNamed(row.kind);
   if (kind == null || row.position < 1 || row.position > 5) return null;
   return Face(
     slot: FaceSlot.values[row.position],
@@ -263,42 +214,5 @@ Face? _faceOf(FaceRow row) {
     label: row.label,
     ringColor: row.ringColor,
     kind: kind,
-  );
-}
-
-Expression<bool> _endedWithin(
-  $SessionsTable session,
-  DateTime from,
-  DateTime to,
-) =>
-    session.endedAt.isBiggerOrEqualValue(from.toUtc()) &
-    session.endedAt.isSmallerThanValue(to.toUtc());
-
-/// `sessions.faceId` holds the face's slot index, not a `faces.id` (see
-/// `Sessions.faceId`).
-SessionsCompanion _sessionRowOf(SessionRecord record) =>
-    SessionsCompanion.insert(
-      faceId: record.slot.index,
-      kind: faceKindNames[record.kind]!,
-      taskId: Value(record.taskId),
-      startedAt: record.startedAt,
-      endedAt: record.endedAt,
-      plannedSeconds: record.planned.inSeconds,
-      outcome: record.outcome,
-    );
-
-SessionRecord? _sessionRecordOf(SessionRecordRow row) {
-  final kind = _kindOf(row.kind);
-  if (kind == null || row.faceId < 0 || row.faceId >= FaceSlot.values.length) {
-    return null;
-  }
-  return SessionRecord(
-    slot: FaceSlot.values[row.faceId],
-    kind: kind,
-    taskId: row.taskId,
-    startedAt: row.startedAt,
-    endedAt: row.endedAt,
-    planned: Duration(seconds: row.plannedSeconds),
-    outcome: row.outcome,
   );
 }
