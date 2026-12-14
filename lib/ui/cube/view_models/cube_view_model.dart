@@ -48,7 +48,8 @@ import 'package:flutter/foundation.dart';
 /// - a [CheckInViewModel] ([checkIn]) holds the question a finished
 ///   session asks about the current task;
 /// - [SessionEndings] logs each session that ends, then hops, checks in
-///   and rolls.
+///   and rolls, and asks for the recap ([recapRequested]) once the plan's
+///   last task is done.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings,
   /// loading them again each time [dataReplaced] fires (after an import).
@@ -281,6 +282,11 @@ class CubeViewModel extends ChangeNotifier {
   /// with a current task asks `Done with [task]?` and holds the roll to
   /// the break until answered; a break asks `Back to [task]?`.
   CheckInViewModel get checkIn => _checkIn;
+
+  /// Fires when the day's recap should open on its own: the check-in
+  /// marked the plan's last open task done and the cube has rolled to the
+  /// break ([SessionEndings.planFinished]).
+  Stream<void> get recapRequested => _endings.planFinished;
 
   @override
   void dispose() {
