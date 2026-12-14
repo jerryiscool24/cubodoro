@@ -5,6 +5,7 @@ import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
+import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/haptics.dart';
@@ -18,6 +19,7 @@ import 'package:cubodoro/domain/models/plan_progress.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
+import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
@@ -47,12 +49,16 @@ import 'package:flutter/foundation.dart';
 ///   [planSession];
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over;
-/// - [SessionEndings] logs each session that ends, then hops and rolls.
+/// - a [CheckInViewModel] holds the [checkIn] a finished focus session
+///   asks about the current task, and times it out;
+/// - [SessionEndings] logs each session that ends, then hops, checks in
+///   and rolls.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings,
   /// loading them again each time [dataReplaced] fires (after an import).
   /// Today's plan is read from [planRepository] (none means nothing is ever
-  /// planned) and read again each time [planChanged] fires.
+  /// planned) and read again each time [planChanged] fires. A check-in
+  /// answered Done marks its task done through [taskRepository].
   new({
     required FacesRepository facesRepository,
     required Haptics haptics,
@@ -62,6 +68,7 @@ class CubeViewModel extends ChangeNotifier {
     required SettingsRepository settingsRepository,
     required SessionRepository sessionRepository,
     PlanRepository? planRepository,
+    TaskRepository? taskRepository,
     Stream<void>? planChanged,
     CubeMotion motion = CubeMotion.standard,
     Stream<void>? dataReplaced,
@@ -80,7 +87,8 @@ class CubeViewModel extends ChangeNotifier {
        _autoCycle = AutoCycle(
          settingsRepository: settingsRepository,
          clock: clock,
-       ) {
+       ),
+       _checkIn = CheckInViewModel(clock: clock) {
     _faces = CubeFaces(facesRepository: facesRepository, timer: _timer);
     _turner = CubeTurner(
       haptics: haptics,
@@ -95,11 +103,14 @@ class CubeViewModel extends ChangeNotifier {
       faces: _faces,
       turner: _turner,
       clock: clock,
+      checkIn: _checkIn,
+      tasks: taskRepository,
     );
     _faces.addListener(notifyListeners);
     _timer.addListener(notifyListeners);
     _progress.addListener(notifyListeners);
     _autoCycle.addListener(notifyListeners);
+    _checkIn.addListener(notifyListeners);
     _reloading = dataReplaced?.listen((_) => _reload());
   }
 
@@ -108,6 +119,7 @@ class CubeViewModel extends ChangeNotifier {
   final TimerController _timer;
   final DailyProgress _progress;
   final AutoCycle _autoCycle;
+  final CheckInViewModel _checkIn;
   late final SessionEndings _endings;
   late final StreamSubscription<void>? _reloading;
   final _settingsRequested = StreamController<void>.broadcast();
@@ -282,6 +294,16 @@ class CubeViewModel extends ChangeNotifier {
   /// task.
   ({int number, int of})? get planSession => _progress.progress.session;
 
+  /// The check-in waiting for an answer, or null when none is: a focus
+  /// session that ran to its end with a current task asks
+  /// `Done with [task]?` and holds the roll to the break until
+  /// [answerCheckIn] or its [CheckIn.deadline].
+  CheckIn? get checkIn => _checkIn.pending;
+
+  /// Answers the pending [checkIn] ([CheckInViewModel.answer]); nothing
+  /// happens when none is pending.
+  void answerCheckIn(CheckInAnswer answer) => _checkIn.answer(answer);
+
   /// The daily goal set in settings, used when nothing is planned.
   int get fixedDailyGoal => _progress.fixedGoal;
 
@@ -306,6 +328,7 @@ class CubeViewModel extends ChangeNotifier {
     _timer.dispose();
     _progress.dispose();
     _autoCycle.dispose();
+    _checkIn.dispose();
     unawaited(_settingsRequested.close());
     super.dispose();
   }

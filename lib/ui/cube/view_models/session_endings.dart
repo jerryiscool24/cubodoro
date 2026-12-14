@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
+import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
+import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_turner.dart';
@@ -21,6 +24,12 @@ import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 /// completed focus session is logged against the plan's current task. A
 /// completed session hops the cube; a completed focus session then rolls
 /// it to the break face [AutoCycle] picks, once the hop is over.
+///
+/// A completed focus session with a current task first asks the
+/// [CheckInViewModel] `Done with [task]?`, once its record is written, and
+/// holds the roll until it is answered or times out. Done marks the task
+/// done through the [TaskRepository], so the plan's next open task becomes
+/// current.
 class SessionEndings {
   /// Starts following [_timer].
   new({
@@ -30,6 +39,8 @@ class SessionEndings {
     required this._faces,
     required this._turner,
     required this._clock,
+    required this._checkIn,
+    this._tasks,
   }) {
     _timer.addListener(_onTimerChanged);
     _stoppedLogging = _timer.stopped.listen(_onStopped);
@@ -41,6 +52,8 @@ class SessionEndings {
   final CubeFaces _faces;
   final CubeTurner _turner;
   final Clock _clock;
+  final CheckInViewModel _checkIn;
+  final TaskRepository? _tasks;
   late final StreamSubscription<Session> _stoppedLogging;
 
   /// The last finished session seen, so each is acted on once.
@@ -70,28 +83,54 @@ class SessionEndings {
 
   /// Logs the session as completed and hops the cube while the ring bursts
   /// and refills. A focus session, which so counts as one of today's
-  /// rounds, also rolls the cube with auto cycle on to the break face it
-  /// picks once the hop is over.
+  /// rounds, checks in on the current task, if any, then rolls the cube
+  /// with auto cycle on to the break face it picks, once the hop is over
+  /// and the check-in answered.
   Future<void> _onFinished(TimerFinished finish) async {
     final session = finish.session;
     final isFocus = finish.face.kind == FaceKind.focus;
-    unawaited(
-      _progress.record(
-        SessionRecord.of(
-          session,
-          outcome: SessionOutcome.completed,
-          endedAt: session.endsAt,
-          taskId: isFocus ? _progress.currentTask?.id : null,
-        ),
+    final task = isFocus ? _progress.currentTask : null;
+    final recording = _progress.record(
+      SessionRecord.of(
+        session,
+        outcome: SessionOutcome.completed,
+        endedAt: session.endsAt,
+        taskId: task?.id,
       ),
     );
     FaceSlot? breakFace;
     if (isFocus) {
       breakFace = _autoCycle.breakAfterFocus(_faces.all);
     }
-    await _turner.hop();
+    final hopping = _turner.hop();
+    if (task == null) {
+      unawaited(recording);
+    } else {
+      // The answer never changes the log: it is written first.
+      await recording;
+      if (_disposed) return;
+      await _checkInAfterFocus(task, endedAt: session.endsAt);
+    }
+    await hopping;
     if (_disposed || breakFace == null || _timer.state != finish) return;
     await _turner.rollTo(breakFace);
+  }
+
+  /// Asks `Done with [task]?` of a focus session that ended at [endedAt];
+  /// Done marks [task] done.
+  Future<void> _checkInAfterFocus(
+    Task task, {
+    required DateTime endedAt,
+  }) async {
+    final answer = await _checkIn.ask(
+      CheckIn(
+        kind: CheckInKind.afterFocus,
+        task: task,
+        deadline: endedAt.add(CheckIn.timeout),
+      ),
+    );
+    if (_disposed || answer != CheckInAnswer.moveOn) return;
+    await _tasks?.saveTask(task.copyWith(status: TaskStatus.done));
   }
 
   /// Stops following the timer; a finish under way stops after its hop.
