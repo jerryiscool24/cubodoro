@@ -178,10 +178,21 @@ class DatabaseService {
   /// Deletes every row of every table by dropping the tables and creating
   /// them again at [schemaVersion], as on a fresh install.
   ///
-  /// One transaction: if it fails, nothing changes.
+  /// A database that migrates Phase 1 values comes back marked as migrated,
+  /// so values still in the preferences never migrate into it. One
+  /// transaction: if it fails, nothing changes.
   Future<void> deleteAll() async {
     final db = await _db;
-    await db.transaction(db.recreateTables);
+    await db.transaction(() async {
+      await db.recreateTables();
+      if (_phase1Prefs != null) {
+        await db
+            .into(db.settings)
+            .insert(
+              SettingsCompanion.insert(key: phase1MigratedKey, value: 'true'),
+            );
+      }
+    });
   }
 
   /// Whether a backup written at schema [version] can be restored by this

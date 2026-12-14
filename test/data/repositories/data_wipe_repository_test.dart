@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cubodoro/data/database/app_database.dart';
 import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
 import 'package:cubodoro/data/repositories/data_wipe_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
@@ -14,6 +15,7 @@ import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../helpers/helpers.dart';
@@ -132,4 +134,66 @@ void main() {
 
     expect(deleted, hasLength(1));
   });
+
+  test('whose database step fails keeps the data and the preferences, '
+      'without telling listeners', () async {
+    await seedUsedInstall();
+    final before = await tablesOf(database);
+    final failing = DataWipeRepository(
+      database: _FailingDelete(storage),
+      prefs: prefs,
+    );
+    addTearDown(failing.dispose);
+    final deleted = <void>[];
+    failing.deleted.listen(deleted.add);
+
+    expect(await failing.deleteAll(), isA<DeleteAllFailed>());
+    await pumpEventQueue();
+
+    expect(await tablesOf(database), before);
+    expect(await prefs.getString('shownOn.quote'), '2026-12-12');
+    expect(deleted, isEmpty);
+  });
+
+  test('never lets Phase 1 values left in the preferences migrate into the '
+      'emptied database', () async {
+    // A Phase 1 phone, migrated on its first open, whose preferences then
+    // fail to clear.
+    final phone = memoryPrefs({
+      Phase1Keys.faces: jsonEncode([
+        {
+          'slot': 'third',
+          'minutes': 45,
+          'label': 'Deep',
+          'ringColor': 0xFF0000FF,
+          'kind': 'focus',
+        },
+      ]),
+    });
+    when(() => phone.clear(allowList: any(named: 'allowList')))
+        .thenThrow(StateError('disk full'));
+    final device = deviceDatabase(phone);
+    expect(await device.faces(), hasLength(1));
+
+    final result = await DataWipeRepository(
+      database: device,
+      prefs: phone,
+    ).deleteAll();
+    await device.close();
+
+    expect(result, isA<DeleteAllFailed>());
+    // After a restart, the Phase 1 faces do not come back.
+    final restarted = deviceDatabase(phone);
+    addTearDown(restarted.close);
+    expect(await restarted.faces(), isEmpty);
+  });
+}
+
+/// A database over `storage` whose delete always fails.
+class _FailingDelete extends DatabaseService {
+  new(Database storage)
+    : super(NativeDatabase.opened(storage, closeUnderlyingOnClose: false));
+
+  @override
+  Future<void> deleteAll() => Future.error(StateError('disk full'));
 }

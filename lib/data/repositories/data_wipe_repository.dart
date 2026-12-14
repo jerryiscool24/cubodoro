@@ -14,20 +14,33 @@ class DataWipeRepository {
   final SharedPreferencesAsync _prefs;
   final _deleted = StreamController<void>.broadcast();
 
-  /// Deletes all the app's data, as on a fresh install.
+  /// Deletes all the app's data, as on a fresh install: empties the
+  /// database, then clears the preferences. Never throws.
+  ///
+  /// The database goes first, in one transaction, so if it fails nothing
+  /// changes and the result is [DeleteAllFailed]. It comes back marked as
+  /// migrated, so if the preferences then fail to clear, the Phase 1
+  /// values left in them never migrate into it; the result is still
+  /// [DeleteAllFailed], but [deleted] fires, as the data did change.
   Future<DeleteAllResult> deleteAll() async {
     try {
-      await _prefs.clear();
       await _database.deleteAll();
     } on Object catch (error) {
-      debugPrint('DataWipeRepository: delete all failed ($error)');
+      debugPrint('DataWipeRepository: deleting the database failed ($error)');
       return DeleteAllFailed(error);
     }
     _deleted.add(null);
+    try {
+      await _prefs.clear();
+    } on Object catch (error) {
+      debugPrint('DataWipeRepository: clearing preferences failed ($error)');
+      return DeleteAllFailed(error);
+    }
     return const AllDataDeleted();
   }
 
-  /// Fires after each [deleteAll] that deleted the data.
+  /// Fires after each [deleteAll] that emptied the database, so the app
+  /// can start again as on a fresh install.
   Stream<void> get deleted => _deleted.stream;
 
   /// Stops [deleted].
