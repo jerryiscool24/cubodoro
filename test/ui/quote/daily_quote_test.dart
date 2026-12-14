@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:cubodoro/config/dependencies.dart';
+import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/models/quote.dart';
 import 'package:cubodoro/ui/core/cubodoro_app.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/intention/widgets/intention_view.dart';
 import 'package:cubodoro/ui/quote/widgets/quote_view.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +63,21 @@ void main() {
     expect(find.byType(QuoteView), findsOneWidget);
     expect(find.byType(IntentionView), findsNothing);
     expect(find.textContaining(shownQuote().author), findsOneWidget);
+  });
+
+  testWidgets("with no quote to show, the app goes on to Today's intention", (
+    tester,
+  ) async {
+    final prefs = memoryPrefs();
+    await tester.pumpApp(
+      clock: FakeClock(testNow),
+      prefs: prefs,
+      database: _QuotelessDatabase(),
+      openOnCube: false,
+    );
+
+    expect(find.byType(QuoteView), findsNothing);
+    expect(find.byType(IntentionView), findsOneWidget);
   });
 
   testWidgets("Continue goes on to Today's intention", (tester) async {
@@ -272,4 +290,18 @@ void main() {
       expect(first, last);
     });
   });
+}
+
+/// A database that cannot store the quote order, so there is no quote
+/// today.
+class _QuotelessDatabase extends DatabaseService {
+  new() : super(NativeDatabase.memory());
+
+  @override
+  Future<void> putSetting(String key, String value) {
+    if (key == SettingsRepository.quoteSeedKey) {
+      throw Exception('Cannot store $key');
+    }
+    return super.putSetting(key, value);
+  }
 }
