@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 /// The app settings: the auto cycle toggle and the daily goal, read from
 /// and written through [CubeViewModel], so a change applies to the cube at
 /// once and is stored; the daily quote toggle, through
-/// [DailyQuoteSetting]; and the data's Export and Import.
+/// [DailyQuoteSetting]; and the data's Export, Import and Delete all data.
 ///
 /// Its text scales with the system text size, scrolling when it no longer
 /// fits, and every control is at least 44 x 44 (48 x 48 on Android).
@@ -89,7 +89,8 @@ class _DailyQuoteTile extends StatelessWidget {
   }
 }
 
-/// Export, Import, and the note that the data lives only on this device.
+/// Export, Import, Delete all data, and the note that the data lives only
+/// on this device.
 class _DataSection extends StatelessWidget {
   const new();
 
@@ -120,6 +121,12 @@ class _DataSection extends StatelessWidget {
           title: Text(strings.settingsImport),
           subtitle: Text(strings.settingsImportDetail),
           onTap: () => _import(context),
+        ),
+        ListTile(
+          leading: const Icon(Icons.delete_forever_outlined),
+          title: Text(strings.settingsDeleteAll),
+          subtitle: Text(strings.settingsDeleteAllDetail),
+          onTap: () => _deleteAll(context),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(
@@ -162,6 +169,71 @@ class _DataSection extends StatelessWidget {
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+
+  /// Asks twice, then deletes all the data and closes everything over the
+  /// launch gate, which starts again as on a fresh install.
+  Future<void> _deleteAll(BuildContext context) async {
+    final strings = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final viewModel = context.read<BackupViewModel>();
+    final deleted = await viewModel.deleteAll(
+      confirm: () async =>
+          await _ask(
+            context,
+            title: strings.deleteAllFirstTitle,
+            body: strings.deleteAllFirstBody,
+            yes: strings.deleteAllContinue,
+          ) &&
+          context.mounted &&
+          await _ask(
+            context,
+            title: strings.deleteAllSecondTitle,
+            body: strings.deleteAllSecondBody,
+            yes: strings.deleteAllConfirm,
+          ),
+    );
+    switch (deleted) {
+      case DeleteOutcome.cancelled:
+        return;
+      case DeleteOutcome.deleted:
+        navigator.popUntil((route) => route.isFirst);
+      case DeleteOutcome.failed:
+        messenger.showSnackBar(
+          SnackBar(content: Text(strings.settingsDeleteAllFailed)),
+        );
+    }
+  }
+
+  /// Asks [title] with [body]; completes with whether the user chose [yes]
+  /// over Cancel.
+  static Future<bool> _ask(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String yes,
+  }) async {
+    if (!context.mounted) return false;
+    final strings = AppLocalizations.of(context);
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.deleteAllCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
   }
 
   /// Asks whether to replace all the data with the picked backup.

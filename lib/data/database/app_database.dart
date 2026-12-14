@@ -152,4 +152,16 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => migrationStrategy(this);
+
+  /// Drops every table and creates it again, empty, at [schemaVersion].
+  ///
+  /// Run it in a transaction, so a failure changes nothing.
+  Future<void> recreateTables() async {
+    final migrator = createMigrator();
+    // Children first, so no foreign key is left dangling.
+    for (final table in allTables.toList().reversed) {
+      await migrator.deleteTable(table.actualTableName);
+    }
+    await migrator.createAll();
+  }
 }

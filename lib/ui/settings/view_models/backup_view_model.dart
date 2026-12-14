@@ -30,8 +30,20 @@ enum ImportOutcome {
   importFailed,
 }
 
+/// How a [BackupViewModel.deleteAll] ended.
+enum DeleteOutcome {
+  /// All the app's data is gone, as on a fresh install.
+  deleted,
+
+  /// The user chose to keep their data; nothing changed.
+  cancelled,
+
+  /// The data could not be deleted.
+  failed,
+}
+
 /// The settings sheet's Data section: exports all the app's data through
-/// the share sheet and imports it from a file the user picks.
+/// the share sheet, imports it from a file the user picks, and deletes it.
 class BackupViewModel {
   /// Creates the view model over the [_backupRepository] and the
   /// [_fileShare] service.
@@ -88,5 +100,16 @@ class BackupViewModel {
           RestoreResult.failed => ImportOutcome.importFailed,
         };
     }
+  }
+
+  /// Deletes all the app's data, as on a fresh install, once [confirm]
+  /// completes with true. Never throws.
+  Future<DeleteOutcome> deleteAll({
+    required Future<bool> Function() confirm,
+  }) async {
+    if (!await confirm()) return DeleteOutcome.cancelled;
+    return await _backupRepository.deleteAll()
+        ? DeleteOutcome.deleted
+        : DeleteOutcome.failed;
   }
 }

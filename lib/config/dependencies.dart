@@ -110,6 +110,7 @@ List<SingleChildWidget> buildProviders({
     Provider<BackupRepository>(
       create: (context) => BackupRepository(
         database: context.read<DatabaseService>(),
+        prefs: context.read<SharedPreferencesAsync>(),
         clock: context.read<Clock>(),
       ),
       dispose: (_, backups) => backups.dispose(),
@@ -168,13 +169,14 @@ List<SingleChildWidget> buildProviders({
     ChangeNotifierProvider<DailyQuoteSetting>(
       create: (context) => DailyQuoteSetting(
         settings: context.read<SettingsRepository>(),
-        dataReplaced: context.read<BackupRepository>().restored,
+        dataReplaced: context.read<BackupRepository>().replaced,
       ),
     ),
     ChangeNotifierProvider<LaunchGateViewModel>(
       create: (context) => LaunchGateViewModel(
         shownToday: context.read<ShownTodayRepository>(),
         settings: context.read<SettingsRepository>(),
+        dataDeleted: context.read<BackupRepository>().deleted,
       ),
     ),
     ChangeNotifierProvider<CubeViewModel>(
@@ -189,7 +191,7 @@ List<SingleChildWidget> buildProviders({
         planRepository: context.read<PlanRepository>(),
         taskRepository: context.read<TaskRepository>(),
         planChanged: context.read<TaskRepository>().changed,
-        dataReplaced: context.read<BackupRepository>().restored,
+        dataReplaced: context.read<BackupRepository>().replaced,
       ),
     ),
   ];

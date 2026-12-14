@@ -236,6 +236,46 @@
   "@settingsImportFailed": {
     "description": "Message shown when the file picker failed to open or the picked file could not be read."
   },
+  "settingsDeleteAll": "Delete all data",
+  "@settingsDeleteAll": {
+    "description": "Settings button that deletes all the app's data and preferences, returning the app to a fresh install."
+  },
+  "settingsDeleteAllDetail": "Start again as on a new install",
+  "@settingsDeleteAllDetail": {
+    "description": "Explanation under the Delete all data button in settings."
+  },
+  "deleteAllFirstTitle": "Delete all data?",
+  "@deleteAllFirstTitle": {
+    "description": "Title of the first of two dialogs asking before all the app's data is deleted."
+  },
+  "deleteAllFirstBody": "Cubodoro will start again as if it had just been installed.",
+  "@deleteAllFirstBody": {
+    "description": "Body of the first of two dialogs asking before all the app's data is deleted."
+  },
+  "deleteAllCancel": "Cancel",
+  "@deleteAllCancel": {
+    "description": "Dialog button that keeps all the data and deletes nothing."
+  },
+  "deleteAllContinue": "Continue",
+  "@deleteAllContinue": {
+    "description": "Button of the first delete dialog that goes on to the second, final question."
+  },
+  "deleteAllSecondTitle": "Delete everything?",
+  "@deleteAllSecondTitle": {
+    "description": "Title of the second, final dialog asking before all the app's data is deleted."
+  },
+  "deleteAllSecondBody": "Your tasks, plans, session history, faces and settings will be gone for good. To keep a copy, cancel and use Export first.",
+  "@deleteAllSecondBody": {
+    "description": "Body of the second delete dialog: names what will be lost and suggests exporting first."
+  },
+  "deleteAllConfirm": "Delete",
+  "@deleteAllConfirm": {
+    "description": "Button of the second delete dialog that deletes all the app's data."
+  },
+  "settingsDeleteAllFailed": "Couldn't delete your data",
+  "@settingsDeleteAllFailed": {
+    "description": "Message shown when deleting all the data failed."
+  },
   "settingsDataOnDevice": "Deleting the app deletes your data",
   "@settingsDataOnDevice": {
     "description": "Note in the settings Data section: data lives only on this device, so the user should export before deleting the app."
