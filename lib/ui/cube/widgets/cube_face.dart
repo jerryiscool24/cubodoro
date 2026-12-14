@@ -72,7 +72,7 @@ class _ClockFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (rounds, goal) = context.select<CubeViewModel, (int, int)>(
-      (viewModel) => (viewModel.roundsToday, viewModel.dailyGoal),
+      (viewModel) => (viewModel.today.roundsToday, viewModel.today.goal),
     );
     final strings = AppLocalizations.of(context);
     return FaceWidget(
@@ -109,7 +109,8 @@ class _TimedFace extends StatelessWidget {
     final viewModel = context.read<CubeViewModel>();
     final strings = AppLocalizations.of(context);
     final planned = context.select<CubeViewModel, (String?, PlanSession?)>(
-      (viewModel) => (viewModel.currentTask?.title, viewModel.planSession),
+      (viewModel) =>
+          (viewModel.today.currentTask?.title, viewModel.today.session),
     );
     final counting = timer is TimerRunning || timer is TimerPaused;
     final (task, session) = face.kind == FaceKind.focus && counting

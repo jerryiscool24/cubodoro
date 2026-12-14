@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Replace your data?'), findsNothing);
     expect(find.text('8 rounds'), findsOneWidget);
     expect(cube(tester).faceIn(FaceSlot.second)?.label, isNot('Walk'));
-    expect(cube(tester).roundsToday, 0);
+    expect(cube(tester).today.roundsToday, 0);
   });
 
   testWidgets('does nothing when no file is picked', (tester) async {
@@ -153,7 +153,7 @@ void main() {
     expect(viewModel.faceIn(FaceSlot.second)?.label, 'Walk');
     expect(viewModel.faceIn(FaceSlot.second)?.kind, FaceKind.breakTime);
     expect(viewModel.autoCycle, isFalse);
-    expect((viewModel.roundsToday, viewModel.dailyGoal), (2, 3));
+    expect((viewModel.today.roundsToday, viewModel.today.goal), (2, 3));
   });
 
   testWidgets('refuses a backup from a newer version, saying why', (

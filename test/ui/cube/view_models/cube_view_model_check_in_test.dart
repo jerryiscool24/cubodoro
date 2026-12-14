@@ -120,7 +120,7 @@ void main() {
     await tester.pumpUntilCubeRests(viewModel);
 
     expect(viewModel.checkIn.pending, isNull);
-    expect(viewModel.currentTask?.title, 'Email Sam');
+    expect(viewModel.today.currentTask?.title, 'Email Sam');
     final [first, ...] = (await PlanRepository(
       database: deviceDatabase(prefs),
     ).planOn(testNow)).tasks;
@@ -136,8 +136,8 @@ void main() {
     await tester.pumpUntilCubeRests(viewModel);
 
     expect(viewModel.checkIn.pending, isNull);
-    expect(viewModel.currentTask?.title, 'Write report');
-    expect(viewModel.planSession, const PlanSession(number: 2, of: 2));
+    expect(viewModel.today.currentTask?.title, 'Write report');
+    expect(viewModel.today.session, const PlanSession(number: 2, of: 2));
     expect(viewModel.activeFace, FaceSlot.first);
   });
 
@@ -157,7 +157,7 @@ void main() {
     await tester.pumpUntilCubeRests(viewModel);
 
     expect(viewModel.checkIn.pending, isNull);
-    expect(viewModel.currentTask?.title, 'Write report');
+    expect(viewModel.today.currentTask?.title, 'Write report');
     expect(viewModel.activeFace, FaceSlot.first);
   });
 
@@ -172,7 +172,7 @@ void main() {
     await finishFocus(tester);
     viewModel.checkIn.answer(CheckInAnswer.moveOn);
     await tester.pumpUntilCubeRests(viewModel);
-    expect(viewModel.currentTask, isNull);
+    expect(viewModel.today.currentTask, isNull);
 
     await finishFocus(tester);
 
@@ -190,7 +190,7 @@ void main() {
     await goTo(tester, FaceSlot.clock);
 
     expect(viewModel.checkIn.pending, isNull);
-    expect(viewModel.currentTask?.title, 'Write report');
+    expect(viewModel.today.currentTask?.title, 'Write report');
   });
 
   testCheckIn('with auto cycle off still asks, and stays put once answered', (
@@ -204,7 +204,7 @@ void main() {
     viewModel.checkIn.answer(CheckInAnswer.moveOn);
     await tester.pumpUntilCubeRests(viewModel);
 
-    expect(viewModel.currentTask?.title, 'Email Sam');
+    expect(viewModel.today.currentTask?.title, 'Email Sam');
     expect(viewModel.activeFace, FaceSlot.third);
   });
 
@@ -218,7 +218,7 @@ void main() {
 
     expect(viewModel.checkIn.pending, isNull);
     expect(viewModel.timer, isA<TimerArming>());
-    expect(viewModel.currentTask?.title, 'Write report');
+    expect(viewModel.today.currentTask?.title, 'Write report');
   });
 
   testCheckIn('the session is logged against the task before the check-in', (
@@ -227,7 +227,7 @@ void main() {
     int? roundsWhenAsked;
     void watch() {
       if (viewModel.checkIn.pending != null) {
-        roundsWhenAsked ??= viewModel.roundsToday;
+        roundsWhenAsked ??= viewModel.today.roundsToday;
       }
     }
 
@@ -268,7 +268,7 @@ void main() {
     await tester.pumpUntilCubeRests(viewModel);
 
     expect(viewModel.checkIn.pending, isNull);
-    expect(viewModel.currentTask?.title, 'Write report');
+    expect(viewModel.today.currentTask?.title, 'Write report');
     expect(viewModel.activeFace, FaceSlot.first);
   });
 
@@ -310,7 +310,7 @@ void main() {
       await tester.pumpUntilCubeRests(viewModel);
 
       expect(viewModel.checkIn.pending, isNull);
-      expect(viewModel.currentTask?.title, 'Write report');
+      expect(viewModel.today.currentTask?.title, 'Write report');
       expect(await openTitles(), titles);
     }, titles: titles);
 
@@ -330,7 +330,7 @@ void main() {
       await tester.pumpUntilCubeRests(viewModel);
 
       expect(viewModel.checkIn.pending, isNull);
-      expect(viewModel.currentTask?.title, 'Write report');
+      expect(viewModel.today.currentTask?.title, 'Write report');
       expect(await openTitles(), titles);
     }, titles: titles);
 
@@ -342,7 +342,7 @@ void main() {
       await tester.pumpUntilCubeRests(viewModel);
 
       expect(viewModel.checkIn.pending, isNull);
-      expect(viewModel.currentTask?.title, 'Email Sam');
+      expect(viewModel.today.currentTask?.title, 'Email Sam');
       expect(await openTitles(), ['Email Sam', 'Plan sprint', 'Write report']);
     }, titles: titles);
 
@@ -353,7 +353,7 @@ void main() {
         await finishBreak(tester);
         viewModel.checkIn.answer(CheckInAnswer.moveOn);
         await tester.pumpUntilCubeRests(viewModel);
-        current.add(viewModel.currentTask?.title);
+        current.add(viewModel.today.currentTask?.title);
       }
 
       expect(current, ['Email Sam', 'Plan sprint', 'Write report']);
@@ -363,17 +363,17 @@ void main() {
       await finishFocus(tester);
       viewModel.checkIn.answer(CheckInAnswer.moveOn);
       await tester.pumpUntilCubeRests(viewModel);
-      expect(viewModel.currentTask?.title, 'Email Sam');
+      expect(viewModel.today.currentTask?.title, 'Email Sam');
 
       await finishBreak(tester);
       viewModel.checkIn.answer(CheckInAnswer.moveOn);
       await tester.pumpUntilCubeRests(viewModel);
-      expect(viewModel.currentTask?.title, 'Plan sprint');
+      expect(viewModel.today.currentTask?.title, 'Plan sprint');
 
       await finishBreak(tester);
       viewModel.checkIn.answer(CheckInAnswer.moveOn);
       await tester.pumpUntilCubeRests(viewModel);
-      expect(viewModel.currentTask?.title, 'Email Sam');
+      expect(viewModel.today.currentTask?.title, 'Email Sam');
     }, titles: titles);
 
     testCheckIn('with one open task, Switch task acts as Continue', (
@@ -385,7 +385,7 @@ void main() {
       await tester.pumpUntilCubeRests(viewModel);
 
       expect(viewModel.checkIn.pending, isNull);
-      expect(viewModel.currentTask?.title, 'Write report');
+      expect(viewModel.today.currentTask?.title, 'Write report');
       expect(await openTitles(), ['Write report']);
     }, titles: ['Write report']);
 
@@ -399,7 +399,7 @@ void main() {
       await finishFocus(tester);
       viewModel.checkIn.answer(CheckInAnswer.moveOn);
       await tester.pumpUntilCubeRests(viewModel);
-      expect(viewModel.currentTask, isNull);
+      expect(viewModel.today.currentTask, isNull);
 
       await finishBreak(tester);
 
@@ -418,7 +418,7 @@ void main() {
       expect(viewModel.checkIn.pending, isNull);
       viewModel.checkIn.answer(CheckInAnswer.moveOn);
       await tester.pumpUntilCubeRests(viewModel);
-      expect(viewModel.currentTask?.title, 'Write report');
+      expect(viewModel.today.currentTask?.title, 'Write report');
       expect(await openTitles(), titles);
 
       await elapse(tester, TimerArming.duration);

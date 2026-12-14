@@ -200,9 +200,9 @@ class _DailyGoalTile extends StatelessWidget {
     final (goal, canLower, canRaise) = context
         .select<CubeViewModel, (int, bool, bool)>(
           (viewModel) => (
-            viewModel.fixedDailyGoal,
-            viewModel.canLowerDailyGoal,
-            viewModel.canRaiseDailyGoal,
+            viewModel.today.fixedGoal,
+            viewModel.today.canLowerGoal,
+            viewModel.today.canRaiseGoal,
           ),
         );
     return ListTile(
@@ -213,12 +213,16 @@ class _DailyGoalTile extends StatelessWidget {
         children: [
           IconButton(
             tooltip: strings.settingsFewerRounds,
-            onPressed: canLower ? () => viewModel.setDailyGoal(goal - 1) : null,
+            onPressed: canLower
+                ? () => viewModel.today.setGoal(goal - 1)
+                : null,
             icon: const Icon(Icons.remove),
           ),
           IconButton(
             tooltip: strings.settingsMoreRounds,
-            onPressed: canRaise ? () => viewModel.setDailyGoal(goal + 1) : null,
+            onPressed: canRaise
+                ? () => viewModel.today.setGoal(goal + 1)
+                : null,
             icon: const Icon(Icons.add),
           ),
         ],

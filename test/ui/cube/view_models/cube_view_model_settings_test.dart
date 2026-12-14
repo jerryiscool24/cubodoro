@@ -35,7 +35,7 @@ void main() {
     viewModel = build();
     await pumpEventQueue();
 
-    expect(viewModel.dailyGoal, 8);
+    expect(viewModel.today.goal, 8);
   });
 
   test('the daily goal is the stored one', () async {
@@ -43,7 +43,7 @@ void main() {
     viewModel = build();
     await pumpEventQueue();
 
-    expect(viewModel.dailyGoal, 5);
+    expect(viewModel.today.goal, 5);
   });
 
   test('a changed daily goal applies at once and survives a restart', () async {
@@ -52,23 +52,23 @@ void main() {
     var notified = 0;
     viewModel.addListener(() => notified++);
 
-    final saved = viewModel.setDailyGoal(12);
+    final saved = viewModel.today.setGoal(12);
 
-    expect(viewModel.dailyGoal, 12);
+    expect(viewModel.today.goal, 12);
     expect(notified, 1);
     await saved;
     viewModel.dispose();
     viewModel = build();
     await pumpEventQueue();
-    expect(viewModel.dailyGoal, 12);
+    expect(viewModel.today.goal, 12);
   });
 
   test('a daily goal outside 1 to 16 is refused and changes nothing', () async {
     viewModel = build();
     await pumpEventQueue();
 
-    expect(() => viewModel.setDailyGoal(17), throwsArgumentError);
-    expect(viewModel.dailyGoal, 8);
+    expect(() => viewModel.today.setGoal(17), throwsArgumentError);
+    expect(viewModel.today.goal, 8);
   });
 
   test('auto cycle turned off survives a restart', () async {

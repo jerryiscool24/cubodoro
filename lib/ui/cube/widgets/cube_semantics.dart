@@ -69,8 +69,8 @@ class CubeSemantics extends StatelessWidget {
     viewModel.timer.face?.slot == viewModel.activeFace ? viewModel.timer : null,
     viewModel.canOpenSettings,
     viewModel.canEdit,
-    viewModel.roundsToday,
-    viewModel.dailyGoal,
+    viewModel.today.roundsToday,
+    viewModel.today.goal,
   );
 
   /// The four flips, then pause or resume as [pauseLabel] and the

@@ -62,6 +62,13 @@ class DailyProgress extends ChangeNotifier {
   /// The goal from settings, used when nothing is planned.
   int get fixedGoal => _fixedGoal;
 
+  /// Whether [fixedGoal] can go a round lower: it is above [DailyGoal.min].
+  bool get canLowerGoal => _fixedGoal > DailyGoal.min;
+
+  /// Whether [fixedGoal] can go a round higher: it is below
+  /// [DailyGoal.max].
+  bool get canRaiseGoal => _fixedGoal < DailyGoal.max;
+
   /// The task focus rounds count toward ([PlanProgress.currentTask]).
   Task? get currentTask => progress.currentTask;
 

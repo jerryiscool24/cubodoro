@@ -217,7 +217,7 @@ void main() {
       await tester.pumpUntilCubeRests();
 
       expect(question, findsNothing);
-      expect(viewModelOf(tester).currentTask?.title, 'Email Sam');
+      expect(viewModelOf(tester).today.currentTask?.title, 'Email Sam');
     });
 
     testWidgets('Keep going is a button it can press', (tester) async {
@@ -228,7 +228,7 @@ void main() {
       await tester.pumpUntilCubeRests();
 
       expect(question, findsNothing);
-      expect(viewModelOf(tester).currentTask?.title, 'Write report');
+      expect(viewModelOf(tester).today.currentTask?.title, 'Write report');
     });
   });
 

@@ -12,12 +12,8 @@ import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
-import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
-import 'package:cubodoro/domain/models/plan_progress.dart';
-import 'package:cubodoro/domain/models/plan_session.dart';
-import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
@@ -30,11 +26,11 @@ import 'package:cubodoro/ui/cube/view_models/session_endings.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 import 'package:flutter/foundation.dart';
 
-/// The hub of the cube screen: the only thing the cube widgets talk to.
+/// The hub of the cube screen: the cube widgets reach everything through it.
 ///
 /// Combines the faces with the cube maths. The active face is always
 /// derived from [orientation], never stored. It decides what landings and
-/// long-presses mean; collaborators it owns and forwards do the rest:
+/// long-presses mean; collaborators it owns, forwards or exposes do the rest:
 ///
 /// - [CubeFaces] holds the faces from [FacesRepository] ([faceIn]) and
 ///   which one's editor is open ([editing]);
@@ -44,15 +40,13 @@ import 'package:flutter/foundation.dart';
 ///   [finishProgress]); input is ignored while it moves ([acceptsInput]);
 /// - a [TimerController] times the face landed on ([timer], [ringLit],
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
-/// - a [DailyProgress] counts each focus session that runs to its end as
-///   one of today's rounds ([roundsToday]) against the [dailyGoal], which
-///   follows today's plan, and names the [currentTask] and its
-///   [planSession];
+/// - a [DailyProgress] ([today]) counts today's rounds against the goal,
+///   which follows today's plan, and names the current task and its
+///   session;
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over;
 /// - a [CheckInViewModel] ([checkIn]) holds the question a finished
-///   session asks about the current task; the check-in card talks to it
-///   directly;
+///   session asks about the current task;
 /// - [SessionEndings] logs each session that ends, then hops, checks in
 ///   and rolls.
 class CubeViewModel extends ChangeNotifier {
@@ -152,9 +146,6 @@ class CubeViewModel extends ChangeNotifier {
 
   /// The time to show on the timed face ([TimerController.remaining]).
   ValueListenable<Duration> get remaining => _timer.remaining;
-
-  /// Focus rounds completed today ([DailyProgress.roundsToday]).
-  int get roundsToday => _progress.roundsToday;
 
   /// Fires with the active face each time the cube lands on a face.
   Stream<FaceSlot> get landed => _turner.landed;
@@ -281,39 +272,15 @@ class CubeViewModel extends ChangeNotifier {
   /// Turns auto cycle on or off, and stores the choice.
   Future<void> setAutoCycle(bool on) => _autoCycle.setOn(on);
 
-  /// How many focus rounds the user aims for today: the sum of today's
-  /// plan's estimates, or [fixedDailyGoal] with nothing planned.
-  int get dailyGoal => _progress.goal;
-
-  /// The task focus rounds count toward: the first open task of today's
-  /// plan ([PlanProgress.currentTask]); null with nothing planned or every
-  /// task done.
-  Task? get currentTask => _progress.currentTask;
-
-  /// Which session of the [currentTask] the next or running focus round
-  /// is ([PlanProgress.session]); null with no current
-  /// task.
-  PlanSession? get planSession => _progress.session;
+  /// Today's rounds against the daily goal, the current task and its
+  /// session, and the fixed goal set in settings. Changes to it notify
+  /// this view model's listeners too.
+  DailyProgress get today => _progress;
 
   /// The check-in card's view model: a focus session that ran to its end
   /// with a current task asks `Done with [task]?` and holds the roll to
   /// the break until answered; a break asks `Back to [task]?`.
   CheckInViewModel get checkIn => _checkIn;
-
-  /// The daily goal set in settings, used when nothing is planned.
-  int get fixedDailyGoal => _progress.fixedGoal;
-
-  /// Whether [fixedDailyGoal] can go a round lower: it is above
-  /// [DailyGoal.min].
-  bool get canLowerDailyGoal => fixedDailyGoal > DailyGoal.min;
-
-  /// Whether [fixedDailyGoal] can go a round higher: it is below
-  /// [DailyGoal.max].
-  bool get canRaiseDailyGoal => fixedDailyGoal < DailyGoal.max;
-
-  /// Sets the fixed daily goal ([DailyProgress.setGoal]); it applies at
-  /// once and is stored.
-  Future<void> setDailyGoal(int goal) => _progress.setGoal(goal);
 
   @override
   void dispose() {
