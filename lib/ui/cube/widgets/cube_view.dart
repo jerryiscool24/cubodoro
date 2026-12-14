@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/cube_gesture_rules.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
@@ -7,6 +8,7 @@ import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_semantics.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_stack.dart';
 import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
+import 'package:cubodoro/ui/intention/widgets/intention_view.dart';
 import 'package:cubodoro/ui/settings/widgets/settings_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +17,8 @@ import 'package:provider/provider.dart';
 /// The one screen of the app: the cube, sized to the screen.
 ///
 /// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
-/// A tap pauses or resumes the running face. [CubeSemantics] offers the
+/// A tap pauses or resumes the running face. On the Clock face a Plan
+/// button reopens Today's intention. [CubeSemantics] offers the
 /// same commands to a screen reader.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
@@ -27,27 +30,65 @@ class CubeView extends StatelessWidget {
       child: _ShowSettings(
         child: Scaffold(
           body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final size =
-                    constraints.biggest.shortestSide *
-                    AppTheme.cubeScreenFraction;
-                return FaceEditorFlip(
-                  size: size,
-                  cube: _CubeGestures(
-                    size: size,
-                    child: Center(
-                      child: CubeSemantics(child: CubeStack(size: size)),
-                    ),
-                  ),
-                );
-              },
+            child: Stack(
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final size =
+                        constraints.biggest.shortestSide *
+                        AppTheme.cubeScreenFraction;
+                    return FaceEditorFlip(
+                      size: size,
+                      cube: _CubeGestures(
+                        size: size,
+                        child: Center(
+                          child: CubeSemantics(child: CubeStack(size: size)),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Align(
+                  alignment: Alignment.topRight,
+                  child: _PlanButton(),
+                ),
+              ],
             ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// The Plan button: reopens Today's intention with today's tasks, then
+/// returns to the cube. Shown only while the Clock face is in front and
+/// at rest ([CubeViewModel.canOpenSettings]), so never over a running session.
+class _PlanButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.canOpenSettings,
+    );
+    if (!visible) return const SizedBox.shrink();
+    final strings = AppLocalizations.of(context);
+    return Semantics(
+      label: strings.planButtonLabel,
+      button: true,
+      excludeSemantics: true,
+      child: TextButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (route) =>
+                IntentionView(onDone: () => Navigator.of(route).pop()),
+          ),
+        ),
+        child: Text(strings.planButton),
+      ),
+    );
+  }
 }
 
 /// Forwards long-presses, drags and taps on [child], a cube of edge

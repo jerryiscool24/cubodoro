@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show AppLifecycleState, Offset;
 
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
@@ -12,10 +13,7 @@ import 'package:cubodoro/domain/cube/cube_orientation.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
-import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
-import 'package:cubodoro/domain/models/session_outcome.dart';
-import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
@@ -23,6 +21,7 @@ import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_turner.dart';
 import 'package:cubodoro/ui/cube/view_models/daily_progress.dart';
+import 'package:cubodoro/ui/cube/view_models/session_endings.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 import 'package:flutter/foundation.dart';
 
@@ -40,14 +39,17 @@ import 'package:flutter/foundation.dart';
 ///   [finishProgress]); input is ignored while it moves ([acceptsInput]);
 /// - a [TimerController] times the face landed on ([timer], [ringLit],
 ///   [remaining], [stopped]); flipping away from a timed face stops it;
-/// - a [DailyProgress] logs every session that ends, completed or
-///   stopped, and counts each focus session that runs to its end as one of
-///   today's rounds ([roundsToday]) against the [dailyGoal];
+/// - a [DailyProgress] counts each focus session that runs to its end as
+///   one of today's rounds ([roundsToday]) against the [dailyGoal], which
+///   follows today's plan;
 /// - an [AutoCycle] picks the break face a finished focus session rolls
-///   the cube to ([autoCycle]), once the finish's hop is over.
+///   the cube to ([autoCycle]), once the finish's hop is over;
+/// - [SessionEndings] logs each session that ends, then hops and rolls.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings,
   /// loading them again each time [dataReplaced] fires (after an import).
+  /// Today's plan is read from [planRepository] (none means nothing is ever
+  /// planned) and read again each time [planChanged] fires.
   new({
     required FacesRepository facesRepository,
     required Haptics haptics,
@@ -56,6 +58,8 @@ class CubeViewModel extends ChangeNotifier {
     required Alerts alerts,
     required SettingsRepository settingsRepository,
     required SessionRepository sessionRepository,
+    PlanRepository? planRepository,
+    Stream<void>? planChanged,
     CubeMotion motion = CubeMotion.standard,
     Stream<void>? dataReplaced,
   }) : _timer = TimerController(
@@ -67,12 +71,13 @@ class CubeViewModel extends ChangeNotifier {
          sessionRepository: sessionRepository,
          settingsRepository: settingsRepository,
          clock: clock,
+         planRepository: planRepository,
+         planChanged: planChanged,
        ),
        _autoCycle = AutoCycle(
          settingsRepository: settingsRepository,
          clock: clock,
-       ),
-       _clock = clock {
+       ) {
     _faces = CubeFaces(facesRepository: facesRepository, timer: _timer);
     _turner = CubeTurner(
       haptics: haptics,
@@ -80,9 +85,16 @@ class CubeViewModel extends ChangeNotifier {
       onLand: (slot) => _timer.arm(faceIn(slot)),
       onReturn: _timer.restoreArm,
     )..addListener(notifyListeners);
+    _endings = SessionEndings(
+      timer: _timer,
+      progress: _progress,
+      autoCycle: _autoCycle,
+      faces: _faces,
+      turner: _turner,
+      clock: clock,
+    );
     _faces.addListener(notifyListeners);
-    _timer.addListener(_onTimerChanged);
-    _stoppedLogging = _timer.stopped.listen(_onStopped);
+    _timer.addListener(notifyListeners);
     _progress.addListener(notifyListeners);
     _autoCycle.addListener(notifyListeners);
     _reloading = dataReplaced?.listen((_) => _reload());
@@ -93,15 +105,9 @@ class CubeViewModel extends ChangeNotifier {
   final TimerController _timer;
   final DailyProgress _progress;
   final AutoCycle _autoCycle;
-  final Clock _clock;
-  late final StreamSubscription<Session> _stoppedLogging;
+  late final SessionEndings _endings;
   late final StreamSubscription<void>? _reloading;
   final _settingsRequested = StreamController<void>.broadcast();
-
-  /// The last finished session seen, so each is acted on once.
-  TimerFinished? _lastFinish;
-
-  bool _disposed = false;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _turner.orientation;
@@ -208,57 +214,12 @@ class CubeViewModel extends ChangeNotifier {
   void appLifecycleChanged(AppLifecycleState state) =>
       _timer.appLifecycleChanged(state);
 
-  /// Acts once on each session that finishes.
-  void _onTimerChanged() {
-    if (_timer.state case final TimerFinished finish
-        when finish != _lastFinish) {
-      _lastFinish = finish;
-      unawaited(_onFinished(finish));
-    }
-    notifyListeners();
-  }
-
-  /// Logs [session] as stopped when the timer stopped it.
-  void _onStopped(Session session) => unawaited(
-    _progress.record(
-      SessionRecord.of(
-        session,
-        outcome: SessionOutcome.stopped,
-        endedAt: _clock.now(),
-      ),
-    ),
-  );
-
-  /// Logs the session as completed and hops the cube while the ring bursts
-  /// and refills. A focus session, which so counts as one of today's
-  /// rounds, also rolls the cube with auto cycle on to the break face it
-  /// picks once the hop is over.
   /// Loads the faces, today's rounds, the goal and auto cycle again, as
   /// after an import replaced them.
   void _reload() {
     unawaited(_faces.reload());
     unawaited(_progress.reload());
     unawaited(_autoCycle.reload());
-  }
-
-  Future<void> _onFinished(TimerFinished finish) async {
-    final session = finish.session;
-    unawaited(
-      _progress.record(
-        SessionRecord.of(
-          session,
-          outcome: SessionOutcome.completed,
-          endedAt: session.endsAt,
-        ),
-      ),
-    );
-    FaceSlot? breakFace;
-    if (finish.face.kind == FaceKind.focus) {
-      breakFace = _autoCycle.breakAfterFocus(_faces.all);
-    }
-    await _turner.hop();
-    if (_disposed || breakFace == null || _timer.state != finish) return;
-    await _turner.rollTo(breakFace);
   }
 
   // Long-press: face editing (#21) and the settings sheet (#22).
@@ -275,8 +236,9 @@ class CubeViewModel extends ChangeNotifier {
       _timer.state is! TimerRunning &&
       _timer.state is! TimerPaused;
 
-  /// Whether a long-press would ask for the settings sheet: the Clock face
-  /// is in front and the cube is at rest.
+  /// Whether the Clock face is in front and the cube is at rest, so no
+  /// session runs: a long-press asks for the settings sheet, and the Plan
+  /// button shows.
   bool get canOpenSettings => _idle && activeFace == FaceSlot.clock;
 
   /// Fires each time a long-press asks for the settings sheet.
@@ -303,25 +265,30 @@ class CubeViewModel extends ChangeNotifier {
   /// Turns auto cycle on or off, and stores the choice.
   Future<void> setAutoCycle(bool on) => _autoCycle.setOn(on);
 
-  /// How many focus rounds the user aims for each day.
+  /// How many focus rounds the user aims for today: the sum of today's
+  /// plan's estimates, or [fixedDailyGoal] with nothing planned.
   int get dailyGoal => _progress.goal;
 
-  /// Whether [dailyGoal] can go a round lower: it is above [DailyGoal.min].
-  bool get canLowerDailyGoal => dailyGoal > DailyGoal.min;
+  /// The daily goal set in settings, used when nothing is planned.
+  int get fixedDailyGoal => _progress.fixedGoal;
 
-  /// Whether [dailyGoal] can go a round higher: it is below [DailyGoal.max].
-  bool get canRaiseDailyGoal => dailyGoal < DailyGoal.max;
+  /// Whether [fixedDailyGoal] can go a round lower: it is above
+  /// [DailyGoal.min].
+  bool get canLowerDailyGoal => fixedDailyGoal > DailyGoal.min;
 
-  /// Sets the daily goal ([DailyProgress.setGoal]); it applies at once and
-  /// is stored.
+  /// Whether [fixedDailyGoal] can go a round higher: it is below
+  /// [DailyGoal.max].
+  bool get canRaiseDailyGoal => fixedDailyGoal < DailyGoal.max;
+
+  /// Sets the fixed daily goal ([DailyProgress.setGoal]); it applies at
+  /// once and is stored.
   Future<void> setDailyGoal(int goal) => _progress.setGoal(goal);
 
   @override
   void dispose() {
-    _disposed = true;
+    _endings.dispose();
     _turner.dispose();
     _faces.dispose();
-    unawaited(_stoppedLogging.cancel());
     unawaited(_reloading?.cancel());
     _timer.dispose();
     _progress.dispose();

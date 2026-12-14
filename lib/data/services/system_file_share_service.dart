@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:cubodoro/data/services/file_share_service.dart';
+import 'package:cubodoro/data/services/service_result.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:share_plus/share_plus.dart' hide XFile;
 
@@ -41,6 +42,14 @@ final class SystemFileShareService implements FileShareService {
       sharePositionOrigin: origin,
     ),
   );
+
+  @override
+  Future<ServiceResult<void>> shareText(String text, {Rect? origin}) =>
+      guardService(
+        'SystemFileShareService',
+        () =>
+            _share.share(ShareParams(text: text, sharePositionOrigin: origin)),
+      );
 
   @override
   Future<FileData?> pickFile() async {

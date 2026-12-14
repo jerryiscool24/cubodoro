@@ -2,12 +2,14 @@ import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
+import 'package:cubodoro/ui/settings/view_models/daily_quote_setting.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// The app settings: the auto cycle toggle and the daily goal, read from
 /// and written through [CubeViewModel], so a change applies to the cube at
-/// once and is stored.
+/// once and is stored; the daily quote toggle, through
+/// [DailyQuoteSetting]; and the data's Export and Import.
 ///
 /// Its text scales with the system text size, scrolling when it no longer
 /// fits, and every control is at least 44 x 44 (48 x 48 on Android).
@@ -44,6 +46,7 @@ class SettingsSheet extends StatelessWidget {
             ),
             const _AutoCycleTile(),
             const _DailyGoalTile(),
+            const _DailyQuoteTile(),
             const _DataSection(),
           ],
         ),
@@ -66,6 +69,22 @@ class _AutoCycleTile extends StatelessWidget {
       subtitle: Text(strings.settingsAutoCycleDetail),
       value: autoCycle,
       onChanged: context.read<CubeViewModel>().setAutoCycle,
+    );
+  }
+}
+
+class _DailyQuoteTile extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final setting = context.watch<DailyQuoteSetting>();
+    return SwitchListTile(
+      title: Text(strings.settingsDailyQuote),
+      subtitle: Text(strings.settingsDailyQuoteDetail),
+      value: setting.isOn,
+      onChanged: setting.setOn,
     );
   }
 }
@@ -181,7 +200,7 @@ class _DailyGoalTile extends StatelessWidget {
     final (goal, canLower, canRaise) = context
         .select<CubeViewModel, (int, bool, bool)>(
           (viewModel) => (
-            viewModel.dailyGoal,
+            viewModel.fixedDailyGoal,
             viewModel.canLowerDailyGoal,
             viewModel.canRaiseDailyGoal,
           ),

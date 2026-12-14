@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:cubodoro/data/services/service_result.dart';
+
 /// A file held in memory: its name and its bytes.
 final class FileData {
   /// Creates the file [name] holding [bytes].
@@ -28,6 +30,11 @@ abstract interface class FileShareService {
   /// [origin] is the area, in global coordinates, of the control that asked
   /// for the share; on iPad the sheet points at it.
   Future<void> shareFile(FileData file, {Rect? origin});
+
+  /// Offers [text] to the system share sheet, so the user can send or copy
+  /// it. Completes once the sheet is dismissed, with a [ServiceFailure] if
+  /// it failed to open. [origin] is as for [shareFile].
+  Future<ServiceResult<void>> shareText(String text, {Rect? origin});
 
   /// Opens the system file picker and reads the file the user picks.
   /// Completes with null if they pick none.

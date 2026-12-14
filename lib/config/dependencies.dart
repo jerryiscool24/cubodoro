@@ -1,8 +1,12 @@
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/plan_repository.dart';
+import 'package:cubodoro/data/repositories/quote_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
+import 'package:cubodoro/data/repositories/shown_today_repository.dart';
+import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
@@ -15,7 +19,12 @@ import 'package:cubodoro/data/services/system_haptics.dart';
 import 'package:cubodoro/data/services/system_notifications.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
+import 'package:cubodoro/ui/intention/view_models/intention_view_model.dart';
+import 'package:cubodoro/ui/launch/view_models/launch_gate_view_model.dart';
+import 'package:cubodoro/ui/quote/view_models/quote_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
+import 'package:cubodoro/ui/settings/view_models/daily_quote_setting.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,6 +89,23 @@ List<SingleChildWidget> buildProviders({
         clock: context.read<Clock>(),
       ),
     ),
+    Provider<PlanRepository>(
+      create: (context) =>
+          PlanRepository(database: context.read<DatabaseService>()),
+    ),
+    Provider<TaskRepository>(
+      create: (context) => TaskRepository(
+        database: context.read<DatabaseService>(),
+        clock: context.read<Clock>(),
+      ),
+      dispose: (_, tasks) => tasks.dispose(),
+    ),
+    Provider<ShownTodayRepository>(
+      create: (context) => ShownTodayRepository(
+        prefs: context.read<SharedPreferencesAsync>(),
+        clock: context.read<Clock>(),
+      ),
+    ),
     Provider<BackupRepository>(
       create: (context) => BackupRepository(
         database: context.read<DatabaseService>(),
@@ -100,6 +126,44 @@ List<SingleChildWidget> buildProviders({
             FaceEditorViewModel(face: face, facesRepository: faces);
       },
     ),
+    Provider<CreateIntention>(
+      create: (context) {
+        final plans = context.read<PlanRepository>();
+        final tasks = context.read<TaskRepository>();
+        final clock = context.read<Clock>();
+        return () => IntentionViewModel(
+          planRepository: plans,
+          taskRepository: tasks,
+          clock: clock,
+        );
+      },
+    ),
+    Provider<QuoteRepository>(
+      create: (context) => QuoteRepository(
+        bundle: rootBundle,
+        settings: context.read<SettingsRepository>(),
+        clock: context.read<Clock>(),
+      ),
+    ),
+    Provider<CreateQuote>(
+      create: (context) {
+        final quotes = context.read<QuoteRepository>();
+        final fileShare = context.read<FileShareService>();
+        return () => QuoteViewModel(quotes: quotes, fileShare: fileShare);
+      },
+    ),
+    ChangeNotifierProvider<DailyQuoteSetting>(
+      create: (context) => DailyQuoteSetting(
+        settings: context.read<SettingsRepository>(),
+        dataReplaced: context.read<BackupRepository>().restored,
+      ),
+    ),
+    ChangeNotifierProvider<LaunchGateViewModel>(
+      create: (context) => LaunchGateViewModel(
+        shownToday: context.read<ShownTodayRepository>(),
+        settings: context.read<SettingsRepository>(),
+      ),
+    ),
     ChangeNotifierProvider<CubeViewModel>(
       create: (context) => CubeViewModel(
         facesRepository: context.read<FacesRepository>(),
@@ -109,6 +173,8 @@ List<SingleChildWidget> buildProviders({
         alerts: context.read<Alerts>(),
         settingsRepository: context.read<SettingsRepository>(),
         sessionRepository: context.read<SessionRepository>(),
+        planRepository: context.read<PlanRepository>(),
+        planChanged: context.read<TaskRepository>().changed,
         dataReplaced: context.read<BackupRepository>().restored,
       ),
     ),

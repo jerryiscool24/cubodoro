@@ -295,5 +295,116 @@
   "flipRightAction": "Flip right",
   "@flipRightAction": {
     "description": "Screen-reader action that turns the cube as a swipe right would, rolling the front face away to the right."
+  },
+  "planButton": "Plan",
+  "@planButton": {
+    "description": "Button on the Clock face that reopens Today's intention, so the user can change the day's plan."
+  },
+  "planButtonLabel": "Plan today's tasks",
+  "@planButtonLabel": {
+    "description": "Screen-reader label of the Plan button on the Clock face, which reopens Today's intention."
+  },
+  "intentionTitle": "Today's intention",
+  "@intentionTitle": {
+    "description": "Heading of the screen where the user plans up to three tasks for the day, shown on the first launch of each day."
+  },
+  "intentionSkip": "Skip",
+  "@intentionSkip": {
+    "description": "Button on Today's intention that goes to the cube without planning; always visible."
+  },
+  "intentionPrompt": "Up to three tasks, each with an estimate in Pomodoros.",
+  "@intentionPrompt": {
+    "description": "Line under the Today's intention heading saying what to plan."
+  },
+  "intentionStart": "Start focusing",
+  "@intentionStart": {
+    "description": "Primary button on Today's intention, once a task is planned: goes to the cube to start work."
+  },
+  "intentionNewTask": "New task",
+  "@intentionNewTask": {
+    "description": "Label of the field on Today's intention where the user types a task to add."
+  },
+  "intentionAddTask": "Add task",
+  "@intentionAddTask": {
+    "description": "Tooltip and screen-reader label of the button that adds the typed task to today's plan."
+  },
+  "intentionTaskLabel": "Task {order}",
+  "@intentionTaskLabel": {
+    "description": "Label of a planned task's title field on Today's intention: its place in the plan, 1 to 3.",
+    "placeholders": {
+      "order": {"type": "int"}
+    }
+  },
+  "intentionRemoveTask": "Remove {title}",
+  "@intentionRemoveTask": {
+    "description": "Tooltip and screen-reader label of the button that removes a task from today's plan.",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "intentionEstimateLabel": "Estimate for {title}",
+  "@intentionEstimateLabel": {
+    "description": "Screen-reader label of a task's estimate control (tomato icons), adjustable from 1 to 4 Pomodoros.",
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "intentionPomodoros": "{count, plural, =1{1 Pomodoro} other{{count} Pomodoros}}",
+  "@intentionPomodoros": {
+    "description": "A task's estimate: tooltip of each tomato icon and the screen-reader value of the estimate control.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "quoteContinue": "Continue",
+  "@quoteContinue": {
+    "description": "Button under the daily quote that dismisses it and goes on (a tap anywhere does the same)."
+  },
+  "quoteAuthor": "— {author}",
+  "@quoteAuthor": {
+    "description": "The daily quote's author, shown under the quote.",
+    "placeholders": {
+      "author": {"type": "String"}
+    }
+  },
+  "quoteSemantics": "{quote}, by {author}",
+  "@quoteSemantics": {
+    "description": "What a screen reader reads for the daily quote card.",
+    "placeholders": {
+      "quote": {"type": "String"},
+      "author": {"type": "String"}
+    }
+  },
+  "quoteShareHint": "Share",
+  "@quoteShareHint": {
+    "description": "Screen-reader hint of the long-press action on the daily quote card, which shares the quote."
+  },
+  "quoteShareText": "“{quote}” — {author}",
+  "@quoteShareText": {
+    "description": "The text handed to the share sheet when the user shares the daily quote.",
+    "placeholders": {
+      "quote": {"type": "String"},
+      "author": {"type": "String"}
+    }
+  },
+  "quoteShareFailed": "Couldn't open the share sheet.",
+  "@quoteShareFailed": {
+    "description": "Snack bar shown when sharing the daily quote fails."
+  },
+  "settingsDailyQuote": "Daily quote",
+  "@settingsDailyQuote": {
+    "description": "Settings toggle: whether a quote shows on the first launch of each day."
+  },
+  "settingsDailyQuoteDetail": "A quote on the first launch of each day",
+  "@settingsDailyQuoteDetail": {
+    "description": "Subtitle of the Daily quote toggle in Settings."
+  },
+  "intentionCarryOverHeading": "From earlier days",
+  "@intentionCarryOverHeading": {
+    "description": "Heading on Today's intention over the unfinished tasks from the last seven days; tapping one adds it to today."
+  },
+  "intentionCarryOverHint": "add to today",
+  "@intentionCarryOverHint": {
+    "description": "Screen-reader hint of an unfinished task from an earlier day on Today's intention: what tapping it does."
   }
 }
