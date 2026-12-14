@@ -163,6 +163,7 @@ List<SingleChildWidget> buildProviders({
       create: (context) => LaunchGateViewModel(
         shownToday: context.read<ShownTodayRepository>(),
         settings: context.read<SettingsRepository>(),
+        dataDeleted: context.read<BackupRepository>().deleted,
       ),
     ),
     ChangeNotifierProvider<CubeViewModel>(
