@@ -1,9 +1,9 @@
 import 'package:cubodoro/domain/models/carry_over.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
-import 'package:cubodoro/ui/core/painters/tomato_painter.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/intention/view_models/intention_view_model.dart';
+import 'package:cubodoro/ui/intention/widgets/estimate_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -108,7 +108,7 @@ class _TaskRow extends StatelessWidget {
                 ),
               ],
             ),
-            _EstimatePicker(
+            EstimatePicker(
               title: task.title,
               estimate: task.estimate,
               onChanged: (estimate) => viewModel.setEstimate(task, estimate),
@@ -193,79 +193,6 @@ class _CarryOverList extends StatelessWidget {
         for (final offer in offers)
           _CarryOverTile(key: ValueKey(offer.task.id), offer: offer),
       ],
-    );
-  }
-}
-
-/// A task's estimate as a row of tomatoes, one per Pomodoro: tapping the
-/// n-th sets it to n. A screen reader gets one adjustable control instead.
-class _EstimatePicker extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.estimate,
-    required this.onChanged,
-  });
-
-  final String title;
-  final int estimate;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final canLower = estimate > Task.minEstimate;
-    final canRaise = estimate < Task.maxEstimate;
-    return Semantics(
-      container: true,
-      label: strings.intentionEstimateLabel(title),
-      value: strings.intentionPomodoros(estimate),
-      increasedValue: canRaise ? strings.intentionPomodoros(estimate + 1) : '',
-      decreasedValue: canLower ? strings.intentionPomodoros(estimate - 1) : '',
-      onIncrease: canRaise ? () => onChanged(estimate + 1) : null,
-      onDecrease: canLower ? () => onChanged(estimate - 1) : null,
-      child: ExcludeSemantics(
-        child: Wrap(
-          children: [
-            for (
-              var count = Task.minEstimate;
-              count <= Task.maxEstimate;
-              count++
-            )
-              _Tomato(
-                count: count,
-                filled: count <= estimate,
-                onTap: () => onChanged(count),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Tomato extends StatelessWidget {
-  const new({required this.count, required this.filled, required this.onTap});
-
-  final int count;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: AppLocalizations.of(context).intentionPomodoros(count),
-      child: InkResponse(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: AppTheme.minTapTarget,
-          child: CustomPaint(
-            painter: TomatoPainter(
-              filled: filled,
-              color: filled ? AppTheme.accent : AppTheme.mutedInk,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

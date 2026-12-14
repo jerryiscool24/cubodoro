@@ -51,6 +51,7 @@ Future<void> _insertRows(AppDatabase db, TableRows tables) {
   };
   return db.batch((batch) {
     for (final table in backupTables) {
+      // rows was just built with every one of backupTables.
       table.insertAll(db, batch, rows[table]!);
     }
   });
