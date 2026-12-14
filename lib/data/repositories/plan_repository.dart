@@ -16,10 +16,10 @@ class PlanRepository {
   Future<DayPlan> planOn(DateTime day) async {
     final date = localDateKey(day);
     try {
-      return DayPlan(date: date, tasks: await _database.tasksOn(date));
+      return DayPlan(date: date, tasks: await _database.tasks.on(date));
     } on Object catch (error) {
       debugPrint('PlanRepository: reading $date as unplanned ($error)');
-      return DayPlan(date: date, tasks: const []);
+      return DayPlan.empty(date);
     }
   }
 }

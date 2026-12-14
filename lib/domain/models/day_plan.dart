@@ -16,6 +16,9 @@ final class DayPlan {
   /// [tasks] in order.
   const new({required this.date, required this.tasks});
 
+  /// Creates the plan of [date] with nothing planned.
+  const new empty(this.date) : tasks = const [];
+
   /// The local calendar date, `YYYY-MM-DD`.
   final String date;
 

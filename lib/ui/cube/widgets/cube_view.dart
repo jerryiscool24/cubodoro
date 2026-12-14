@@ -63,14 +63,14 @@ class CubeView extends StatelessWidget {
 
 /// The Plan button: reopens Today's intention with today's tasks, then
 /// returns to the cube. Shown only while the Clock face is in front and
-/// at rest ([CubeViewModel.canOpenPlan]), so never over a running session.
+/// at rest ([CubeViewModel.canOpenSettings]), so never over a running session.
 class _PlanButton extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final visible = context.select<CubeViewModel, bool>(
-      (viewModel) => viewModel.canOpenPlan,
+      (viewModel) => viewModel.canOpenSettings,
     );
     if (!visible) return const SizedBox.shrink();
     final strings = AppLocalizations.of(context);

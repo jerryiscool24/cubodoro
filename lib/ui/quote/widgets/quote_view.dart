@@ -43,7 +43,26 @@ class _QuoteScreen extends StatefulWidget {
 }
 
 class _QuoteScreenState extends State<_QuoteScreen> {
+  late final QuoteViewModel _viewModel = context.read<QuoteViewModel>();
   bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The quote is read asynchronously, so it is never there yet.
+    _viewModel.addListener(_finishIfNoQuote);
+  }
+
+  @override
+  void dispose() {
+    _viewModel.removeListener(_finishIfNoQuote);
+    super.dispose();
+  }
+
+  /// Moves on at once once it is known there is no quote today.
+  void _finishIfNoQuote() {
+    if (!_viewModel.loading && _viewModel.quote == null) _finish();
+  }
 
   void _finish() {
     if (_done) return;
@@ -53,26 +72,13 @@ class _QuoteScreenState extends State<_QuoteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final viewModel = context.watch<QuoteViewModel>();
-    final quote = viewModel.quote;
-    if (!viewModel.loading && quote == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
-    }
+    final quote = context.select<QuoteViewModel, Quote?>(
+      (viewModel) => viewModel.quote,
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        ExcludeSemantics(
-          child: IgnorePointer(
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(
-                sigmaX: AppTheme.quoteBackdropBlur,
-                sigmaY: AppTheme.quoteBackdropBlur,
-              ),
-              child: const CubeView(),
-            ),
-          ),
-        ),
+        const _BlurredCube(),
         Scaffold(
           backgroundColor: Colors.transparent,
           body: GestureDetector(
@@ -81,32 +87,78 @@ class _QuoteScreenState extends State<_QuoteScreen> {
             excludeFromSemantics: true,
             onTap: _finish,
             child: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppTheme.sheetPadding),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppTheme.quoteCardMaxWidth,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (quote != null) _Entrance(child: _QuoteCard(quote)),
-                        const SizedBox(height: AppTheme.sheetPadding),
-                        FilledButton(
-                          onPressed: _finish,
-                          child: Text(strings.quoteContinue),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              child: _QuoteLayout(quote: quote, onContinue: _finish),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The cube, blurred and out of reach of taps and screen readers, behind
+/// the quote.
+class _BlurredCube extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ExcludeSemantics(
+      child: IgnorePointer(child: _Frosted(child: CubeView())),
+    );
+  }
+}
+
+/// [quote]'s card, if there is one, over Continue, centred and scrolling
+/// when it does not fit.
+class _QuoteLayout extends StatelessWidget {
+  const new({required this.quote, required this.onContinue});
+
+  final Quote? quote;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final quote = this.quote;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppTheme.sheetPadding),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppTheme.quoteCardMaxWidth,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (quote != null) _Entrance(child: _QuoteCard(quote)),
+              const SizedBox(height: AppTheme.sheetPadding),
+              FilledButton(
+                onPressed: onContinue,
+                child: Text(AppLocalizations.of(context).quoteContinue),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Blurs [child] as the backdrop of the daily quote is blurred.
+class _Frosted extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: AppTheme.quoteBackdropBlur,
+        sigmaY: AppTheme.quoteBackdropBlur,
+      ),
+      child: child,
     );
   }
 }
@@ -156,34 +208,17 @@ class _QuoteCard extends StatelessWidget {
       child: GestureDetector(
         excludeFromSemantics: true,
         onLongPress: () => _share(context),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: AppTheme.quoteBackdropBlur,
-              sigmaY: AppTheme.quoteBackdropBlur,
-            ),
-            child: ColoredBox(
-              color: AppTheme.sheet.withValues(
-                alpha: AppTheme.quoteCardOpacity,
+        child: _GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(quote.text, style: textTheme.headlineSmall),
+              const SizedBox(height: AppTheme.sheetPadding),
+              Text(
+                strings.quoteAuthor(quote.author),
+                style: textTheme.bodyMedium?.copyWith(color: AppTheme.mutedInk),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.sheetPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(quote.text, style: textTheme.headlineSmall),
-                    const SizedBox(height: AppTheme.sheetPadding),
-                    Text(
-                      strings.quoteAuthor(quote.author),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.mutedInk,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            ],
           ),
         ),
       ),
@@ -204,5 +239,33 @@ class _QuoteCard extends StatelessWidget {
     if (!shared) {
       messenger.showSnackBar(SnackBar(content: Text(strings.quoteShareFailed)));
     }
+  }
+}
+
+/// A frosted-glass card: rounded, blurring what is behind it, holding
+/// [child].
+class _GlassCard extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: AppTheme.quoteBackdropBlur,
+          sigmaY: AppTheme.quoteBackdropBlur,
+        ),
+        child: ColoredBox(
+          color: AppTheme.sheet.withValues(alpha: AppTheme.quoteCardOpacity),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTheme.sheetPadding),
+            child: child,
+          ),
+        ),
+      ),
+    );
   }
 }

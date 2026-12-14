@@ -37,20 +37,11 @@ class TaskRepository {
     DateTime day, {
     required String title,
     int estimate = Task.minEstimate,
-  }) => _store(() async {
-    final date = localDateKey(day);
-    final planned = await _database.tasksOn(date);
-    final task = Task(
-      order: planned.length + 1,
-      title: title,
-      estimate: estimate,
-    );
-    final problems = task.problems;
-    if (problems.isNotEmpty) return TaskRejected(problems);
-    return TaskSaved(
-      await _database.addTask(date, task, createdAt: _clock.now()),
-    );
-  });
+  }) => _addAfterPlanned(
+    day,
+    (order) => Task(order: order, title: title, estimate: estimate),
+    (date, task) => _database.tasks.add(date, task, createdAt: _clock.now()),
+  );
 
   /// Stores [task], a task read from a plan, in place of the stored one:
   /// its title, estimate, status and order.
@@ -59,7 +50,7 @@ class TaskRepository {
   Future<TaskSaveResult> saveTask(Task task) => _store(() async {
     final problems = task.problems;
     if (problems.isNotEmpty) return TaskRejected(problems);
-    await _database.updateTask(task);
+    await _database.tasks.update(task);
     return TaskSaved(task);
   });
 
@@ -73,10 +64,10 @@ class TaskRepository {
     final now = _clock.now();
     try {
       final oldest = CarryOver.oldestDayOffered(now);
-      await _database.expireOpenTasksBefore(oldest);
-      final open = await _database.openTasksBetween(oldest, localDateKey(now));
-      final rounds = await _database.completedFocusRoundsOn([
-        for (final (:task, date: _) in open) task.id!,
+      await _database.tasks.expireOpenBefore(oldest);
+      final open = await _database.tasks.openBetween(oldest, localDateKey(now));
+      final rounds = await _database.tasks.completedFocusRounds([
+        for (final (:task, date: _) in open) ?task.id,
       ]);
       return [
         for (final (:date, :task) in open)
@@ -94,28 +85,25 @@ class TaskRepository {
   ///
   /// Rejected and failed as [addTask] is; then nothing changes.
   Future<TaskSaveResult> carryOver(CarryOver offer, DateTime day) =>
-      _store(() async {
-        final date = localDateKey(day);
-        final planned = await _database.tasksOn(date);
-        final task = offer.taskAt(planned.length + 1);
-        final problems = task.problems;
-        if (problems.isNotEmpty) return TaskRejected(problems);
-        return TaskSaved(
-          await _database.addCarriedTask(
-            date,
-            task,
-            originalId: offer.task.id!,
-            createdAt: _clock.now(),
-          ),
-        );
-      });
+      _addAfterPlanned(
+        day,
+        offer.taskAt,
+        (date, task) => _database.tasks.addCarried(
+          date,
+          task,
+          originalId: _storedId(offer.task),
+          createdAt: _clock.now(),
+        ),
+      );
 
   /// Removes [task] from its plan; the tasks after it move up one place.
+  /// A task carried over from an earlier day puts its original back to
+  /// open, so it is offered again.
   ///
   /// Whether it was removed: a storage failure returns false.
   Future<bool> removeTask(Task task) async {
     try {
-      await _database.removeTask(task.id!);
+      await _database.tasks.remove(_storedId(task));
       _changed.add(null);
       return true;
     } on Object catch (error) {
@@ -123,6 +111,27 @@ class TaskRepository {
       return false;
     }
   }
+
+  /// Makes the task to add with [taskAt], at the order after the tasks
+  /// already planned on the local day of [day], and stores it with [add],
+  /// unless it has a problem.
+  Future<TaskSaveResult> _addAfterPlanned(
+    DateTime day,
+    Task Function(int order) taskAt,
+    Future<Task> Function(String date, Task task) add,
+  ) => _store(() async {
+    final date = localDateKey(day);
+    final planned = await _database.tasks.on(date);
+    final task = taskAt(planned.length + 1);
+    final problems = task.problems;
+    if (problems.isNotEmpty) return TaskRejected(problems);
+    return TaskSaved(await add(date, task));
+  });
+
+  /// The id of [task], read from a plan; an [ArgumentError] for a task
+  /// never stored, which the caller reports as a failure.
+  static int _storedId(Task task) =>
+      task.id ?? (throw ArgumentError.value(task, 'task', 'Not stored'));
 
   Future<TaskSaveResult> _store(Future<TaskSaveResult> Function() save) async {
     try {

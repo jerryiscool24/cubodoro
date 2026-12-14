@@ -21,7 +21,11 @@ final class QuoteSchedule {
   /// A new install's schedule over the order of [seed], before its first
   /// quote.
   factory fresh({required int seed}) =>
-      QuoteSchedule(seed: seed, lastQuoteDate: null, quoteIndex: -1);
+      QuoteSchedule(seed: seed, lastQuoteDate: null, quoteIndex: beforeFirst);
+
+  /// The [quoteIndex] before the first quote, so the first day moves on to
+  /// 0.
+  static const int beforeFirst = -1;
 
   /// Fixes the install's shuffled order.
   final int seed;
@@ -30,7 +34,7 @@ final class QuoteSchedule {
   final String? lastQuoteDate;
 
   /// The last quote's place in the shuffled order, counting up forever;
-  /// -1 before the first.
+  /// [beforeFirst] before the first.
   final int quoteIndex;
 
   /// The schedule on the local day of [now]: unchanged if a quote was
@@ -48,8 +52,8 @@ final class QuoteSchedule {
   /// The position, in a list of [count] quotes, of the quote at
   /// [quoteIndex].
   int quoteFor(int count) {
-    RangeError.checkValueInInterval(count, 1, 1 << 30, 'count');
-    return _shuffled(count)[quoteIndex.clamp(0, 1 << 52) % count];
+    RangeError.checkValueInInterval(count, 1, _maxCount, 'count');
+    return _shuffled(count)[quoteIndex.clamp(0, _maxIndex) % count];
   }
 
   /// 0 to [count] - 1 in the order of [seed]: a Fisher-Yates shuffle over
@@ -78,6 +82,15 @@ final class QuoteSchedule {
   int get hashCode => Object.hash(seed, lastQuoteDate, quoteIndex);
 }
 
+/// The most quotes a schedule walks: far more than will ever ship, and
+/// small enough that the shuffle's list fits in memory.
+const int _maxCount = 1 << 30;
+
+/// The highest [QuoteSchedule.quoteIndex] read, so a corrupt stored index
+/// stays a safe integer on every platform, the web's included.
+const int _maxIndex = 1 << 52;
+
+/// Keeps the generator's state to 32 bits.
 const _mask = 0xFFFFFFFF;
 
 /// One step of a 32-bit xorshift generator (Marsaglia), never 0 unless

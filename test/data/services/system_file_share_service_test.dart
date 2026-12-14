@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:cubodoro/data/services/file_share_service.dart';
+import 'package:cubodoro/data/services/service_result.dart';
 import 'package:cubodoro/data/services/system_file_share_service.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,13 @@ final class _RecordingSharePlatform extends SharePlatform {
     shared.add(params);
     return const ShareResult('', ShareResultStatus.dismissed);
   }
+}
+
+/// A share platform whose sheet never opens.
+final class _FailingSharePlatform extends SharePlatform {
+  @override
+  Future<ShareResult> share(ShareParams params) =>
+      Future.error(Exception('No share sheet'));
 }
 
 void main() {
@@ -45,15 +53,27 @@ void main() {
       final platform = _RecordingSharePlatform();
       final service = SystemFileShareService(share: SharePlus.custom(platform));
 
-      await service.shareText(
+      final result = await service.shareText(
         'Lost time is never found again.',
         origin: const Rect.fromLTWH(1, 2, 3, 4),
       );
+
+      expect(result, isA<ServiceSuccess<void>>());
 
       final params = platform.shared.single;
       expect(params.text, 'Lost time is never found again.');
       expect(params.files, anyOf(isNull, isEmpty));
       expect(params.sharePositionOrigin, const Rect.fromLTWH(1, 2, 3, 4));
+    });
+
+    test('a share sheet that fails to open is a failure', () async {
+      final service = SystemFileShareService(
+        share: SharePlus.custom(_FailingSharePlatform()),
+      );
+
+      final result = await service.shareText('Lost time is never found.');
+
+      expect(result, isA<ServiceFailure<void>>());
     });
 
     test('reads the file the user picks, offering JSON files', () async {

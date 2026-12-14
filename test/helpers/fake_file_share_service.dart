@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:cubodoro/data/services/file_share_service.dart';
+import 'package:cubodoro/data/services/service_result.dart';
 
 /// A [FileShareService] for tests: keeps the files it is handed instead of
 /// opening the share sheet, and hands back [picked] instead of opening the
@@ -12,8 +13,9 @@ final class FakeFileShareService implements FileShareService {
   /// Every text handed to the share sheet, oldest first.
   final List<String> sharedTexts = [];
 
-  /// The error the next shares throw, as when the share sheet fails to
-  /// open; none by default.
+  /// The error the next shares fail with, as when the share sheet fails
+  /// to open: thrown by [shareFile], returned as a failure by [shareText];
+  /// none by default.
   Exception? shareError;
 
   /// The file the user picks; none (they cancel) by default.
@@ -30,9 +32,10 @@ final class FakeFileShareService implements FileShareService {
   }
 
   @override
-  Future<void> shareText(String text, {Rect? origin}) async {
-    if (shareError case final error?) throw error;
+  Future<ServiceResult<void>> shareText(String text, {Rect? origin}) async {
+    if (shareError case final error?) return ServiceFailure(error);
     sharedTexts.add(text);
+    return const ServiceSuccess(null);
   }
 
   @override
