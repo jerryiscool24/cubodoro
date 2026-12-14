@@ -294,7 +294,7 @@ class CubeViewModel extends ChangeNotifier {
   /// Which session of the [currentTask] the next or running focus round
   /// is, `number` of `of` ([PlanProgress.session]); null with no current
   /// task.
-  ({int number, int of})? get planSession => _progress.progress.session;
+  ({int number, int of})? get planSession => _progress.session;
 
   /// The check-in waiting for an answer, or null when none is: a focus
   /// session that ran to its end with a current task asks

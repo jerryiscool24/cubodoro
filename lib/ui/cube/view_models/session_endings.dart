@@ -161,7 +161,7 @@ class SessionEndings {
     if (!await _movesOn(CheckInKind.afterBreak, task, endedAt: endedAt)) {
       return;
     }
-    final switched = _progress.progress.switchedTasks;
+    final switched = _progress.switchedTasks;
     if (switched.isNotEmpty) await _tasks?.saveTasks(switched);
   }
 

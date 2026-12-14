@@ -64,6 +64,14 @@ class DailyProgress extends ChangeNotifier {
   /// The task focus rounds count toward ([PlanProgress.currentTask]).
   Task? get currentTask => progress.currentTask;
 
+  /// Which session of the [currentTask] the next or running focus round
+  /// is ([PlanProgress.session]).
+  ({int number, int of})? get session => progress.session;
+
+  /// The tasks to store to switch off the [currentTask]
+  /// ([PlanProgress.switchedTasks]).
+  List<Task> get switchedTasks => progress.switchedTasks;
+
   /// Adds [record] of a session that ended to the log, then reads today's
   /// log again.
   Future<void> record(SessionRecord record) async {
