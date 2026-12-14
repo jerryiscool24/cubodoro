@@ -93,13 +93,23 @@ The generated code is committed, so tests need no code generation. After changin
 ### Integration tests
 
 `integration_test/` holds end-to-end tests that run the whole app on a device or simulator:
-the core loop (flip to 25, count down, finish, auto-roll to the 5-minute break) and a running
-session keeping time within 1 s across background and resume. They are not part of
-`flutter test` or CI. Run them with a device or simulator attached:
+the core loop (flip to 25, count down, finish, auto-roll to the 5-minute break), a running
+session keeping time within 1 s across background and resume, and a whole day from a fresh
+install (plan, focus, check in, take the break, read the recap). They are not part of
+`flutter test`. Run them with a device or simulator attached:
 
 ```sh
 flutter test integration_test -d <device-id>
 ```
+
+CI runs them on an Android emulator with its networking off (the `integration-offline` job), so
+every change proves the day works offline. `tool/ci/take_device_offline.sh` turns on airplane
+mode and turns Wi-Fi and mobile data off, and fails unless the device can no longer reach the
+internet. To try it locally, start an emulator (API 30+) and run the script before the tests.
+
+`test/data/database/storage_budget_test.dart` checks the storage budget in `flutter test`: a
+generated year of heavy daily use stays under 5 MB, and opening the database plus reading
+today's recap takes under 50 ms.
 
 ## Releases
 
