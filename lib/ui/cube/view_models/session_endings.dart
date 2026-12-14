@@ -63,14 +63,27 @@ class SessionEndings {
 
   bool _disposed = false;
 
-  /// Acts once on each session that finishes.
+  /// Acts once on each session that finishes. A new session starting
+  /// answers any pending check-in [CheckInAnswer.stay], so the current
+  /// task never changes under it.
   void _onTimerChanged() {
-    if (_timer.state case final TimerFinished finish
-        when finish != _lastFinish) {
-      _lastFinish = finish;
-      unawaited(_onFinished(finish));
+    switch (_timer.state) {
+      case final TimerFinished finish when finish != _lastFinish:
+        _lastFinish = finish;
+        unawaited(_onFinished(finish));
+      case TimerArming() || TimerRunning():
+        _checkIn.answer(CheckInAnswer.stay);
+      case TimerIdle() || TimerPaused() || TimerFinished():
+        break;
     }
   }
+
+  /// Whether a new session has started since the last finish, so it is too
+  /// late to check in about it.
+  bool get _newSessionStarted => switch (_timer.state) {
+    TimerArming() || TimerRunning() || TimerPaused() => true,
+    TimerIdle() || TimerFinished() => false,
+  };
 
   /// Logs [session] as stopped when the timer stopped it.
   void _onStopped(Session session) => unawaited(
@@ -111,7 +124,7 @@ class SessionEndings {
     } else {
       // The answer never changes the log: it is written first.
       await recording;
-      if (_disposed) return;
+      if (_disposed || _newSessionStarted) return;
       if (isFocus) {
         await _checkInAfterFocus(task, endedAt: session.endsAt);
       } else {

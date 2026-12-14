@@ -202,6 +202,19 @@ void main() {
     expect(viewModel.activeFace, FaceSlot.third);
   });
 
+  testCheckIn('starting another session counts as Keep going and takes the '
+      'question away', (tester) async {
+    await viewModel.setAutoCycle(false);
+    await finishFocus(tester);
+    expect(viewModel.checkIn, isNotNull);
+
+    await goTo(tester, FaceSlot.first);
+
+    expect(viewModel.checkIn, isNull);
+    expect(viewModel.timer, isA<TimerArming>());
+    expect(viewModel.currentTask?.title, 'Write report');
+  });
+
   testCheckIn('the session is logged against the task before the check-in', (
     tester,
   ) async {
@@ -380,6 +393,33 @@ void main() {
 
       expect(viewModel.checkIn, isNull);
     }, titles: ['Write report']);
+
+    testCheckIn('starting the next focus counts as Continue and takes the '
+        'question away', (tester) async {
+      await finishBreak(tester);
+      expect(viewModel.checkIn, isNotNull);
+
+      await goTo(tester, FaceSlot.clock);
+      await goTo(tester, FaceSlot.third);
+      await tester.pumpUntilCubeRests(viewModel);
+
+      expect(viewModel.checkIn, isNull);
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+      expect(viewModel.currentTask?.title, 'Write report');
+      expect(await openTitles(), titles);
+
+      await elapse(tester, TimerArming.duration);
+      await elapse(tester, const Duration(minutes: 25));
+      await tester.pumpUntilCubeRests(viewModel);
+      final records = await SessionRepository(
+        database: deviceDatabase(prefs),
+        clock: clock,
+      ).recordsOn(testNow);
+      final focus = records.lastWhere((record) => record.taskId != null);
+      expect(focus.taskId, viewModel.checkIn?.task.id);
+      expect(viewModel.checkIn?.task.title, 'Write report');
+    }, titles: titles);
 
     testCheckIn('stopping a break on the Clock face asks nothing', (
       tester,
