@@ -22,6 +22,7 @@ import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart'
 import 'package:cubodoro/ui/intention/view_models/intention_view_model.dart';
 import 'package:cubodoro/ui/launch/view_models/launch_gate_view_model.dart';
 import 'package:cubodoro/ui/quote/view_models/quote_view_model.dart';
+import 'package:cubodoro/ui/recap/view_models/recap_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/daily_quote_setting.dart';
 import 'package:flutter/services.dart';
@@ -150,6 +151,18 @@ List<SingleChildWidget> buildProviders({
         final quotes = context.read<QuoteRepository>();
         final fileShare = context.read<FileShareService>();
         return () => QuoteViewModel(quotes: quotes, fileShare: fileShare);
+      },
+    ),
+    Provider<CreateRecap>(
+      create: (context) {
+        final plans = context.read<PlanRepository>();
+        final sessions = context.read<SessionRepository>();
+        final clock = context.read<Clock>();
+        return () => RecapViewModel(
+          planRepository: plans,
+          sessionRepository: sessions,
+          clock: clock,
+        );
       },
     ),
     ChangeNotifierProvider<DailyQuoteSetting>(

@@ -10,6 +10,7 @@ import 'package:cubodoro/ui/cube/widgets/cube_semantics.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_stack.dart';
 import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
 import 'package:cubodoro/ui/intention/widgets/intention_view.dart';
+import 'package:cubodoro/ui/recap/widgets/recap_view.dart';
 import 'package:cubodoro/ui/settings/widgets/settings_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,9 +20,11 @@ import 'package:provider/provider.dart';
 ///
 /// Forwards swipes and taps to [CubeViewModel] and draws what it exposes.
 /// A tap pauses or resumes the running face. On the Clock face a Plan
-/// button reopens Today's intention. A [CheckInCard] shows at the bottom
-/// while a check-in waits for an answer. [CubeSemantics] offers the same
-/// commands to a screen reader.
+/// button reopens Today's intention and a Recap button opens the day
+/// recap. A [CheckInCard] shows at the bottom while a check-in waits for
+/// an answer; once it marks the plan's last task done, the day recap
+/// opens on its own. [CubeSemantics] offers the same commands to a screen
+/// reader.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
   const new({super.key});
@@ -30,35 +33,41 @@ class CubeView extends StatelessWidget {
   Widget build(BuildContext context) => _ForwardLifecycle(
     child: _ForwardMotion(
       child: _ShowSettings(
-        child: Scaffold(
-          body: SafeArea(
-            child: Stack(
-              children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final size =
-                        constraints.biggest.shortestSide *
-                        AppTheme.cubeScreenFraction;
-                    return FaceEditorFlip(
-                      size: size,
-                      cube: _CubeGestures(
+        child: _ShowRecap(
+          child: Scaffold(
+            body: SafeArea(
+              child: Stack(
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final size =
+                          constraints.biggest.shortestSide *
+                          AppTheme.cubeScreenFraction;
+                      return FaceEditorFlip(
                         size: size,
-                        child: Center(
-                          child: CubeSemantics(child: CubeStack(size: size)),
+                        cube: _CubeGestures(
+                          size: size,
+                          child: Center(
+                            child: CubeSemantics(child: CubeStack(size: size)),
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                const Align(
-                  alignment: Alignment.topRight,
-                  child: _PlanButton(),
-                ),
-                const Align(
-                  alignment: Alignment.bottomCenter,
-                  child: CheckInCard(),
-                ),
-              ],
+                      );
+                    },
+                  ),
+                  const Align(
+                    alignment: Alignment.topLeft,
+                    child: _RecapButton(),
+                  ),
+                  const Align(
+                    alignment: Alignment.topRight,
+                    child: _PlanButton(),
+                  ),
+                  const Align(
+                    alignment: Alignment.bottomCenter,
+                    child: CheckInCard(),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -92,6 +101,30 @@ class _PlanButton extends StatelessWidget {
           ),
         ),
         child: Text(strings.planButton),
+      ),
+    );
+  }
+}
+
+/// The Recap button: opens the day recap over the cube. Shown, like the
+/// Plan button, only while the Clock face is in front and at rest.
+class _RecapButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.canOpenSettings,
+    );
+    if (!visible) return const SizedBox.shrink();
+    final strings = AppLocalizations.of(context);
+    return Semantics(
+      label: strings.recapButtonLabel,
+      button: true,
+      excludeSemantics: true,
+      child: TextButton(
+        onPressed: () => RecapView.show(context),
+        child: Text(strings.recapButton),
       ),
     );
   }
@@ -155,6 +188,38 @@ class _ShowSettingsState extends State<_ShowSettings> {
     super.initState();
     _requests = context.read<CubeViewModel>().settingsRequested.listen((_) {
       if (mounted) unawaited(SettingsSheet.show(context));
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_requests.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Opens the [RecapView] each time [CubeViewModel] asks for it
+/// ([CubeViewModel.recapRequested]).
+class _ShowRecap extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ShowRecap> createState() => _ShowRecapState();
+}
+
+class _ShowRecapState extends State<_ShowRecap> {
+  late final StreamSubscription<void> _requests;
+
+  @override
+  void initState() {
+    super.initState();
+    _requests = context.read<CubeViewModel>().recapRequested.listen((_) {
+      if (mounted) unawaited(RecapView.show(context));
     });
   }
 
