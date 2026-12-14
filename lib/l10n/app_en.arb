@@ -32,6 +32,14 @@
   "@timerPaused": {
     "description": "Shown above a duration face's digits while its session is paused; tapping the face resumes it."
   },
+  "timerPlanSession": "session {number} of {total}",
+  "@timerPlanSession": {
+    "description": "Shown above a focus face's digits while its session runs with a plan: which session of the current task this is, against the task's estimate.",
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "timerPauseAction": "Pause timer",
   "@timerPauseAction": {
     "description": "Screen-reader action (and double-tap hint) on the cube while a session runs, which pauses it."

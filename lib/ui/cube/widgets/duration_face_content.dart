@@ -161,6 +161,7 @@ class _Readout extends StatelessWidget {
           ],
         ),
         SizedBox(height: size * AppTheme.faceCaptionGapFraction),
+        if (face.task case final task?) _Caption(task, size: size),
         _Caption(face.label, size: size),
         if (face.kind case final kind?) _Caption(kind, size: size),
       ],
@@ -191,7 +192,7 @@ class _Caption extends StatelessWidget {
 }
 
 /// [status] in caption type above a duration [face]'s digits, fading out
-/// as its ring lights unless it is paused.
+/// as its ring lights while it arms; steady once it counts down.
 class _Status extends StatelessWidget {
   const new({required this.face, required this.status});
 
@@ -212,7 +213,7 @@ class _Status extends StatelessWidget {
       ),
     );
     final lit = face.ringLit;
-    if (lit == null || face.paused) return text;
+    if (lit == null || face.phase is FaceCounting) return text;
     return ValueListenableBuilder<double>(
       valueListenable: lit,
       builder: (context, value, child) =>

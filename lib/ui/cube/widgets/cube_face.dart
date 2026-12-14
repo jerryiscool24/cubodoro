@@ -4,6 +4,7 @@ import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
+import 'package:cubodoro/ui/cube/task_line.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/cube/widgets/face_phase.dart';
 import 'package:cubodoro/ui/cube/widgets/face_widget.dart';
@@ -87,7 +88,8 @@ class _ClockFace extends StatelessWidget {
 }
 
 /// A duration [face] that [timer] is about: arming, running, paused or
-/// finished.
+/// finished. A focus face counting down with a plan shows the current task
+/// and, while running, its session N of M.
 class _TimedFace extends StatelessWidget {
   const new({
     required this.face,
@@ -105,9 +107,22 @@ class _TimedFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.read<CubeViewModel>();
     final strings = AppLocalizations.of(context);
+    final planned = context
+        .select<CubeViewModel, (String?, ({int number, int of})?)>(
+          (viewModel) => (viewModel.currentTask?.title, viewModel.planSession),
+        );
+    final counting = timer is TimerRunning || timer is TimerPaused;
+    final (task, session) = face.kind == FaceKind.focus && counting
+        ? planned
+        : (null, null);
     final (status, lit) = switch (timer) {
       TimerArming() => (strings.timerStarting, true),
-      TimerRunning() => (null, true),
+      TimerRunning() => (
+        session == null
+            ? null
+            : strings.timerPlanSession(session.number, session.of),
+        true,
+      ),
       TimerPaused() => (strings.timerPaused, true),
       TimerIdle() || TimerFinished() => (null, false),
     };
@@ -120,6 +135,7 @@ class _TimedFace extends StatelessWidget {
         time: remaining,
         ringLit: lit ? viewModel.ringLit : null,
         status: status,
+        task: task == null ? null : TaskLine.of(task),
         phase: switch (timer) {
           TimerRunning() || TimerPaused() => FaceCounting(
             paused: timer is TimerPaused,
@@ -143,6 +159,7 @@ class _DurationFace extends StatelessWidget {
     required this.time,
     this.ringLit,
     this.status,
+    this.task,
     this.phase = const FaceStill(),
   });
 
@@ -152,6 +169,7 @@ class _DurationFace extends StatelessWidget {
   final Duration time;
   final ValueListenable<double>? ringLit;
   final String? status;
+  final String? task;
   final FacePhase phase;
 
   @override
@@ -166,6 +184,7 @@ class _DurationFace extends StatelessWidget {
     },
     ringLit: ringLit,
     status: status,
+    task: task,
     phase: phase,
     quarterTurns: quarterTurns,
   );
