@@ -12,7 +12,8 @@ import '../../cube/widgets/cube_view_finders.dart';
 
 /// The focus check-in card (#56), through the whole app: when a focus
 /// session ends with a plan, a card asks `Done with [task]?` over the cube
-/// with Keep going and Done.
+/// with Keep going and Done. When a break ends (#57), it asks
+/// `Back to [task]?` with Continue and Switch task.
 void main() {
   late FakeClock clock;
   late MockSharedPreferencesAsync prefs;
@@ -128,6 +129,67 @@ void main() {
 
     expect(find.text('Keep going'), findsNothing);
     expect(find.text('Done'), findsNothing);
+  });
+
+  group('after a break', () {
+    /// Runs a focus session, answers Keep going, and runs the 5-minute
+    /// break the cube rolls to, to its end.
+    Future<void> finishBreak(WidgetTester tester) async {
+      await finishFocus(tester);
+      await tester.tap(find.text('Keep going'));
+      await tester.pumpUntilCubeRests();
+      expectFrontFace('5');
+      await elapse(tester, TimerArming.duration);
+      await elapse(tester, const Duration(minutes: 5));
+      await tester.pumpUntilCubeRests();
+    }
+
+    final backQuestion = find.text('Back to Write report?');
+
+    testWidgets('asks to go back to the task with Continue and Switch task', (
+      tester,
+    ) async {
+      await plan(['Write report', 'Email Sam']);
+
+      await finishBreak(tester);
+
+      expect(backQuestion, findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Switch task'), findsOneWidget);
+    });
+
+    testWidgets('Switch task moves the next task onto the next focus face', (
+      tester,
+    ) async {
+      await plan(['Write report', 'Email Sam']);
+      await finishBreak(tester);
+
+      await tester.tap(find.text('Switch task'));
+      await tester.pumpUntilCubeRests();
+      expect(backQuestion, findsNothing);
+
+      await goTo(tester, FaceSlot.third);
+      await elapse(tester, TimerArming.duration);
+
+      expect(find.text('Email Sam'), findsOneWidget);
+      expect(find.text('session 1 of 2'), findsOneWidget);
+    });
+
+    testWidgets('Continue keeps the task on the next focus face', (
+      tester,
+    ) async {
+      await plan(['Write report', 'Email Sam']);
+      await finishBreak(tester);
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpUntilCubeRests();
+      expect(backQuestion, findsNothing);
+
+      await goTo(tester, FaceSlot.third);
+      await elapse(tester, TimerArming.duration);
+
+      expect(find.text('Write report'), findsOneWidget);
+    });
   });
 
   group('for a screen reader', () {

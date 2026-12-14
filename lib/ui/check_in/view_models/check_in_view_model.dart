@@ -10,15 +10,20 @@ enum CheckInKind {
   /// A focus session ran to its end: `Done with [task]?`, answered Keep
   /// going ([CheckInAnswer.stay]) or Done ([CheckInAnswer.moveOn]).
   afterFocus,
+
+  /// A break ran to its end: `Back to [task]?`, answered Continue
+  /// ([CheckInAnswer.stay]) or Switch task ([CheckInAnswer.moveOn]).
+  afterBreak,
 }
 
 /// How a check-in was answered. What each means is up to whoever asked.
 enum CheckInAnswer {
-  /// Keep the task current: Keep going after focus. Also what no answer
+  /// Keep the task current: Keep going after focus, Continue after a
+  /// break. Also what no answer
   /// before the deadline counts as.
   stay,
 
-  /// Move off the task: Done after focus.
+  /// Move off the task: Done after focus, Switch task after a break.
   moveOn,
 }
 

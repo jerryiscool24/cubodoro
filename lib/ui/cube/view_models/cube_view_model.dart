@@ -49,8 +49,8 @@ import 'package:flutter/foundation.dart';
 ///   [planSession];
 /// - an [AutoCycle] picks the break face a finished focus session rolls
 ///   the cube to ([autoCycle]), once the finish's hop is over;
-/// - a [CheckInViewModel] holds the [checkIn] a finished focus session
-///   asks about the current task, and times it out;
+/// - a [CheckInViewModel] holds the [checkIn] a finished session asks
+///   about the current task, and times it out;
 /// - [SessionEndings] logs each session that ends, then hops, checks in
 ///   and rolls.
 class CubeViewModel extends ChangeNotifier {
@@ -297,7 +297,8 @@ class CubeViewModel extends ChangeNotifier {
   /// The check-in waiting for an answer, or null when none is: a focus
   /// session that ran to its end with a current task asks
   /// `Done with [task]?` and holds the roll to the break until
-  /// [answerCheckIn] or its [CheckIn.deadline].
+  /// [answerCheckIn] or its [CheckIn.deadline]; a break that ran to its
+  /// end asks `Back to [task]?`.
   CheckIn? get checkIn => _checkIn.pending;
 
   /// Answers the pending [checkIn] ([CheckInViewModel.answer]); nothing

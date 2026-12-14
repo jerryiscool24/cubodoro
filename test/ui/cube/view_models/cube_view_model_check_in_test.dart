@@ -18,6 +18,10 @@ import '../../../helpers/helpers.dart';
 /// the cube asks `Done with [task]?` and holds the roll to the break until
 /// it is answered or 10 seconds pass on the [FakeClock].
 ///
+/// The break check-in (#57): when a break ends with a current task, the
+/// cube asks `Back to [task]?`; Switch task makes the next open task
+/// current, wrapping to the first.
+///
 /// Time moves only when a test advances the [FakeClock]. Nothing sleeps.
 void main() {
   late FakeClock clock;
@@ -183,15 +187,6 @@ void main() {
     expect(viewModel.currentTask?.title, 'Write report');
   });
 
-  testCheckIn('a break finish asks nothing', (tester) async {
-    await goTo(tester, FaceSlot.first);
-    await elapse(tester, TimerArming.duration);
-    await elapse(tester, const Duration(minutes: 5));
-    await tester.pumpUntilCubeRests(viewModel);
-
-    expect(viewModel.checkIn, isNull);
-  });
-
   testCheckIn('with auto cycle off still asks, and stays put once answered', (
     tester,
   ) async {
@@ -254,5 +249,148 @@ void main() {
     expect(viewModel.checkIn, isNull);
     expect(viewModel.currentTask?.title, 'Write report');
     expect(viewModel.activeFace, FaceSlot.first);
+  });
+
+  /// Runs a fresh 5-minute break to its end and lets the finish's hop
+  /// come to rest. It starts from the Clock face, so a break face already
+  /// in front (after a roll or an earlier break) is armed again.
+  Future<void> finishBreak(WidgetTester tester) async {
+    await goTo(tester, FaceSlot.clock);
+    await goTo(tester, FaceSlot.first);
+    await elapse(tester, TimerArming.duration);
+    await elapse(tester, const Duration(minutes: 5));
+    expect(viewModel.timer, isA<TimerFinished>());
+    await tester.pumpUntilCubeRests(viewModel);
+  }
+
+  /// The titles of today's open tasks, by order, as stored.
+  Future<List<String>> openTitles() async => [
+    for (final task in (await PlanRepository(
+      database: deviceDatabase(prefs),
+    ).planOn(testNow)).tasks)
+      if (task.status == TaskStatus.open) task.title,
+  ];
+
+  group('when a break ends', () {
+    const titles = ['Write report', 'Email Sam', 'Plan sprint'];
+
+    testCheckIn('asks to go back to the current task', (tester) async {
+      await finishBreak(tester);
+
+      expect(viewModel.checkIn?.kind, CheckInKind.afterBreak);
+      expect(viewModel.checkIn?.task.title, 'Write report');
+      expect(viewModel.activeFace, FaceSlot.first, reason: 'no roll');
+    }, titles: titles);
+
+    testCheckIn('Continue keeps the task current', (tester) async {
+      await finishBreak(tester);
+
+      viewModel.answerCheckIn(CheckInAnswer.stay);
+      await tester.pumpUntilCubeRests(viewModel);
+
+      expect(viewModel.checkIn, isNull);
+      expect(viewModel.currentTask?.title, 'Write report');
+      expect(await openTitles(), titles);
+    }, titles: titles);
+
+    testCheckIn('no answer within 10 seconds counts as Continue', (
+      tester,
+    ) async {
+      await finishBreak(tester);
+
+      await elapse(tester, const Duration(seconds: 9));
+      expect(viewModel.checkIn, isNotNull, reason: 'still in time at 9 s');
+
+      await elapse(tester, const Duration(seconds: 1));
+      await tester.pumpUntilCubeRests(viewModel);
+
+      expect(viewModel.checkIn, isNull);
+      expect(viewModel.currentTask?.title, 'Write report');
+      expect(await openTitles(), titles);
+    }, titles: titles);
+
+    testCheckIn('Switch task makes the next open task current by moving it '
+        'first', (tester) async {
+      await finishBreak(tester);
+
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+
+      expect(viewModel.checkIn, isNull);
+      expect(viewModel.currentTask?.title, 'Email Sam');
+      expect(await openTitles(), ['Email Sam', 'Plan sprint', 'Write report']);
+    }, titles: titles);
+
+    testCheckIn('Switch task advances through every open task and wraps to '
+        'the first', (tester) async {
+      final current = <String?>[];
+      for (var i = 0; i < 3; i++) {
+        await finishBreak(tester);
+        viewModel.answerCheckIn(CheckInAnswer.moveOn);
+        await tester.pumpUntilCubeRests(viewModel);
+        current.add(viewModel.currentTask?.title);
+      }
+
+      expect(current, ['Email Sam', 'Plan sprint', 'Write report']);
+    }, titles: titles);
+
+    testCheckIn('Switch task skips tasks already done', (tester) async {
+      await finishFocus(tester);
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+      expect(viewModel.currentTask?.title, 'Email Sam');
+
+      await finishBreak(tester);
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+      expect(viewModel.currentTask?.title, 'Plan sprint');
+
+      await finishBreak(tester);
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+      expect(viewModel.currentTask?.title, 'Email Sam');
+    }, titles: titles);
+
+    testCheckIn('with one open task, Switch task acts as Continue', (
+      tester,
+    ) async {
+      await finishBreak(tester);
+
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+
+      expect(viewModel.checkIn, isNull);
+      expect(viewModel.currentTask?.title, 'Write report');
+      expect(await openTitles(), ['Write report']);
+    }, titles: ['Write report']);
+
+    testCheckIn('no plan asks nothing', (tester) async {
+      await finishBreak(tester);
+
+      expect(viewModel.checkIn, isNull);
+    }, titles: []);
+
+    testCheckIn('every task done asks nothing', (tester) async {
+      await finishFocus(tester);
+      viewModel.answerCheckIn(CheckInAnswer.moveOn);
+      await tester.pumpUntilCubeRests(viewModel);
+      expect(viewModel.currentTask, isNull);
+
+      await finishBreak(tester);
+
+      expect(viewModel.checkIn, isNull);
+    }, titles: ['Write report']);
+
+    testCheckIn('stopping a break on the Clock face asks nothing', (
+      tester,
+    ) async {
+      await goTo(tester, FaceSlot.first);
+      await elapse(tester, TimerArming.duration);
+      await elapse(tester, const Duration(minutes: 2));
+
+      await goTo(tester, FaceSlot.clock);
+
+      expect(viewModel.checkIn, isNull);
+    }, titles: titles);
   });
 }

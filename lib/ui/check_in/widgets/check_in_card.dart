@@ -49,6 +49,11 @@ class _Card extends StatelessWidget {
         strings.checkInKeepGoing,
         strings.checkInDone,
       ),
+      CheckInKind.afterBreak => (
+        strings.checkInBackQuestion(checkIn.task.title),
+        strings.checkInContinue,
+        strings.checkInSwitchTask,
+      ),
     };
     return Semantics(
       container: true,

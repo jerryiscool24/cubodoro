@@ -29,7 +29,9 @@ import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 /// [CheckInViewModel] `Done with [task]?`, once its record is written, and
 /// holds the roll until it is answered or times out. Done marks the task
 /// done through the [TaskRepository], so the plan's next open task becomes
-/// current.
+/// current. A completed break with a current task asks `Back to [task]?`,
+/// with no roll to hold; Switch task moves the next open task first in the
+/// order, wrapping to the first.
 class SessionEndings {
   /// Starts following [_timer].
   new({
@@ -82,20 +84,21 @@ class SessionEndings {
   );
 
   /// Logs the session as completed and hops the cube while the ring bursts
-  /// and refills. A focus session, which so counts as one of today's
-  /// rounds, checks in on the current task, if any, then rolls the cube
+  /// and refills. Either kind checks in on the current task, if any. A
+  /// focus session, which so counts as one of today's rounds, then rolls
+  /// the cube
   /// with auto cycle on to the break face it picks, once the hop is over
   /// and the check-in answered.
   Future<void> _onFinished(TimerFinished finish) async {
     final session = finish.session;
     final isFocus = finish.face.kind == FaceKind.focus;
-    final task = isFocus ? _progress.currentTask : null;
+    final task = _progress.currentTask;
     final recording = _progress.record(
       SessionRecord.of(
         session,
         outcome: SessionOutcome.completed,
         endedAt: session.endsAt,
-        taskId: task?.id,
+        taskId: isFocus ? task?.id : null,
       ),
     );
     FaceSlot? breakFace;
@@ -109,7 +112,11 @@ class SessionEndings {
       // The answer never changes the log: it is written first.
       await recording;
       if (_disposed) return;
-      await _checkInAfterFocus(task, endedAt: session.endsAt);
+      if (isFocus) {
+        await _checkInAfterFocus(task, endedAt: session.endsAt);
+      } else {
+        await _checkInAfterBreak(task, endedAt: session.endsAt);
+      }
     }
     await hopping;
     if (_disposed || breakFace == null || _timer.state != finish) return;
@@ -131,6 +138,27 @@ class SessionEndings {
     );
     if (_disposed || answer != CheckInAnswer.moveOn) return;
     await _tasks?.saveTask(task.copyWith(status: TaskStatus.done));
+  }
+
+  /// Asks `Back to [task]?` of a break that ended at [endedAt]; Switch
+  /// task moves the next open task first in the order, so it becomes
+  /// current. With one open task there is nothing to switch to, and Switch
+  /// task acts as Continue.
+  Future<void> _checkInAfterBreak(
+    Task task, {
+    required DateTime endedAt,
+  }) async {
+    final answer = await _checkIn.ask(
+      CheckIn(
+        kind: CheckInKind.afterBreak,
+        task: task,
+        deadline: endedAt.add(CheckIn.timeout),
+      ),
+    );
+    if (_disposed || answer != CheckInAnswer.moveOn) return;
+    final switched = _progress.progress.switchedTasks;
+    if (switched.isEmpty) return;
+    await _tasks?.saveTasks(switched);
   }
 
   /// Stops following the timer; a finish under way stops after its hop.
