@@ -35,15 +35,8 @@ class QuoteViewModel extends ChangeNotifier {
   /// Offers [text], the quote as the user shares it, to the share sheet,
   /// pointing at [origin]. Completes with false if the sheet failed to
   /// open.
-  Future<bool> share(String text, {Rect? origin}) async {
-    try {
-      await _fileShare.shareText(text, origin: origin);
-      return true;
-    } on Object catch (error) {
-      debugPrint('QuoteViewModel: sharing failed ($error)');
-      return false;
-    }
-  }
+  Future<bool> share(String text, {Rect? origin}) async =>
+      (await _fileShare.shareText(text, origin: origin)).isSuccess;
 
   Future<void> _load() async {
     final quote = await _quotes.todaysQuote();

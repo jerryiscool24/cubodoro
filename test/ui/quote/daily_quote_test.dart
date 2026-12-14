@@ -143,6 +143,24 @@ void main() {
     expect(find.byType(QuoteView), findsOneWidget);
   });
 
+  testWidgets('a share sheet that fails to open says so', (tester) async {
+    final fileShare = FakeFileShareService()
+      ..shareError = Exception('No share sheet');
+    await launch(
+      tester,
+      FakeClock(testNow),
+      memoryPrefs(),
+      fileShare: fileShare,
+    );
+
+    await tester.longPress(find.text(shownQuote().text));
+    await tester.pumpAndSettle();
+
+    // Every scaffold shows the snack bar, the blurred cube's too.
+    expect(find.text("Couldn't open the share sheet."), findsWidgets);
+    expect(find.byType(QuoteView), findsOneWidget);
+  });
+
   testWidgets('a screen reader reads the quote and its author', (tester) async {
     final semantics = tester.ensureSemantics();
     await launch(tester, FakeClock(testNow), memoryPrefs());
