@@ -286,6 +286,10 @@ class DatabaseService {
 
   /// Deletes the task with [id], moving the tasks after it in its plan up
   /// one place so the order has no gap.
+  ///
+  /// A task carried over from an earlier plan puts its original, the
+  /// carried task of that plan with the same title, back to open, so it is
+  /// offered again.
   Future<void> removeTask(int id) async {
     final db = await _db;
     await db.transaction(() async {
@@ -294,6 +298,9 @@ class DatabaseService {
       )..where((task) => task.id.equals(id))).getSingleOrNull();
       if (row == null) return;
       await (db.delete(db.tasks)..where((task) => task.id.equals(id))).go();
+      if (row.carriedFrom case final from?) {
+        await _reopenOriginal(db, from: from, title: row.title);
+      }
       await db.customUpdate(
         'UPDATE tasks SET "order" = "order" - 1 '
         'WHERE plan_date = ? AND "order" > ?',
@@ -304,6 +311,29 @@ class DatabaseService {
         updates: {db.tasks},
       );
     });
+  }
+
+  /// Puts the carried task titled [title] in the plan of [from] back to
+  /// open: the first by order, should the plan hold two alike.
+  Future<void> _reopenOriginal(
+    AppDatabase db, {
+    required String from,
+    required String title,
+  }) async {
+    final original =
+        await (db.select(db.tasks)
+              ..where(
+                (task) =>
+                    task.planDate.equals(from) &
+                    task.status.equals(TaskStatus.carried.name) &
+                    task.title.equals(title),
+              )
+              ..orderBy([(task) => OrderingTerm(expression: task.order)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (original == null) return;
+    await (db.update(db.tasks)..where((task) => task.id.equals(original.id)))
+        .write(TasksCompanion(status: Value(TaskStatus.open.name)));
   }
 
   /// The name of every table, in the order a backup lists them: each

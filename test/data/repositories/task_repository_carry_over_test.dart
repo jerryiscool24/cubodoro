@@ -145,6 +145,18 @@ void main() {
     expect(await tasks.carryOverOffers(), isEmpty);
   });
 
+  test('removing a carried task from today offers it again', () async {
+    final write = await planned('Write', estimate: 2);
+    final offer = (await tasks.carryOverOffers()).single;
+    final copy = ((await tasks.carryOver(offer, testNow)) as TaskSaved).task;
+
+    expect(await tasks.removeTask(copy), isTrue);
+
+    expect((await plans.planOn(testNow)).tasks, isEmpty);
+    expect((await plans.planOn(daysAgo(1))).tasks.single, write);
+    expect(await offeredTitles(), ['Write']);
+  });
+
   test('a carried task is announced', () async {
     await planned('Write');
     final offer = (await tasks.carryOverOffers()).single;

@@ -111,6 +111,8 @@ class TaskRepository {
       });
 
   /// Removes [task] from its plan; the tasks after it move up one place.
+  /// A task carried over from an earlier day puts its original back to
+  /// open, so it is offered again.
   ///
   /// Whether it was removed: a storage failure returns false.
   Future<bool> removeTask(Task task) async {
