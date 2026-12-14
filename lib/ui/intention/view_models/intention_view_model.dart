@@ -3,14 +3,16 @@ import 'dart:async';
 import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/domain/models/carry_over.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:flutter/foundation.dart';
 
 /// Builds the view model of a freshly opened intention screen.
 typedef CreateIntention = IntentionViewModel Function();
 
-/// The state of Today's intention: today's plan, read when the screen
-/// opens, and every edit to it, stored at once.
+/// The state of Today's intention: today's plan and the open tasks from
+/// earlier days offered to it, read when the screen opens, and every edit
+/// to it, stored at once.
 ///
 /// Today is the local day the [Clock] reads when the view model is made.
 /// Edits name a task by its id, so they apply to its latest state.
@@ -29,6 +31,7 @@ class IntentionViewModel extends ChangeNotifier {
   final DateTime _day;
 
   List<Task> _tasks = const [];
+  List<CarryOver> _offers = const [];
   bool _disposed = false;
 
   /// Today's tasks, in order.
@@ -36,6 +39,20 @@ class IntentionViewModel extends ChangeNotifier {
 
   /// Whether another task fits in today's plan.
   bool get canAdd => _tasks.length < Task.maxOrder;
+
+  /// The open tasks from earlier days that can be carried over to today,
+  /// oldest first; none once today's plan is full.
+  List<CarryOver> get offers => canAdd ? _offers : const [];
+
+  /// Adds the task of [offer] to today's plan at what is left of its
+  /// estimate, and stops offering it.
+  Future<void> carryOver(CarryOver offer) async {
+    final result = await _taskRepository.carryOver(offer, _day);
+    if (result case TaskSaved(:final task)) {
+      _offers = List.unmodifiable(_offers.where((other) => other != offer));
+      _update([..._tasks, task]);
+    }
+  }
 
   /// Adds a task titled [title], estimated at one Pomodoro, after today's
   /// tasks. A title that is blank or too long, or a fourth task, is not
@@ -83,6 +100,7 @@ class IntentionViewModel extends ChangeNotifier {
 
   Future<void> _reload() async {
     final plan = await _planRepository.planOn(_day);
+    _offers = List.unmodifiable(await _taskRepository.carryOverOffers());
     _update(plan.tasks);
   }
 

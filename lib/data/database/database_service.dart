@@ -208,6 +208,82 @@ class DatabaseService {
     );
   }
 
+  /// Stores [task] in the plan of [date] as [addTask] does, and marks the
+  /// stored task with [originalId], which it was carried over from,
+  /// carried. Both happen or neither does.
+  Future<Task> addCarriedTask(
+    String date,
+    Task task, {
+    required int originalId,
+    required DateTime createdAt,
+  }) async {
+    final db = await _db;
+    return await db.transaction(() async {
+      final added = await addTask(date, task, createdAt: createdAt);
+      await (db.update(db.tasks)..where((row) => row.id.equals(originalId)))
+          .write(TasksCompanion(status: Value(TaskStatus.carried.name)));
+      return added;
+    });
+  }
+
+  /// The open tasks of the plans from [from] up to, not including, [to]
+  /// (both `YYYY-MM-DD`), each with its plan's date: by date, then order.
+  Future<List<({String date, Task task})>> openTasksBetween(
+    String from,
+    String to,
+  ) async {
+    final db = await _db;
+    final rows =
+        await (db.select(db.tasks)
+              ..where(
+                (task) =>
+                    task.status.equals(TaskStatus.open.name) &
+                    task.planDate.isBiggerOrEqualValue(from) &
+                    task.planDate.isSmallerThanValue(to),
+              )
+              ..orderBy([
+                (task) => OrderingTerm(expression: task.planDate),
+                (task) => OrderingTerm(expression: task.order),
+              ]))
+            .get();
+    return [
+      for (final row in rows)
+        if (_taskOf(row) case final task?) (date: row.planDate, task: task),
+    ];
+  }
+
+  /// Marks every open task of the plans before [date] (`YYYY-MM-DD`)
+  /// expired.
+  Future<void> expireOpenTasksBefore(String date) async {
+    final db = await _db;
+    await (db.update(db.tasks)..where(
+          (task) =>
+              task.status.equals(TaskStatus.open.name) &
+              task.planDate.isSmallerThanValue(date),
+        ))
+        .write(TasksCompanion(status: Value(TaskStatus.expired.name)));
+  }
+
+  /// How many completed focus rounds are logged against each of [taskIds];
+  /// a task with none is left out.
+  Future<Map<int, int>> completedFocusRoundsOn(Iterable<int> taskIds) async {
+    final db = await _db;
+    final sessions = db.sessions;
+    final count = sessions.id.count();
+    final query = db.selectOnly(sessions)
+      ..addColumns([sessions.taskId, count])
+      ..where(
+        sessions.taskId.isIn(taskIds) &
+            sessions.outcome.equalsValue(SessionOutcome.completed) &
+            sessions.kind.equals(faceKindNames[FaceKind.focus]!),
+      )
+      ..groupBy([sessions.taskId]);
+    return {
+      for (final row in await query.get())
+        row.read(sessions.taskId)!: row.read(count) ?? 0,
+    };
+  }
+
   /// Deletes the task with [id], moving the tasks after it in its plan up
   /// one place so the order has no gap.
   Future<void> removeTask(int id) async {
