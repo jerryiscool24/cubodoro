@@ -14,18 +14,27 @@ final class Quote {
     required this.source,
   });
 
-  /// Reads a quote from its JSON object in the quotes asset.
-  factory fromJson(Map<String, Object?> json) => Quote(
-    id: json['id']! as String,
-    text: json['text']! as String,
-    author: json['author']! as String,
-    source: json['source']! as String,
-  );
+  /// Reads a quote from its JSON object in the quotes asset. Throws a
+  /// [FormatException] if a field is missing or not a string.
+  factory fromJson(Map<String, Object?> json) => switch (json) {
+    {
+      'id': final String id,
+      'text': final String text,
+      'author': final String author,
+      'source': final String source,
+    } =>
+      Quote(id: id, text: text, author: author, source: source),
+    _ => throw FormatException('Not a quote', json),
+  };
 
-  /// Reads the quotes asset: a JSON list of quote objects.
+  /// Reads the quotes asset: a JSON list of quote objects. Throws a
+  /// [FormatException] for anything else.
   static List<Quote> listFromJson(String json) => [
     for (final quote in jsonDecode(json) as List<Object?>)
-      Quote.fromJson(quote! as Map<String, Object?>),
+      switch (quote) {
+        final Map<String, Object?> object => Quote.fromJson(object),
+        _ => throw FormatException('Not a quote', quote),
+      },
   ];
 
   /// Stays the same when the list is edited or reordered, so a quote can
