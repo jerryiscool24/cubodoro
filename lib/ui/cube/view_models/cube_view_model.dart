@@ -18,6 +18,7 @@ import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/plan_progress.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/domain/timer/session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
@@ -292,9 +293,9 @@ class CubeViewModel extends ChangeNotifier {
   Task? get currentTask => _progress.currentTask;
 
   /// Which session of the [currentTask] the next or running focus round
-  /// is, `number` of `of` ([PlanProgress.session]); null with no current
+  /// is ([PlanProgress.session]); null with no current
   /// task.
-  ({int number, int of})? get planSession => _progress.session;
+  PlanSession? get planSession => _progress.session;
 
   /// The check-in waiting for an answer, or null when none is: a focus
   /// session that ran to its end with a current task asks

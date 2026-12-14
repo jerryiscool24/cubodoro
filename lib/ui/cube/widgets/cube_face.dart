@@ -1,6 +1,7 @@
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
@@ -107,10 +108,9 @@ class _TimedFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.read<CubeViewModel>();
     final strings = AppLocalizations.of(context);
-    final planned = context
-        .select<CubeViewModel, (String?, ({int number, int of})?)>(
-          (viewModel) => (viewModel.currentTask?.title, viewModel.planSession),
-        );
+    final planned = context.select<CubeViewModel, (String?, PlanSession?)>(
+      (viewModel) => (viewModel.currentTask?.title, viewModel.planSession),
+    );
     final counting = timer is TimerRunning || timer is TimerPaused;
     final (task, session) = face.kind == FaceKind.focus && counting
         ? planned

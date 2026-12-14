@@ -3,6 +3,7 @@ import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/plan_progress.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/models/task.dart';
@@ -153,7 +154,10 @@ void main() {
       final ended = now.subtract(const Duration(hours: 1));
       final tasks = [write.copyWith(status: TaskStatus.done), review];
 
-      expect(progress(tasks: tasks).session, (number: 1, of: 3));
+      expect(
+        progress(tasks: tasks).session,
+        const PlanSession(number: 1, of: 3),
+      );
       expect(
         progress(
           tasks: tasks,
@@ -163,7 +167,7 @@ void main() {
             session(ended, taskId: 2, outcome: SessionOutcome.stopped),
           ],
         ).session,
-        (number: 2, of: 3),
+        const PlanSession(number: 2, of: 3),
       );
     });
   });
@@ -206,10 +210,10 @@ void main() {
       final (:offer, :records) = leftOpen(1);
       final carried = offer.taskAt(1).copyWith(id: 9);
 
-      expect(progress(tasks: [carried], records: records).session, (
-        number: 1,
-        of: 1,
-      ));
+      expect(
+        progress(tasks: [carried], records: records).session,
+        const PlanSession(number: 1, of: 1),
+      );
     });
 
     test('carries at least one Pomodoro when the estimate was used up', () {

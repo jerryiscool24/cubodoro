@@ -1,5 +1,6 @@
 import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/models/task.dart';
@@ -80,14 +81,14 @@ final class PlanProgress {
     ];
   }
 
-  /// Which session of the [currentTask] the next focus round is: its
-  /// `number` (the rounds done on it plus one) `of` its estimate. Null
-  /// with no current task. The number can pass the estimate when a task
-  /// takes longer than planned.
-  ({int number, int of})? get session {
+  /// Which session of the [currentTask] the next focus round is: the
+  /// rounds done on it plus one, of its estimate. Null with no current
+  /// task. The number can pass the estimate when a task takes longer than
+  /// planned.
+  PlanSession? get session {
     final task = currentTask;
     if (task == null) return null;
-    return (number: roundsDoneOn(task) + 1, of: task.estimate);
+    return PlanSession(number: roundsDoneOn(task) + 1, of: task.estimate);
   }
 
   /// The completed focus rounds in [records] logged against [task], on any

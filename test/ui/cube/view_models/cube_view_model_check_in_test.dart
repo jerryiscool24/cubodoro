@@ -6,6 +6,7 @@ import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/domain/models/check_in_answer.dart';
 import 'package:cubodoro/domain/models/check_in_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
@@ -136,7 +137,7 @@ void main() {
 
     expect(viewModel.checkIn, isNull);
     expect(viewModel.currentTask?.title, 'Write report');
-    expect(viewModel.planSession, (number: 2, of: 2));
+    expect(viewModel.planSession, const PlanSession(number: 2, of: 2));
     expect(viewModel.activeFace, FaceSlot.first);
   });
 

@@ -7,6 +7,7 @@ import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/models/day_plan.dart';
 import 'package:cubodoro/domain/models/plan_progress.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:flutter/foundation.dart';
@@ -66,7 +67,7 @@ class DailyProgress extends ChangeNotifier {
 
   /// Which session of the [currentTask] the next or running focus round
   /// is ([PlanProgress.session]).
-  ({int number, int of})? get session => progress.session;
+  PlanSession? get session => progress.session;
 
   /// The tasks to store to switch off the [currentTask]
   /// ([PlanProgress.switchedTasks]).

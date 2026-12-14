@@ -5,6 +5,7 @@ import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
+import 'package:cubodoro/domain/models/plan_session.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,14 +162,14 @@ void main() {
       tester,
     ) async {
       expect(viewModel.currentTask?.title, 'Task 1');
-      expect(viewModel.planSession, (number: 1, of: 2));
+      expect(viewModel.planSession, const PlanSession(number: 1, of: 2));
     }, estimates: [2, 3]);
 
     testPlan('moves on a session once a focus round is done', (tester) async {
       await completeFocus(tester);
 
       expect(viewModel.currentTask?.title, 'Task 1');
-      expect(viewModel.planSession, (number: 2, of: 2));
+      expect(viewModel.planSession, const PlanSession(number: 2, of: 2));
     }, estimates: [2, 3]);
 
     testPlan('is none with no plan', (tester) async {
