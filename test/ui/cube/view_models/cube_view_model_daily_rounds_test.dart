@@ -183,7 +183,7 @@ void main() {
       await elapse(tester, const Duration(minutes: 1));
       await tester.pump();
 
-      expect(await log().recordsOn(testNow), [
+      expect(await log().recordsRead(testNow), [
         SessionRecord(
           slot: FaceSlot.third,
           kind: FaceKind.focus,
@@ -200,7 +200,7 @@ void main() {
       await runToEnd(tester);
       await tester.pump();
 
-      final [record] = await log().recordsOn(testNow);
+      final [record] = await log().recordsRead(testNow);
       expect(
         (record.slot, record.kind, record.outcome),
         (FaceSlot.first, FaceKind.breakTime, SessionOutcome.completed),
@@ -218,7 +218,7 @@ void main() {
       await flip(tester, FlipDirection.down);
       await tester.pump();
 
-      expect(await log().recordsOn(testNow), [
+      expect(await log().recordsRead(testNow), [
         SessionRecord(
           slot: FaceSlot.third,
           kind: FaceKind.focus,
@@ -237,7 +237,7 @@ void main() {
       await flip(tester, FlipDirection.down);
       await tester.pump();
 
-      expect(await log().recordsOn(testNow), isEmpty);
+      expect(await log().recordsRead(testNow), isEmpty);
     });
   });
 }

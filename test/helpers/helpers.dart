@@ -13,3 +13,4 @@ export 'mocks.dart';
 export 'pump_app.dart';
 export 'pump_cube.dart';
 export 'seed_tables.dart';
+export 'session_log.dart';

@@ -133,7 +133,7 @@ void main() {
     testPlan('gives a completed focus round the current task', (tester) async {
       await completeFocus(tester);
 
-      final [record] = await log().recordsOn(testNow);
+      final [record] = await log().recordsRead(testNow);
       final [first, ...] = (await PlanRepository(
         database: deviceDatabase(prefs),
       ).planOn(testNow)).tasks;
@@ -145,14 +145,14 @@ void main() {
       await flip(tester, FlipDirection.left);
       await runToEnd(tester);
 
-      final [record] = await log().recordsOn(testNow);
+      final [record] = await log().recordsRead(testNow);
       expect(record.taskId, isNull);
     }, estimates: [2, 3]);
 
     testPlan('gives a focus round no task with no plan', (tester) async {
       await completeFocus(tester);
 
-      final [record] = await log().recordsOn(testNow);
+      final [record] = await log().recordsRead(testNow);
       expect(record.taskId, isNull);
     });
   });

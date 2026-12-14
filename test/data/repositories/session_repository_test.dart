@@ -1,5 +1,6 @@
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
+import 'package:cubodoro/data/repositories/session_log_result.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
@@ -115,7 +116,7 @@ void main() {
     await repository.record(round);
     await repository.record(rest);
 
-    final saved = await repository.recordsOn(testNow);
+    final saved = await repository.recordsRead(testNow);
     expect(
       [for (final record in saved) record.kind],
       [FaceKind.focus, FaceKind.breakTime],
@@ -162,7 +163,7 @@ void main() {
       sessionOn(FaceSlot.third, at: DateTime(2026, 12, 13, 9)),
     );
 
-    expect(await repository.recordsOn(DateTime(2026, 12, 12)), [
+    expect(await repository.recordsRead(DateTime(2026, 12, 12)), [
       stopped,
       completed,
       breakAfter,
@@ -172,7 +173,7 @@ void main() {
   test('records are kept as UTC instants', () async {
     await repository.record(focusRound());
 
-    final [saved] = await repository.recordsOn(testNow);
+    final [saved] = await repository.recordsRead(testNow);
     expect(saved.startedAt.isUtc && saved.endedAt.isUtc, isTrue);
     expect(saved.endedAt, testNow.toUtc());
   });
@@ -184,7 +185,7 @@ void main() {
     );
     await repository.record(record);
 
-    expect(await repository.recordsOn(testNow), [record]);
+    expect(await repository.recordsRead(testNow), [record]);
     expect(record.endedAt, testNow.add(const Duration(seconds: 1)).toUtc());
   });
 
@@ -194,4 +195,13 @@ void main() {
     await expectLater(repository.record(focusRound()), completes);
     expect(await repository.completedFocusRoundsToday(), 0);
   });
+
+  test(
+    'reads a day of a failing database as unreadable, not throwing',
+    () async {
+      await database.close();
+
+      expect(await repository.recordsOn(testNow), isA<SessionLogUnreadable>());
+    },
+  );
 }

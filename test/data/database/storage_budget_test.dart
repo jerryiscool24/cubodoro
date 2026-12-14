@@ -89,7 +89,7 @@ Future<DayRecap> _readRecap(DatabaseService database, DateTime day) async {
   final records = await SessionRepository(
     database: database,
     clock: clock,
-  ).recordsOn(day);
+  ).recordsRead(day);
   return DayRecap.of(plan: plan, records: records, day: day);
 }
 

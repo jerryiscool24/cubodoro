@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cubodoro/data/repositories/plan_repository.dart';
+import 'package:cubodoro/data/repositories/session_log_result.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/day_recap.dart';
@@ -45,16 +46,13 @@ class RecapViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [day]'s session log; an unreadable database reads as empty rather
-  /// than failing the screen.
-  Future<List<SessionRecord>> _recordsOn(DateTime day) async {
-    try {
-      return await _sessionRepository.recordsOn(day);
-    } on Object catch (error) {
-      debugPrint('RecapViewModel: reading no sessions ($error)');
-      return const [];
-    }
-  }
+  /// [day]'s session log; an unreadable one reads as empty rather than
+  /// failing the screen.
+  Future<List<SessionRecord>> _recordsOn(DateTime day) async =>
+      switch (await _sessionRepository.recordsOn(day)) {
+        SessionLogRead(:final records) => records,
+        SessionLogUnreadable() => const [],
+      };
 
   @override
   void dispose() {
