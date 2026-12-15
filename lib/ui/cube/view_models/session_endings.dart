@@ -47,7 +47,7 @@ import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 class SessionEndings {
   /// Starts following [_timer].
   new({
-    required LockedFocus lockedFocus,
+    required this._lockedFocus,
     required this._timer,
     required this._progress,
     required this._autoCycle,
@@ -59,9 +59,10 @@ class SessionEndings {
   }) {
     _timer.addListener(_onTimerChanged);
     _stoppedLogging = _timer.stopped.listen(_onStopped);
-    _escapedLogging = lockedFocus.escaped.listen(_onEscaped);
+    _escapedLogging = _lockedFocus.escaped.listen(_onEscaped);
   }
 
+  final LockedFocus _lockedFocus;
   final TimerController _timer;
   final DailyProgress _progress;
   final AutoCycle _autoCycle;
@@ -80,10 +81,6 @@ class SessionEndings {
 
   /// The last finished session seen, so each is acted on once.
   TimerFinished? _lastFinish;
-
-  /// When the last session the user escaped started: its record is
-  /// written already.
-  DateTime? _escapedSince;
 
   bool _disposed = false;
 
@@ -114,15 +111,17 @@ class SessionEndings {
       unawaited(_log(session, SessionOutcome.stopped, endedAt: _clock.now()));
 
   /// Logs [session] as interrupted when the user escaped its lock: now
-  /// rather than at its end, as the app may be closed before then.
-  void _onEscaped(Session session) {
-    unawaited(_log(session, SessionOutcome.interrupted, endedAt: _clock.now()));
-    _escapedSince = session.startedAt;
-  }
-
-  /// Whether the user escaped [session]'s lock, so it is interrupted
-  /// however it ends.
-  bool _wasEscaped(Session session) => session.startedAt == _escapedSince;
+  /// rather than at its end, as the app may be closed before then. Not with
+  /// [_log], which skips a session that was escaped.
+  void _onEscaped(Session session) => unawaited(
+    _progress.record(
+      SessionRecord.of(
+        session,
+        outcome: SessionOutcome.interrupted,
+        endedAt: _clock.now(),
+      ),
+    ),
+  );
 
   /// Logs that [session] ended with [outcome], unless it was logged when
   /// the user escaped it.
@@ -132,7 +131,7 @@ class SessionEndings {
     required DateTime endedAt,
     int? taskId,
   }) async {
-    if (_wasEscaped(session)) return;
+    if (_lockedFocus.wasEscaped(session)) return;
     await _progress.record(
       SessionRecord.of(
         session,
@@ -162,7 +161,7 @@ class SessionEndings {
     if (isFocus) {
       breakFace = _autoCycle.breakAfterFocus(
         _faces.all,
-        isRound: !_wasEscaped(session),
+        isRound: !_lockedFocus.wasEscaped(session),
       );
     }
     final hopping = _turner.hop();
