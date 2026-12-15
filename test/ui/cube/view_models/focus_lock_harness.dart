@@ -4,6 +4,8 @@ import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
+import 'package:cubodoro/domain/models/face.dart';
+import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
@@ -89,6 +91,19 @@ class FocusLockHarness {
     await start(tester);
     await startFocus(tester);
     await flip(tester, FlipDirection.down);
+  }
+
+  /// Flips from the 25-minute focus face to another one in one flip, and
+  /// returns it.
+  Future<Face> flipToAnotherFocusFace(WidgetTester tester) async {
+    final now = viewModel.orientation;
+    for (final direction in FlipDirection.values) {
+      final face = viewModel.faceIn(now.flip(direction).activeFace);
+      if (face == null || face.kind != FaceKind.focus) continue;
+      await flip(tester, direction);
+      return face;
+    }
+    throw StateError('No focus face is one flip away');
   }
 
   /// Every session logged today.

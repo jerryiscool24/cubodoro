@@ -73,6 +73,38 @@ void main() {
     expect(records.single.outcome, SessionOutcome.stopped);
   });
 
+  testFocusLock('a lock asked for again and not confirmed does not hold the '
+      'session: the next focus face landed on arms', (tester, app) async {
+    await app.leaveFocus(tester);
+    // As on Android, where a decline looks like a prompt still on screen.
+    app.lock.lockDialog = Completer();
+    await app.flip(tester, FlipDirection.up);
+    final other = await app.flipToAnotherFocusFace(tester);
+
+    expect(app.viewModel.activeFace, other.slot);
+    expect(app.viewModel.lockedFocus.isAway, isFalse);
+    expect(app.viewModel.timer, isA<TimerArming>());
+    expect(app.viewModel.timer.face, other);
+    final records = await app.records(tester);
+    expect(records.single.outcome, SessionOutcome.stopped);
+  });
+
+  testFocusLock('a lock confirmed again holds the session again', (
+    tester,
+    app,
+  ) async {
+    await app.leaveFocus(tester);
+    final dialog = app.lock.lockDialog = Completer();
+    await app.flip(tester, FlipDirection.up);
+
+    dialog.complete();
+    await tester.pump();
+    await app.flip(tester, FlipDirection.down);
+
+    expect(app.viewModel.timer, isA<TimerRunning>());
+    expect(app.viewModel.lockedFocus.isAway, isTrue);
+  });
+
   testFocusLock('an unpinned session is a plain session that a flip stops', (
     tester,
     app,

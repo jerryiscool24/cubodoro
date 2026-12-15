@@ -30,7 +30,8 @@ import 'package:flutter/foundation.dart';
 /// unpin gesture ([escaped]) or was turned off is a plain one again: a
 /// flip stops it, and if it is away already it ends as that flip would
 /// have ended it. It is not locked again unless the user turns Focus lock
-/// back on.
+/// back on. While a lock asked for again is not confirmed yet, a flip stops
+/// the session too.
 ///
 /// Nothing here may leave the user locked out: a lock that takes hold too
 /// late is lifted, a failed unlock is tried again on every change and
@@ -65,7 +66,7 @@ class LockedFocus extends ChangeNotifier {
   StreamSubscription<FocusLockEvent>? _events;
 
   /// When the session whose block took hold started, which tells it from
-  /// any other.
+  /// any other. Null again while a new lock for it is not confirmed.
   DateTime? _heldSince;
 
   /// When the session that became a plain one started, if any.
@@ -208,6 +209,9 @@ class LockedFocus extends ChangeNotifier {
     final call = ++_calls;
     _engaged = true;
     _until = until;
+    // An earlier lock was lifted, so nothing holds the session until this
+    // one has: Android can't tell a declined prompt from one still open.
+    _heldSince = null;
     final result = await _service.lock(until: until);
     if (call != _calls) {
       // Left meanwhile, so the unlock may have come before the lock took
