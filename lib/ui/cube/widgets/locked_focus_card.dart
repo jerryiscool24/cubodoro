@@ -1,5 +1,6 @@
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,7 +73,7 @@ class _Away extends StatelessWidget {
         ),
         if (isOnClock) ...[
           const IgnorePointer(child: _HoldBar()),
-          TextButton(
+          SecondaryButton(
             onPressed: context.read<CubeViewModel>().openSettings,
             child: Text(strings.settingsTitle),
           ),
@@ -106,7 +107,7 @@ class _Message extends StatelessWidget {
             ),
             Text(
               detail,
-              style: textTheme.bodyMedium?.copyWith(color: AppTheme.mutedInk),
+              style: textTheme.bodyMedium?.copyWith(color: AppTheme.textQuiet),
               textAlign: TextAlign.center,
             ),
           ],

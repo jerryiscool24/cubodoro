@@ -1,3 +1,4 @@
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,16 +31,18 @@ ColorScheme _colorScheme() =>
       brightness: Brightness.dark,
     ).copyWith(
       primary: AppTheme.accent,
-      onPrimary: AppTheme.ground,
+      onPrimary: AppTheme.onAccent,
+      error: AppTheme.danger,
+      onError: AppTheme.onAccent,
       surface: AppTheme.sheet,
       onSurface: AppTheme.ink,
-      onSurfaceVariant: AppTheme.mutedInk,
+      onSurfaceVariant: AppTheme.textQuiet,
       surfaceContainerLowest: AppTheme.ground,
       surfaceContainerLow: AppTheme.sheet,
       surfaceContainer: AppTheme.sheet,
       surfaceContainerHigh: AppTheme.sheet,
       surfaceContainerHighest: AppTheme.sheet,
-      outline: AppTheme.mutedInk,
+      outline: AppTheme.textQuiet,
       outlineVariant: AppTheme.hairline,
     );
 
@@ -76,25 +79,20 @@ const BottomSheetThemeData _bottomSheets = BottomSheetThemeData(
   ),
 );
 
-const FilledButtonThemeData _filledButtons = FilledButtonThemeData(
-  style: ButtonStyle(minimumSize: _minimumSize, shape: _buttonShape),
+final FilledButtonThemeData _filledButtons = FilledButtonThemeData(
+  style: primaryButtonStyle,
 );
 
 const TextButtonThemeData _textButtons = TextButtonThemeData(
   style: ButtonStyle(
-    minimumSize: _minimumSize,
+    minimumSize: _secondarySize,
     shape: _buttonShape,
     foregroundColor: WidgetStatePropertyAll(AppTheme.ink),
   ),
 );
 
-const OutlinedButtonThemeData _outlinedButtons = OutlinedButtonThemeData(
-  style: ButtonStyle(
-    minimumSize: _minimumSize,
-    shape: _buttonShape,
-    foregroundColor: WidgetStatePropertyAll(AppTheme.ink),
-    side: WidgetStatePropertyAll(BorderSide(color: AppTheme.hairline)),
-  ),
+final OutlinedButtonThemeData _outlinedButtons = OutlinedButtonThemeData(
+  style: secondaryButtonStyle,
 );
 
 const IconButtonThemeData _iconButtons = IconButtonThemeData(
@@ -114,6 +112,10 @@ SegmentedButtonThemeData _segmentedButtons() => SegmentedButtonThemeData(
 
 const BorderRadius _cardCorners = BorderRadius.all(
   Radius.circular(AppTheme.cardRadius),
+);
+
+const WidgetStatePropertyAll<Size> _secondarySize = WidgetStatePropertyAll(
+  Size(AppTheme.minTapTarget, AppTheme.secondaryButtonHeight),
 );
 
 const WidgetStatePropertyAll<Size> _minimumSize = WidgetStatePropertyAll(

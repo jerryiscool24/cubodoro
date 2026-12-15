@@ -1,6 +1,7 @@
 import 'package:cubodoro/domain/models/carry_over.dart';
 import 'package:cubodoro/domain/models/task.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/intention/view_models/intention_view_model.dart';
 import 'package:cubodoro/ui/intention/widgets/estimate_picker.dart';
@@ -51,7 +52,10 @@ class _IntentionScreen extends StatelessWidget {
         title: Text(strings.intentionTitle),
         automaticallyImplyLeading: false,
         actions: [
-          TextButton(onPressed: onDone, child: Text(strings.intentionSkip)),
+          SecondaryButton(
+            onPressed: onDone,
+            child: Text(strings.intentionSkip),
+          ),
         ],
       ),
       body: SafeArea(
@@ -69,7 +73,7 @@ class _IntentionScreen extends StatelessWidget {
             if (viewModel.offers.isNotEmpty)
               _CarryOverList(offers: viewModel.offers),
             const SizedBox(height: AppTheme.sheetPadding),
-            FilledButton(
+            PrimaryButton(
               onPressed: onDone,
               child: Text(strings.intentionStart),
             ),

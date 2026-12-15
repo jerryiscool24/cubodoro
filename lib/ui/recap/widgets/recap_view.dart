@@ -151,7 +151,7 @@ class _Figure extends StatelessWidget {
             ),
             Text(
               caption,
-              style: textTheme.bodyLarge?.copyWith(color: AppTheme.mutedInk),
+              style: textTheme.bodyLarge?.copyWith(color: AppTheme.textQuiet),
             ),
           ],
         ),

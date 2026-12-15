@@ -76,7 +76,7 @@ class _Tomato extends StatelessWidget {
           child: CustomPaint(
             painter: TomatoPainter(
               filled: filled,
-              color: filled ? AppTheme.accent : AppTheme.mutedInk,
+              color: filled ? AppTheme.accent : AppTheme.textQuiet,
             ),
           ),
         ),

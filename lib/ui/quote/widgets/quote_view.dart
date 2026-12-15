@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:cubodoro/domain/models/quote.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
 import 'package:cubodoro/ui/quote/view_models/quote_view_model.dart';
@@ -133,7 +134,7 @@ class _QuoteLayout extends StatelessWidget {
             children: [
               if (quote != null) _Entrance(child: _QuoteCard(quote)),
               const SizedBox(height: AppTheme.sheetPadding),
-              FilledButton(
+              PrimaryButton(
                 onPressed: onContinue,
                 child: Text(AppLocalizations.of(context).quoteContinue),
               ),
@@ -216,7 +217,9 @@ class _QuoteCard extends StatelessWidget {
               const SizedBox(height: AppTheme.sheetPadding),
               Text(
                 strings.quoteAuthor(quote.author),
-                style: textTheme.bodyMedium?.copyWith(color: AppTheme.mutedInk),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppTheme.textQuiet,
+                ),
               ),
             ],
           ),
