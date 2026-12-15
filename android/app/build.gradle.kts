@@ -53,4 +53,11 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    testImplementation("junit:junit:4.13.2")
+}
+
+// The Focus lock contract test reads the Dart side of the contract, so it
+// must run again when that changes.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("../lib/data/services/focus_lock_channel.dart"))
 }

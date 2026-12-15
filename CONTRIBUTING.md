@@ -54,6 +54,17 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   `loadAppFonts()` (from `test/helpers/`) so text renders in the bundled Space Grotesk and Inter;
   other tests use the test font.
 
+### Kotlin unit tests
+
+The Android side of Focus lock (`android/app/src/main/kotlin/.../focuslock/`) has JUnit tests that
+run on the JVM, with no device. One checks its channel names against the Dart contract,
+`lib/data/services/focus_lock_channel.dart`. The first command creates the gitignored `gradlew`:
+
+```sh
+flutter build apk --debug --config-only
+cd android && ./gradlew :app:testDebugUnitTest
+```
+
 ### Database
 
 All app data lives in one local drift (SQLite) database behind `DatabaseService`

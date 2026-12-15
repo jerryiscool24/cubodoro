@@ -1,3 +1,4 @@
+import 'package:cubodoro/data/services/channel_focus_lock.dart';
 import 'package:cubodoro/data/services/focus_lock_service.dart';
 import 'package:cubodoro/data/services/noop_focus_lock.dart';
 import 'package:flutter/foundation.dart';
@@ -10,8 +11,9 @@ FocusLockService platformFocusLock() => switch (defaultTargetPlatform) {
   _ => const NoopFocusLock(),
 };
 
-/// Android pins the app: `AndroidFocusLock` goes here (#63).
-FocusLockService _android() => const NoopFocusLock();
+/// Android pins the app to the screen (#63): `AndroidFocusLock`, in the
+/// Kotlin `focuslock` package, answers the channel.
+FocusLockService _android() => ChannelFocusLock();
 
 /// iOS shields other apps with Screen Time: `IosFocusLock` goes here (#64).
 FocusLockService _iOS() => const NoopFocusLock();
