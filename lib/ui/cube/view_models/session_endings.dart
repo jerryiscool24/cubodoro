@@ -146,8 +146,19 @@ class SessionEndings {
     }
     await hopping;
     if (_disposed || _timer.state != finish) return;
-    if (breakFace != null) await _turner.rollTo(breakFace);
+    if (breakFace != null) await _startBreak(breakFace);
     if (finishedPlan && !_disposed) _planFinished.add(null);
+  }
+
+  /// Rolls the cube to the break face in [slot], which starts its break as
+  /// it lands. A locked session can finish with that face already in front
+  /// (`LockedFocus`): then there is nothing to land, so it is armed here.
+  Future<void> _startBreak(FaceSlot slot) async {
+    if (_turner.orientation.activeFace == slot) {
+      _timer.arm(_faces.faceIn(slot));
+    } else {
+      await _turner.rollTo(slot);
+    }
   }
 
   /// Asks `Done with [task]?` of a focus session that ended at [endedAt];

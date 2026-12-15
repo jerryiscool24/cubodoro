@@ -96,6 +96,28 @@ class SettingsRepository {
   Future<void> saveDailyQuote(bool on) =>
       _database.putSetting(dailyQuoteKey, '$on');
 
+  // Focus lock (#62): whether other apps are blocked during focus.
+
+  /// The setting key holding whether Focus lock is on.
+  static const focusLockKey = 'focusLock';
+
+  /// Whether other apps are blocked while a focus face runs.
+  ///
+  /// Off by default. An unreadable database falls back to the default, so
+  /// nothing is ever blocked by mistake.
+  Future<bool> loadFocusLock() async {
+    try {
+      return await _database.setting(focusLockKey) == 'true';
+    } on Object catch (error) {
+      debugPrint('SettingsRepository: falling back to Focus lock off ($error)');
+      return false;
+    }
+  }
+
+  /// Stores whether Focus lock is on.
+  Future<void> saveFocusLock(bool on) =>
+      _database.putSetting(focusLockKey, '$on');
+
   /// The install's quote schedule; null before the first quote, or if any
   /// part of it is missing or unreadable (a new schedule starts then).
   Future<QuoteSchedule?> loadQuoteSchedule() async {

@@ -131,6 +131,14 @@ class TimerController extends ChangeNotifier {
     }
   }
 
+  /// Drops a running or paused session as if it never was: [stopped] does
+  /// not fire.
+  void discard() {
+    if (_state is! TimerRunning && _state is! TimerPaused) return;
+    unawaited(_notifications.cancelSessionEnd());
+    _set(const TimerIdle(), now: _clock.now());
+  }
+
   /// The app moved to lifecycle [state].
   ///
   /// Any state but [AppLifecycleState.resumed] puts the timer in the
