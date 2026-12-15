@@ -127,7 +127,8 @@ landing on and no longer arms faces itself. The members widgets use are unchange
 
 **`SessionEndings`** drops `_escapedSince` and asks `LockedFocus.wasEscaped(session)`. On `escaped`
 it logs the interruption directly, without that check: the rules already fired it once only, and
-by then they count the session as escaped. The `escaped` stream no longer has to be synchronous.
+by then they count the session as escaped. The `escaped` stream stays synchronous, so that the
+record gets the time of the escape, but no longer so that the escape is logged before the stop.
 
 ## Tests
 

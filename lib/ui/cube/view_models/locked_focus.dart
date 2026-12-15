@@ -57,7 +57,8 @@ class LockedFocus extends ChangeNotifier {
   final CubeTurner _turner;
   final CubeFaces _faces;
 
-  final _escaped = StreamController<Session>.broadcast();
+  /// Sync, so an escape is logged with the time it happened.
+  final _escaped = StreamController<Session>.broadcast(sync: true);
   late final HoldToEnd _hold;
   late final SessionLock _lock;
   StreamSubscription<FocusLockEvent>? _events;

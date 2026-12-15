@@ -325,7 +325,7 @@ Sources of changes:
 | Setting notifies while off | `LockTurnedOff()` |
 | Setting notifies while still on | None, only `_follow()` |
 
-`_follow()` becomes `_lock.follow(_rules.toLock(_scene))`. `isAway`, `isNotLocked` and `wasEscaped` ask `_rules`. `_onTimerChanged` cancels the finger's hold when `!isAway`, then follows. `canEnd`, `holdStart`, `holdCancel`, `endFocus`, `appLifecycleChanged` and `_checkOverdue` stay as they are. Keep `_escaped` synchronous until Task 3.
+`_follow()` becomes `_lock.follow(_rules.toLock(_scene))`. `isAway`, `isNotLocked` and `wasEscaped` ask `_rules`. `_onTimerChanged` cancels the finger's hold when `!isAway`, then follows. `canEnd`, `holdStart`, `holdCancel`, `endFocus`, `appLifecycleChanged` and `_checkOverdue` stay as they are. Keep `_escaped` synchronous.
 
 - [ ] **Step 3: Pass every landing on**
 
@@ -358,9 +358,9 @@ No new test: `cube_view_model_unpin_test.dart` already covers an escape that the
 
 Keep the `lockedFocus` parameter as a private field. Remove `_escapedSince` and `_wasEscaped`; `_log` and `_onFinished` use `_lockedFocus.wasEscaped(session)`. `_onEscaped` must **not** go through `_log`: by then the rules count the session as escaped, so it would be skipped. It calls `_progress.record(SessionRecord.of(...))` directly with `SessionOutcome.interrupted` and `endedAt: _clock.now()`.
 
-- [ ] **Step 2: Make the escape stream an ordinary one**
+- [ ] **Step 2: Say why the escape stream is still synchronous**
 
-In `LockedFocus`, remove `sync: true` from `_escaped` and the comment that explains it.
+In `LockedFocus`, keep `sync: true` on `_escaped`: `_onEscaped` reads the clock as the event arrives, so a later delivery would log the wrong end. Change its comment to say that.
 
 - [ ] **Step 3: Run everything CI runs on Dart**
 
