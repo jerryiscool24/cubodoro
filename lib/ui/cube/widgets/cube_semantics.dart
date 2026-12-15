@@ -17,6 +17,8 @@ import 'package:provider/provider.dart';
 ///   [CubeViewModel.togglePause], as a tap.
 /// - Open settings on the Clock face, or edit a duration face, when a
 ///   long-press would: [CubeViewModel.longPress].
+/// - End a locked focus session on the Clock face, in place of the 3-second
+///   hold: `LockedFocus.endFocus`.
 ///
 /// The faces' own text is left out, so the faces turning past mid-flip
 /// are not read.
@@ -32,7 +34,7 @@ class CubeSemantics extends StatelessWidget {
     final viewModel = context.read<CubeViewModel>();
     final strings = AppLocalizations.of(context);
     // Only what is spoken or offered: not every frame of a turn.
-    final (face, timer, isClockAtRest, canEdit, rounds, goal) = context
+    final (face, timer, isClockAtRest, canEdit, canEnd, rounds, goal) = context
         .select<CubeViewModel, _Spoken>(_spoken);
     final pauseLabel = switch (timer) {
       TimerRunning() => strings.timerPauseAction,
@@ -44,7 +46,13 @@ class CubeSemantics extends StatelessWidget {
         : canEdit
         ? strings.editFaceAction
         : null;
-    final actions = _actions(viewModel, strings, pauseLabel, longPressLabel);
+    final actions = _actions(
+      viewModel,
+      strings,
+      pauseLabel,
+      longPressLabel,
+      canEnd: canEnd,
+    );
     return ValueListenableBuilder<Duration>(
       valueListenable: viewModel.remaining,
       builder: (context, remaining, child) => Semantics(
@@ -69,18 +77,20 @@ class CubeSemantics extends StatelessWidget {
     viewModel.timer.face?.slot == viewModel.activeFace ? viewModel.timer : null,
     viewModel.isClockAtRest,
     viewModel.canEdit,
+    viewModel.lockedFocus.canEnd,
     viewModel.today.roundsToday,
     viewModel.today.goal,
   );
 
-  /// The four flips, then pause or resume as [pauseLabel] and the
-  /// long-press as [longPressLabel] when each is offered.
+  /// The four flips, then pause or resume as [pauseLabel], the long-press
+  /// as [longPressLabel] and ending a locked session, if each is offered.
   static Map<CustomSemanticsAction, VoidCallback> _actions(
     CubeViewModel viewModel,
     AppLocalizations strings,
     String? pauseLabel,
-    String? longPressLabel,
-  ) => {
+    String? longPressLabel, {
+    required bool canEnd,
+  }) => {
     for (final (direction, label) in [
       (FlipDirection.up, strings.flipUpAction),
       (FlipDirection.down, strings.flipDownAction),
@@ -92,6 +102,9 @@ class CubeSemantics extends StatelessWidget {
       CustomSemanticsAction(label: pauseLabel): viewModel.togglePause,
     if (longPressLabel != null)
       CustomSemanticsAction(label: longPressLabel): viewModel.longPress,
+    if (canEnd)
+      CustomSemanticsAction(label: strings.endFocusAction):
+          viewModel.lockedFocus.endFocus,
   };
 
   /// The Clock face: its name and today's [rounds] against the [goal].
@@ -139,6 +152,6 @@ class CubeSemantics extends StatelessWidget {
 
 /// What [CubeSemantics] speaks and offers: the front face (null for the
 /// Clock face), the timer if it times that face, whether a long-press
-/// would open settings and whether it would open the editor, then today's
-/// rounds and goal.
-typedef _Spoken = (Face?, TimerState?, bool, bool, int, int);
+/// would open settings and whether it would open the editor, whether a
+/// locked session can be ended, then today's rounds and goal.
+typedef _Spoken = (Face?, TimerState?, bool, bool, bool, int, int);
