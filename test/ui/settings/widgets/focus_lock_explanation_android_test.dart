@@ -15,8 +15,14 @@ void main() {
     find.textContaining('marked interrupted'),
   ];
 
-  Future<void> openExplanation(WidgetTester tester) async {
-    await tester.pumpApp(clock: FakeClock(testNow), focusLock: FakeFocusLock());
+  Future<void> openExplanation(
+    WidgetTester tester, {
+    required bool pinsApp,
+  }) async {
+    await tester.pumpApp(
+      clock: FakeClock(testNow),
+      focusLock: FakeFocusLock()..pinsApp = pinsApp,
+    );
     await tester.longPress(find.byType(CubeView));
     await tester.pumpAndSettle();
     final toggle = find.widgetWithText(SwitchListTile, 'Focus lock');
@@ -29,22 +35,23 @@ void main() {
   testWidgets(
     'tells of the prompt, hidden calls, the lock screen and unpinning',
     (tester) async {
-      await openExplanation(tester);
+      await openExplanation(tester, pinsApp: true);
 
       for (final point in points) {
         expect(point, findsOneWidget);
       }
       expect(find.textContaining('may ask you to allow this'), findsNothing);
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
-  testWidgets('says none of it on iOS', (tester) async {
-    await openExplanation(tester);
+  testWidgets('says none of it where other apps are blocked instead', (
+    tester,
+  ) async {
+    await openExplanation(tester, pinsApp: false);
 
     expect(find.textContaining('Other apps are blocked'), findsOneWidget);
     for (final point in points) {
       expect(point, findsNothing);
     }
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
 }

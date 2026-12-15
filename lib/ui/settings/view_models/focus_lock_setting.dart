@@ -36,6 +36,10 @@ class FocusLockSetting extends ChangeNotifier {
     _ => null,
   };
 
+  /// Whether the lock pins the app to the screen, with the limits that has
+  /// ([FocusLockService.pinsApp]).
+  bool get pinsApp => _service.pinsApp;
+
   bool _isSupported = false;
   bool _isOn = false;
   bool _wasRefused = false;

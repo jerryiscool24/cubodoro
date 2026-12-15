@@ -1,9 +1,9 @@
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/announced_text.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/focus_lock_setting.dart';
 import 'package:cubodoro/ui/settings/widgets/allow_list_problem_text.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -28,8 +28,6 @@ class FocusLockExplanation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final setting = context.read<CubeViewModel>().lockedFocus.setting;
-    const gap = SizedBox(height: AppTheme.sheetPadding);
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.focusLock),
@@ -39,31 +37,48 @@ class FocusLockExplanation extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: SafeArea(
+      body: const SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppTheme.sheetPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Points(hasAllowList: setting.allowList != null),
-              gap,
-              Text(
-                _pins
-                    ? strings.focusLockExplainPinPrompt
-                    : strings.focusLockExplainPermission,
-              ),
-              gap,
-              _Refusal(setting),
-              if (setting.allowList case final allowList?)
-                AllowListProblemText(allowList),
-              FilledButton(
-                onPressed: () => _turnOn(context, setting),
-                child: Text(strings.focusLockTurnOn),
-              ),
-            ],
-          ),
+          padding: EdgeInsets.all(AppTheme.sheetPadding),
+          child: _Content(),
         ),
       ),
+    );
+  }
+}
+
+/// The explanation itself, then the button that turns Focus lock on and
+/// what went wrong the last time it was tapped, if anything did.
+class _Content extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final setting = context.read<CubeViewModel>().lockedFocus.setting;
+    const gap = SizedBox(height: AppTheme.sheetPadding);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Points(
+          hasAllowList: setting.allowList != null,
+          pinsApp: setting.pinsApp,
+        ),
+        gap,
+        Text(
+          setting.pinsApp
+              ? strings.focusLockExplainPinPrompt
+              : strings.focusLockExplainPermission,
+        ),
+        gap,
+        _Refusal(setting),
+        if (setting.allowList case final allowList?)
+          AllowListProblemText(allowList),
+        FilledButton(
+          onPressed: () => _turnOn(context, setting),
+          child: Text(strings.focusLockTurnOn),
+        ),
+      ],
     );
   }
 
@@ -75,15 +90,12 @@ class FocusLockExplanation extends StatelessWidget {
   }
 }
 
-/// Whether the lock is Android's app pinning, which hides calls, has a way
-/// out of its own and may lock the phone as it ends.
-bool get _pins => defaultTargetPlatform == TargetPlatform.android;
-
 /// What Focus lock does, what stays open, when it lifts and the ways out.
 class _Points extends StatelessWidget {
-  const new({required this.hasAllowList});
+  const new({required this.hasAllowList, required this.pinsApp});
 
   final bool hasAllowList;
+  final bool pinsApp;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +107,7 @@ class _Points extends StatelessWidget {
           _Point(Icons.call_outlined, strings.focusLockExplainAllowed),
         _Point(Icons.lock_open, strings.focusLockExplainLift),
         _Point(Icons.touch_app_outlined, strings.focusLockExplainEnd),
-        if (_pins) ...[
+        if (pinsApp) ...[
           _Point(
             Icons.phone_disabled_outlined,
             strings.focusLockExplainPinCalls,
@@ -135,13 +147,7 @@ class _Refusal extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: setting,
     builder: (context, _) => setting.wasRefused
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: AppTheme.sheetPadding),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(AppLocalizations.of(context).focusLockRefused),
-            ),
-          )
+        ? AnnouncedText(AppLocalizations.of(context).focusLockRefused)
         : const SizedBox.shrink(),
   );
 }

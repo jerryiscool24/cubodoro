@@ -1,6 +1,6 @@
 import 'package:cubodoro/domain/models/allow_list.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
-import 'package:cubodoro/ui/core/theme.dart';
+import 'package:cubodoro/ui/core/announced_text.dart';
 import 'package:cubodoro/ui/settings/view_models/allow_list_setting.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,11 +26,7 @@ class AllowListProblemText extends StatelessWidget {
           AllowListProblem.pickerFailed => strings.allowedAppsFailed,
           null => null,
         };
-        if (text == null) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: AppTheme.sheetPadding),
-          child: Semantics(liveRegion: true, child: Text(text)),
-        );
+        return text == null ? const SizedBox.shrink() : AnnouncedText(text);
       },
     );
   }
