@@ -2,6 +2,7 @@ import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/focus_lock_setting.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -44,7 +45,11 @@ class FocusLockExplanation extends StatelessWidget {
             children: [
               const _Points(),
               gap,
-              Text(strings.focusLockExplainPermission),
+              Text(
+                _pins
+                    ? strings.focusLockExplainPinPrompt
+                    : strings.focusLockExplainPermission,
+              ),
               gap,
               _Refusal(setting),
               FilledButton(
@@ -66,7 +71,11 @@ class FocusLockExplanation extends StatelessWidget {
   }
 }
 
-/// What Focus lock does, when it lifts and the two ways out.
+/// Whether the lock is Android's app pinning, which hides calls, has a way
+/// out of its own and may lock the phone as it ends.
+bool get _pins => defaultTargetPlatform == TargetPlatform.android;
+
+/// What Focus lock does, when it lifts and the ways out.
 class _Points extends StatelessWidget {
   const new();
 
@@ -78,6 +87,14 @@ class _Points extends StatelessWidget {
         _Point(Icons.block, strings.focusLockExplainBlock),
         _Point(Icons.lock_open, strings.focusLockExplainLift),
         _Point(Icons.touch_app_outlined, strings.focusLockExplainEnd),
+        if (_pins) ...[
+          _Point(
+            Icons.phone_disabled_outlined,
+            strings.focusLockExplainPinCalls,
+          ),
+          _Point(Icons.push_pin_outlined, strings.focusLockExplainPinUnpin),
+          _Point(Icons.phonelink_lock, strings.focusLockExplainPinLockScreen),
+        ],
         _Point(Icons.toggle_off_outlined, strings.focusLockExplainOff),
       ],
     );

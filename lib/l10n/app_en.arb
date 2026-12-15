@@ -204,6 +204,22 @@
   "@focusLockExplainPermission": {
     "description": "Note above the button that turns Focus lock on and asks for the system permission."
   },
+  "focusLockExplainPinPrompt": "Your phone asks you to confirm each time a focus face starts: tap Got it to lock, or No thanks to focus without the lock.",
+  "@focusLockExplainPinPrompt": {
+    "description": "Android only, in place of focusLockExplainPermission. Got it and No thanks are the buttons of Android's own app pinning prompt."
+  },
+  "focusLockExplainPinCalls": "Calls and notifications are hidden while the app is locked. To answer a call, unpin the app first.",
+  "@focusLockExplainPinCalls": {
+    "description": "Point of the Focus lock explanation, Android only: what app pinning hides."
+  },
+  "focusLockExplainPinUnpin": "You can unpin at any time with your phone's own gesture, shown when the lock starts. That session is marked interrupted.",
+  "@focusLockExplainPinUnpin": {
+    "description": "Point of the Focus lock explanation, Android only: the system's way out, and what it does to the session."
+  },
+  "focusLockExplainPinLockScreen": "If your phone has a PIN, it may show its lock screen each time the lock lifts, such as when a break starts.",
+  "@focusLockExplainPinLockScreen": {
+    "description": "Point of the Focus lock explanation, Android only: the phone may lock as the app unpins."
+  },
   "focusLockTurnOn": "Turn on Focus lock",
   "@focusLockTurnOn": {
     "description": "Button of the Focus lock explanation that asks for the permission and turns it on."
