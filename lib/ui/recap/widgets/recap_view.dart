@@ -5,10 +5,11 @@ import 'package:cubodoro/ui/recap/view_models/recap_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// The day recap: tasks done of tasks planned, Pomodoros completed and
-/// focus minutes for today, from [RecapViewModel].
+/// The day recap: tasks done of tasks planned, Pomodoros completed, focus
+/// minutes and Focus lock escapes for today, from [RecapViewModel].
 ///
-/// With nothing planned the tasks figure is left out. A screen reader
+/// With nothing planned the tasks figure is left out, and with no escapes
+/// theirs. A screen reader
 /// reads each figure with its label as one item. Close returns to the
 /// cube.
 class RecapView extends StatelessWidget {
@@ -106,6 +107,12 @@ class _Figures extends StatelessWidget {
           caption: strings.recapMinutesCaption(recap.focusMinutes),
           semanticsLabel: strings.recapMinutesLabel(recap.focusMinutes),
         ),
+        if (recap.escapes > 0)
+          _Figure(
+            value: '${recap.escapes}',
+            caption: strings.recapEscapesCaption(recap.escapes),
+            semanticsLabel: strings.recapEscapesLabel(recap.escapes),
+          ),
       ],
     );
   }

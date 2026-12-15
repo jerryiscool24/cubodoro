@@ -98,6 +98,33 @@ void main() {
     semantics.dispose();
   });
 
+  for (final (escapes, label) in [
+    (1, '1 escape from Focus lock'),
+    (2, '2 escapes from Focus lock'),
+  ]) {
+    testWidgets('shows $escapes of today as escapes', (tester) async {
+      final semantics = tester.ensureSemantics();
+      for (var i = 0; i < escapes; i++) {
+        await logFocus(minutes: 25, outcome: SessionOutcome.interrupted);
+      }
+
+      await openRecap(tester);
+
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('says nothing of escapes on a day with none', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await logFocus(minutes: 25);
+
+    await openRecap(tester);
+
+    expect(find.bySemanticsLabel(RegExp('escape')), findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets('closing the recap returns to the cube', (tester) async {
     final semantics = tester.ensureSemantics();
     await openRecap(tester);

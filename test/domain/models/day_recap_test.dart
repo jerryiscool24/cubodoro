@@ -66,6 +66,24 @@ void main() {
     expect((result.pomodoros, result.focusMinutes), (1, 25));
   });
 
+  test("counts the day's interrupted sessions as escapes, and only those", () {
+    final result = recap(
+      records: [
+        session(morning),
+        session(morning, outcome: SessionOutcome.stopped),
+        session(morning, outcome: SessionOutcome.interrupted),
+        session(morning, outcome: SessionOutcome.interrupted),
+        session(
+          DateTime(2026, 12, 11, 23, 59),
+          outcome: SessionOutcome.interrupted,
+        ),
+      ],
+    );
+
+    expect(result.escapes, 2);
+    expect(result, isNot(result.copyWith(escapes: 0)));
+  });
+
   test('leaves breaks out', () {
     final result = recap(
       records: [

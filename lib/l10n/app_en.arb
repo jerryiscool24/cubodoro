@@ -604,5 +604,19 @@
     "placeholders": {
       "minutes": {"type": "int"}
     }
+  },
+  "recapEscapesCaption": "Focus lock {count, plural, =1{escape} other{escapes}}",
+  "@recapEscapesCaption": {
+    "description": "Caption under the day recap's figure of times the user left a locked focus session today. Shown only above 0.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "recapEscapesLabel": "{count} {count, plural, =1{escape} other{escapes}} from Focus lock",
+  "@recapEscapesLabel": {
+    "description": "What a screen reader says for the day recap's figure of times the user left a locked focus session today.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
   }
 }
