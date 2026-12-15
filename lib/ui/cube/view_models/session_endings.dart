@@ -27,10 +27,11 @@ import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 /// the [TimerController] stops it, completed when it runs to its end, and
 /// interrupted as soon as the user escapes its Focus lock
 /// ([LockedFocus.escaped]). An escaped session may run on, and then ends
-/// like any other except that it is not logged again. A
-/// completed focus session is logged against the plan's current task. A
-/// completed session hops the cube; a completed focus session then rolls
-/// it to the break face [AutoCycle] picks, once the hop is over.
+/// like any other except that it is not logged again and is no round
+/// towards the long break. A completed focus session is logged against the
+/// plan's current task. A completed session hops the cube; a completed
+/// focus session then rolls it to the break face [AutoCycle] picks, once
+/// the hop is over.
 ///
 /// A completed focus session with a current task first asks the
 /// [CheckInViewModel] `Done with [task]?`, once its record is written, and
@@ -119,6 +120,10 @@ class SessionEndings {
     _escapedSince = session.startedAt;
   }
 
+  /// Whether the user escaped [session]'s lock, so it is interrupted
+  /// however it ends.
+  bool _wasEscaped(Session session) => session.startedAt == _escapedSince;
+
   /// Logs that [session] ended with [outcome], unless it was logged when
   /// the user escaped it.
   Future<void> _log(
@@ -127,7 +132,7 @@ class SessionEndings {
     required DateTime endedAt,
     int? taskId,
   }) async {
-    if (session.startedAt == _escapedSince) return;
+    if (_wasEscaped(session)) return;
     await _progress.record(
       SessionRecord.of(
         session,
@@ -141,9 +146,8 @@ class SessionEndings {
   /// Logs the session as completed and hops the cube while the ring bursts
   /// and refills. Either kind checks in on the current task, if any. A
   /// focus session, which so counts as one of today's rounds, then rolls
-  /// the cube
-  /// with auto cycle on to the break face it picks, once the hop is over
-  /// and the check-in answered.
+  /// the cube with auto cycle on to the break face it picks, once the hop
+  /// is over and the check-in answered.
   Future<void> _onFinished(TimerFinished finish) async {
     final session = finish.session;
     final isFocus = finish.face.kind == FaceKind.focus;
@@ -156,7 +160,10 @@ class SessionEndings {
     );
     FaceSlot? breakFace;
     if (isFocus) {
-      breakFace = _autoCycle.breakAfterFocus(_faces.all);
+      breakFace = _autoCycle.breakAfterFocus(
+        _faces.all,
+        isRound: !_wasEscaped(session),
+      );
     }
     final hopping = _turner.hop();
     var finishedPlan = false;

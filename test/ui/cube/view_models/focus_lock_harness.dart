@@ -6,6 +6,7 @@ import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
+import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_record.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
@@ -91,6 +92,21 @@ class FocusLockHarness {
     await start(tester);
     await startFocus(tester);
     await flip(tester, FlipDirection.down);
+  }
+
+  /// Lets the session finish and the cube roll to a break, if it does.
+  Future<void> finishFocus(WidgetTester tester) async {
+    await elapse(tester, const Duration(minutes: 25));
+    await settle(tester);
+    await tester.pumpUntilCubeRests(viewModel);
+    await tester.pumpUntilCubeRests(viewModel);
+  }
+
+  /// Flips until the face in [slot] is in front.
+  Future<void> flipTo(WidgetTester tester, FaceSlot slot) async {
+    for (final direction in viewModel.orientation.flipsToFront(slot)) {
+      await flip(tester, direction);
+    }
   }
 
   /// Flips from the 25-minute focus face to another one in one flip, and

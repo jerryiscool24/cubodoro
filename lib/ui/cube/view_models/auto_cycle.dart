@@ -40,14 +40,18 @@ class AutoCycle extends ChangeNotifier {
     await _settingsRepository.saveAutoCycle(on);
   }
 
-  /// A focus round just finished: while on, counts it and picks the short
+  /// A focus session just ran out: while on, counts it and picks the short
   /// break face among [faces], or the long one after every
   /// [roundsPerLongBreak]th round. The count starts afresh at local
   /// midnight and after a long break.
   ///
+  /// With [isRound] false, as after an interrupted session, it isn't counted
+  /// and gets the short break.
+  ///
   /// Returns null when off or when no face is a break face.
-  FaceSlot? breakAfterFocus(Iterable<Face> faces) {
+  FaceSlot? breakAfterFocus(Iterable<Face> faces, {bool isRound = true}) {
     if (!_isOn) return null;
+    if (!isRound) return _breakFace(faces, longest: false)?.slot;
     _rounds = _rounds.addOne(_clock.now());
     final long = _rounds.count >= roundsPerLongBreak;
     if (long) _rounds = _rounds.copyWith(count: 0);

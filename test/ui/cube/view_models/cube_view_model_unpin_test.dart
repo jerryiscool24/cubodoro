@@ -1,5 +1,6 @@
 import 'package:cubodoro/data/services/focus_lock_service.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
+import 'package:cubodoro/domain/models/face_slot.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,6 +62,20 @@ void main() {
     final records = await app.records(tester);
     expect(records.single.outcome, SessionOutcome.interrupted);
     expect(app.viewModel.today.roundsToday, 0);
+  });
+
+  testFocusLock('a session run out after an escape is no round towards the '
+      'long break', (tester, app) async {
+    await unpin(tester, app);
+    await app.finishFocus(tester);
+    expect(app.viewModel.timer.face?.minutes, 5);
+
+    for (final breakMinutes in [5, 5, 5, 15]) {
+      await app.flipTo(tester, FaceSlot.third);
+      await app.elapse(tester, TimerArming.duration);
+      await app.finishFocus(tester);
+      expect(app.viewModel.timer.face?.minutes, breakMinutes);
+    }
   });
 
   testFocusLock('with another face in front, ends it as interrupted', (
