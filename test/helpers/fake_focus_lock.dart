@@ -103,9 +103,6 @@ final class FakeAllowListFocusLock extends FakeFocusLock
   /// The apps let through the next lock.
   AllowList? allowed;
 
-  /// The apps let through each lock asked for, in order.
-  final allowedInLocks = <AllowList?>[];
-
   @override
   Future<ServiceResult<AllowList?>> pickAllowedApps(AllowList? current) async {
     pickerStarts.add(current);
@@ -120,11 +117,5 @@ final class FakeAllowListFocusLock extends FakeFocusLock
     }
     allowed = list;
     return const ServiceSuccess(null);
-  }
-
-  @override
-  Future<ServiceResult<void>> lock({required DateTime until}) {
-    allowedInLocks.add(allowed);
-    return super.lock(until: until);
   }
 }

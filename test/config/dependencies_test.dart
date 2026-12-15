@@ -4,6 +4,7 @@ import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/focus_lock_service.dart';
+import 'package:cubodoro/data/services/ios_focus_lock.dart';
 import 'package:cubodoro/data/services/noop_focus_lock.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/system_alerts.dart';
@@ -56,8 +57,8 @@ void main() {
   });
 
   for (final platform in TargetPlatform.values) {
-    testWidgets('the composition root has no Focus lock on ${platform.name} '
-        'yet', (tester) async {
+    testWidgets('the composition root provides the Focus lock of '
+        '${platform.name}', (tester) async {
       debugDefaultTargetPlatformOverride = platform;
       late FocusLockService focusLock;
       await tester.pumpWidget(
@@ -73,7 +74,10 @@ void main() {
       );
       debugDefaultTargetPlatformOverride = null;
 
-      expect(focusLock, isA<NoopFocusLock>());
+      expect(focusLock, switch (platform) {
+        TargetPlatform.iOS => isA<IosFocusLock>(),
+        _ => isA<NoopFocusLock>(),
+      });
     });
   }
 
