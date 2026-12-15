@@ -1,6 +1,7 @@
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/focus_lock_service.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_view.dart';
+import 'package:cubodoro/ui/settings/widgets/focus_lock_explanation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +75,31 @@ void main() {
     await openSettings(tester);
     expect(isOn(tester), isTrue);
   });
+
+  for (final still in [true, false]) {
+    testWidgets('the explanation ${still ? 'appears at once' : 'moves in'} '
+        'with Reduce Motion ${still ? 'on' : 'off'}', (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: still);
+      await openSettings(tester);
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+
+      await tester.tap(toggle);
+      await tester.pump();
+      await tester.pump();
+
+      final route = ModalRoute.of(
+        tester.element(find.byType(FocusLockExplanation)),
+      );
+      expect(route?.animation?.value, still ? 1 : lessThan(1));
+      await tester.pumpAndSettle();
+      expect(turnOn, findsOneWidget);
+    });
+  }
 
   testWidgets('closing the explanation asks nothing and leaves it off', (
     tester,

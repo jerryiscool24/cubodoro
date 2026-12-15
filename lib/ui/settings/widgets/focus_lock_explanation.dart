@@ -17,11 +17,21 @@ class FocusLockExplanation extends StatelessWidget {
   /// Creates the explanation.
   const new({super.key});
 
-  /// Opens the explanation over the settings sheet in [context].
+  /// Opens the explanation over the settings sheet in [context]: it moves
+  /// in as the platform's screens do, or appears at once with Reduce Motion
+  /// on.
   static Future<void> show(BuildContext context) {
     context.read<CubeViewModel>().lockedFocus.setting.clearRefusal();
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const FocusLockExplanation()),
+      MediaQuery.disableAnimationsOf(context)
+          ? PageRouteBuilder<void>(
+              transitionDuration: Duration.zero,
+              reverseTransitionDuration: Duration.zero,
+              pageBuilder: (_, _, _) => const FocusLockExplanation(),
+            )
+          : MaterialPageRoute<void>(
+              builder: (_) => const FocusLockExplanation(),
+            ),
     );
   }
 
