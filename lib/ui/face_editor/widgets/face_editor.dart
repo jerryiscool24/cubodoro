@@ -2,6 +2,7 @@ import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_problem.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,11 +125,11 @@ class _EditorActions extends StatelessWidget {
           alignment: MainAxisAlignment.end,
           spacing: AppTheme.editorGap,
           children: [
-            TextButton(
+            SecondaryButton(
               onPressed: () => onDone(null),
               child: Text(strings.editorCancel),
             ),
-            FilledButton(
+            PrimaryButton(
               onPressed: editor.canSave ? () => _save(editor) : null,
               child: Text(strings.editorSave),
             ),

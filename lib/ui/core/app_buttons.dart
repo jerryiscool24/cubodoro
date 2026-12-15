@@ -4,11 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// The main choice on a screen: tomato, dark label, 56 tall at least.
 class PrimaryButton extends StatelessWidget {
   /// A primary button that calls [onPressed] (disabled when null).
-  const PrimaryButton({
-    required this.onPressed,
-    required this.child,
-    super.key,
-  });
+  const new({required this.onPressed, required this.child, super.key});
 
   /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
@@ -27,11 +23,7 @@ class PrimaryButton extends StatelessWidget {
 /// The second choice: outlined, transparent, 48 tall at least.
 class SecondaryButton extends StatelessWidget {
   /// A secondary button that calls [onPressed] (disabled when null).
-  const SecondaryButton({
-    required this.onPressed,
-    required this.child,
-    super.key,
-  });
+  const new({required this.onPressed, required this.child, super.key});
 
   /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
@@ -50,11 +42,7 @@ class SecondaryButton extends StatelessWidget {
 /// A dangerous choice: the secondary's size, filled with the danger tone.
 class DestructiveButton extends StatelessWidget {
   /// A destructive button that calls [onPressed] (disabled when null).
-  const DestructiveButton({
-    required this.onPressed,
-    required this.child,
-    super.key,
-  });
+  const new({required this.onPressed, required this.child, super.key});
 
   /// Called when the button is pressed; null disables it.
   final VoidCallback? onPressed;
@@ -101,12 +89,7 @@ final ButtonStyle secondaryButtonStyle = ButtonStyle(
   shape: WidgetStatePropertyAll(_corners(AppTheme.buttonRadius)),
   backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
   foregroundColor: const WidgetStatePropertyAll(AppTheme.ink),
-  side: const WidgetStatePropertyAll(
-    BorderSide(
-      color: AppTheme.lineStrong,
-      width: AppTheme.secondaryButtonBorderWidth,
-    ),
-  ),
+  side: const WidgetStatePropertyAll(BorderSide(color: AppTheme.lineStrong)),
 );
 
 /// The look of a [DestructiveButton].

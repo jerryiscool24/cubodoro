@@ -88,9 +88,6 @@ abstract final class AppTheme {
   /// The label weight of a primary button.
   static const FontWeight primaryButtonLabelWeight = FontWeight.w600;
 
-  /// The width of a secondary button's outline.
-  static const double secondaryButtonBorderWidth = 1;
-
   /// Perspective entry of the cube's `Matrix4`: how strongly nearer parts of
   /// the cube look bigger.
   static const double cubePerspective = 0.0012;

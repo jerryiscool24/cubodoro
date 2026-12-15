@@ -1,5 +1,6 @@
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/announced_text.dart';
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/focus_lock_setting.dart';
@@ -84,7 +85,7 @@ class _Content extends StatelessWidget {
         _Refusal(setting),
         if (setting.allowList case final allowList?)
           AllowListProblemText(allowList),
-        FilledButton(
+        PrimaryButton(
           onPressed: () => _turnOn(context, setting),
           child: Text(strings.focusLockTurnOn),
         ),

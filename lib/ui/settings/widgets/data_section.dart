@@ -1,4 +1,5 @@
 import 'package:cubodoro/l10n/app_localizations.dart';
+import 'package:cubodoro/ui/core/app_buttons.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,11 +141,11 @@ class DataSection extends StatelessWidget {
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(
+          SecondaryButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(cancel),
           ),
-          TextButton(
+          DestructiveButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(yes),
           ),
