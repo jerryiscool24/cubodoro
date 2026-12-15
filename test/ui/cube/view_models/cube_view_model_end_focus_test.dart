@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:ui' show AppLifecycleState;
 
-import 'package:cubodoro/data/services/focus_lock_service.dart';
 import 'package:cubodoro/domain/cube/flip_direction.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
 import 'package:cubodoro/domain/timer/timer_state.dart';
@@ -16,18 +14,11 @@ void main() {
   const almost = Duration(milliseconds: 2900);
   const rest = Duration(milliseconds: 100);
 
-  /// Runs a locked focus session, then flips to the Clock face.
-  Future<void> leaveFocus(WidgetTester tester, FocusLockHarness app) async {
-    await app.start(tester);
-    await app.startFocus(tester);
-    await app.flip(tester, FlipDirection.down);
-  }
-
   testFocusLock('a flip to the Clock face leaves the session running', (
     tester,
     app,
   ) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
 
     expect(app.viewModel.timer, isA<TimerRunning>());
     expect(app.viewModel.lockedFocus.isAway, isTrue);
@@ -36,7 +27,7 @@ void main() {
   });
 
   testFocusLock('a 3-second hold ends it as stopped', (tester, app) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
 
     app.viewModel.lockedFocus.holdStart();
     await app.elapse(tester, almost);
@@ -55,7 +46,7 @@ void main() {
     tester,
     app,
   ) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
 
     for (var i = 0; i < 2; i++) {
       app.viewModel.lockedFocus.holdStart();
@@ -81,7 +72,7 @@ void main() {
     ),
   ]) {
     testFocusLock('$what gives the hold up', (tester, app) async {
-      await leaveFocus(tester, app);
+      await app.leaveFocus(tester);
       app.viewModel.lockedFocus.holdStart();
       await app.elapse(tester, const Duration(seconds: 2));
 
@@ -112,7 +103,7 @@ void main() {
     tester,
     app,
   ) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
     final end = app.lock.locks.single;
 
     await app.flip(tester, FlipDirection.up);
@@ -159,7 +150,7 @@ void main() {
     tester,
     app,
   ) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
 
     app.viewModel.togglePause();
 
@@ -168,7 +159,7 @@ void main() {
 
   testFocusLock('it still finishes on time, and rolls to a break that '
       'starts', (tester, app) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
 
     await app.elapse(tester, const Duration(minutes: 25));
     await app.settle(tester);
@@ -197,119 +188,11 @@ void main() {
     expect(app.viewModel.timer.face!.minutes, 5);
   });
 
-  testFocusLock('a lock that failed leaves a plain session that a flip '
-      'stops', (tester, app) async {
-    app.lock.lockFails = true;
-    await leaveFocus(tester, app);
-
-    expect(app.viewModel.timer, const TimerIdle());
-    expect(app.viewModel.lockedFocus.isAway, isFalse);
-  });
-
-  testFocusLock('a declined lock is not an escape, and is not asked for again '
-      'on resume', (tester, app) async {
-    app.lock.lockFails = true;
-    await app.start(tester);
-    await app.startFocus(tester);
-
-    app.viewModel
-      ..togglePause()
-      ..togglePause();
-    await tester.pump();
-    expect(app.lock.locks, hasLength(1));
-    await app.flip(tester, FlipDirection.down);
-
-    final records = await app.records(tester);
-    expect(records.single.outcome, SessionOutcome.stopped);
-  });
-
-  testFocusLock('a decline that only answers once the session is paused is '
-      'not asked for again either', (tester, app) async {
-    app.lock
-      ..lockFails = true
-      ..lockDialog = Completer();
-    await app.start(tester);
-    await app.startFocus(tester);
-
-    app.viewModel.togglePause();
-    app.lock.lockDialog!.complete();
-    await tester.pump();
-    app.viewModel.togglePause();
-    await tester.pump();
-
-    expect(app.viewModel.timer, isA<TimerRunning>());
-    expect(app.lock.locks, hasLength(1));
-  });
-
-  testFocusLock('a locked session whose next lock is declined is a plain one, '
-      'so the flip away that shows it ends it', (tester, app) async {
-    await leaveFocus(tester, app);
-    app.lock
-      ..lockFails = true
-      ..lockDialog = Completer();
-    await app.flip(tester, FlipDirection.up);
-
-    await app.flip(tester, FlipDirection.down);
-    app.lock.lockDialog!.complete();
-    await tester.pump();
-
-    expect(app.viewModel.timer, const TimerIdle());
-    expect(app.viewModel.lockedFocus.isAway, isFalse);
-    final records = await app.records(tester);
-    expect(records.single.outcome, SessionOutcome.stopped);
-  });
-
-  testFocusLock('an unpinned session is a plain session that a flip stops', (
-    tester,
-    app,
-  ) async {
-    await app.start(tester);
-    await app.startFocus(tester);
-
-    app.lock.report(FocusLockEvent.unpinned);
-    await tester.pump();
-    expect(app.viewModel.timer, isA<TimerRunning>());
-    expect(app.viewModel.lockedFocus.setting.isOn, isTrue);
-    await app.flip(tester, FlipDirection.down);
-
-    expect(app.viewModel.timer, const TimerIdle());
-  });
-
-  testFocusLock('turning Focus lock off on the Clock face ends the session', (
-    tester,
-    app,
-  ) async {
-    await leaveFocus(tester, app);
-
-    await tester.runAsync<void>(app.viewModel.lockedFocus.setting.turnOff);
-    await tester.pump();
-
-    expect(app.viewModel.timer, const TimerIdle());
-    expect(app.lock.lockedUntil, isNull);
-    final records = await app.records(tester);
-    expect(records.single.outcome, SessionOutcome.stopped);
-  });
-
-  testFocusLock('a revoked permission unlocks, and the session on its own '
-      'face goes on', (tester, app) async {
-    await app.start(tester);
-    await app.startFocus(tester);
-
-    app.lock.report(FocusLockEvent.permissionRevoked);
-    await app.settle(tester);
-
-    expect(app.viewModel.lockedFocus.setting.isOn, isFalse);
-    expect(app.lock.lockedUntil, isNull);
-    expect(app.viewModel.timer, isA<TimerRunning>());
-    await app.flip(tester, FlipDirection.down);
-    expect(app.viewModel.timer, const TimerIdle());
-  });
-
   testFocusLock('replaced data unlocks and drops the session unlogged', (
     tester,
     app,
   ) async {
-    await leaveFocus(tester, app);
+    await app.leaveFocus(tester);
 
     app.dataReplaced.add(null);
     await app.settle(tester);

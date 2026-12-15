@@ -83,6 +83,14 @@ class FocusLockHarness {
     await elapse(tester, TimerArming.duration);
   }
 
+  /// Opens the app, runs a locked focus session, then flips to the Clock
+  /// face.
+  Future<void> leaveFocus(WidgetTester tester) async {
+    await start(tester);
+    await startFocus(tester);
+    await flip(tester, FlipDirection.down);
+  }
+
   /// Every session logged today.
   Future<List<SessionRecord>> records(WidgetTester tester) async {
     await settle(tester);
