@@ -10,6 +10,7 @@ import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
+import 'package:cubodoro/domain/models/allow_list.dart';
 import 'package:cubodoro/domain/models/face.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/face_slot.dart';
@@ -270,6 +271,37 @@ void main() {
         {'key': 'dailyGoal', 'value': '3'},
       ],
     };
+
+    group('leaves the Focus lock allow list out, as only the phone it was '
+        'picked on can read it:', () {
+      const picked = AllowList(selection: 'b64', count: 3);
+
+      test('an export does not hold it', () async {
+        await SettingsRepository(database: database).saveAllowList(picked);
+
+        expect(jsonOf(await repository.exportFile())['settings'], isEmpty);
+      });
+
+      test("an import keeps this phone's, over one in the file", () async {
+        final settings = SettingsRepository(database: other);
+        await settings.saveAllowList(picked);
+        final file = await repository.exportFile();
+        final json = jsonOf(file)
+          ..['settings'] = [
+            {
+              'key': 'focusLockAllowList',
+              'value': '{"selection":"other phone","count":9}',
+            },
+          ];
+
+        await importInto(otherRepository, fileOf(json));
+        expect(await settings.loadAllowList(), picked);
+
+        await settings.saveAllowList(null);
+        await importInto(otherRepository, fileOf(json));
+        expect(await settings.loadAllowList(), isNull);
+      });
+    });
 
     test('replaces all the data that was there', () async {
       await seedFakeYear(database, storage);

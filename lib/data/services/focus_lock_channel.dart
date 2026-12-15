@@ -36,4 +36,23 @@ abstract final class FocusLockChannel {
 
   /// Event: the user took the permission back.
   static const String permissionRevoked = 'permissionRevoked';
+
+  // The allow list (iOS only, #64).
+
+  /// Method with the payload `{selection: String?}`: opens the system's app
+  /// picker on [selection], then answers `{selection: String, count: int}`,
+  /// or null if the user cancelled.
+  static const String pickAllowedApps = 'pickAllowedApps';
+
+  /// Method with the payload `{selection: String?}`: lets the apps in
+  /// [selection] through every later [lock], then answers null. A selection
+  /// that can't be read is an error.
+  static const String allowApps = 'allowApps';
+
+  /// Key of the allow list's payloads: the picked apps as the platform
+  /// encoded them, an opaque string, or null for none.
+  static const String selection = 'selection';
+
+  /// Key of [pickAllowedApps]'s answer: how many apps were picked, an int.
+  static const String count = 'count';
 }
