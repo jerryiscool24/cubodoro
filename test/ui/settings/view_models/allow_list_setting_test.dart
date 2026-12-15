@@ -35,6 +35,12 @@ void main() {
     return setting;
   }
 
+  /// The allow list of [setting], which has one as its lock takes one.
+  AllowListSetting listOf(FocusLockSetting setting) {
+    // Safe: `lock` is an AllowListFocusLock, so the setting made a list.
+    return setting.allowList!;
+  }
+
   test('there is none on a platform that does not let apps through', () async {
     final setting = FocusLockSetting(
       settings: settings,
@@ -50,7 +56,7 @@ void main() {
     final setting = await openOn();
 
     expect(lock.pickerStarts, [null]);
-    expect(setting.allowList!.apps, three);
+    expect(listOf(setting).apps, three);
     expect(lock.allowed, three);
   });
 
@@ -67,7 +73,7 @@ void main() {
 
     final setting = await openOn();
 
-    expect(setting.allowList!.apps!.count, 0);
+    expect(listOf(setting).apps?.count, 0);
   });
 
   test(
@@ -80,7 +86,7 @@ void main() {
 
       expect(setting.isOn, isFalse);
       expect(setting.wasRefused, isFalse);
-      expect(setting.allowList!.problem, isNull);
+      expect(listOf(setting).problem, isNull);
       expect((await open()).isOn, isFalse);
     },
   );
@@ -92,7 +98,7 @@ void main() {
 
     expect(await setting.turnOn(), isFalse);
 
-    expect(setting.allowList!.problem, AllowListProblem.pickerFailed);
+    expect(listOf(setting).problem, AllowListProblem.pickerFailed);
   });
 
   test('turning it on again opens the picker on the list, as a permission '
@@ -104,7 +110,7 @@ void main() {
     expect(await setting.turnOn(), isTrue);
 
     expect(lock.pickerStarts, [null, three]);
-    expect(setting.allowList!.apps, fifty);
+    expect(listOf(setting).apps, fifty);
   });
 
   test('a restart lets the stored apps through before Focus lock reads as '
@@ -121,28 +127,28 @@ void main() {
     await setting.loaded;
 
     expect(allowedWhenOn, three);
-    expect(setting.allowList!.apps, three);
+    expect(listOf(setting).apps, three);
   });
 
   test('changing the list starts from it, and a cancel keeps it', () async {
     final setting = await openOn();
     lock.picks = fifty;
 
-    await setting.allowList!.pick();
+    await listOf(setting).pick();
     expect(lock.pickerStarts.last, three);
     expect(lock.allowed, fifty);
-    expect((await open()).allowList!.apps, fifty);
+    expect(listOf(await open()).apps, fifty);
 
     lock.picks = null;
-    await setting.allowList!.pick();
-    expect(setting.allowList!.apps, fifty);
+    await listOf(setting).pick();
+    expect(listOf(setting).apps, fifty);
     expect(lock.allowed, fifty);
   });
 
   test('more than 50 apps are not taken: it says so, keeps the list and '
       'starts the next pick from them', () async {
     final setting = await openOn();
-    final allowList = setting.allowList!;
+    final allowList = listOf(setting);
     lock.picks = tooMany;
 
     await allowList.pick();
@@ -165,9 +171,9 @@ void main() {
     await pumpEventQueue();
 
     expect(setting.isOn, isFalse);
-    expect(setting.allowList!.apps, isNull);
+    expect(listOf(setting).apps, isNull);
     expect(lock.allowed, isNull);
-    expect((await open()).allowList!.apps, isNull);
+    expect(listOf(await open()).apps, isNull);
   });
 
   test('a permission revoked while Focus lock is off forgets the list '
@@ -178,7 +184,7 @@ void main() {
     lock.report(FocusLockEvent.permissionRevoked);
     await pumpEventQueue();
 
-    expect(setting.allowList!.apps, isNull);
+    expect(listOf(setting).apps, isNull);
   });
 
   test('a stored list this phone cannot read is forgotten and turns Focus '
@@ -189,7 +195,7 @@ void main() {
     final setting = await open();
 
     expect(setting.isOn, isFalse);
-    expect(setting.allowList!.apps, isNull);
+    expect(listOf(setting).apps, isNull);
     lock.listUnreadable = false;
     expect((await open()).isOn, isFalse);
   });
@@ -202,7 +208,7 @@ void main() {
     await setting.reload();
 
     expect(setting.isOn, isFalse);
-    expect(setting.allowList!.apps, isNull);
+    expect(listOf(setting).apps, isNull);
     expect(lock.allowed, isNull);
   });
 }

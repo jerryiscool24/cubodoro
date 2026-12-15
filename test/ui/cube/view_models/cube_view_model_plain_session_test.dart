@@ -39,14 +39,13 @@ void main() {
 
   testFocusLock('a decline that only answers once the session is paused is '
       'not asked for again either', (tester, app) async {
-    app.lock
-      ..lockFails = true
-      ..lockDialog = Completer();
+    app.lock.lockFails = true;
+    final dialog = app.lock.lockDialog = Completer();
     await app.start(tester);
     await app.startFocus(tester);
 
     app.viewModel.togglePause();
-    app.lock.lockDialog!.complete();
+    dialog.complete();
     await tester.pump();
     app.viewModel.togglePause();
     await tester.pump();
@@ -58,13 +57,12 @@ void main() {
   testFocusLock('a locked session whose next lock is declined is a plain one, '
       'so the flip away that shows it ends it', (tester, app) async {
     await app.leaveFocus(tester);
-    app.lock
-      ..lockFails = true
-      ..lockDialog = Completer();
+    app.lock.lockFails = true;
+    final dialog = app.lock.lockDialog = Completer();
     await app.flip(tester, FlipDirection.up);
 
     await app.flip(tester, FlipDirection.down);
-    app.lock.lockDialog!.complete();
+    dialog.complete();
     await tester.pump();
 
     expect(app.viewModel.timer, const TimerIdle());

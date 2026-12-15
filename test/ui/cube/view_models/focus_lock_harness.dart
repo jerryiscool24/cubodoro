@@ -128,6 +128,7 @@ class FocusLockHarness {
   /// Every session logged today.
   Future<List<SessionRecord>> records(WidgetTester tester) async {
     await settle(tester);
+    // Null only if the callback throws, which fails the test anyway.
     return (await tester.runAsync(() => _sessions.recordsRead(clock.now())))!;
   }
 }

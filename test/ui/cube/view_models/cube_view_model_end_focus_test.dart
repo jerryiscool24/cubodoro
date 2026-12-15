@@ -167,7 +167,7 @@ void main() {
     await tester.pumpUntilCubeRests(app.viewModel);
 
     expect(app.viewModel.timer, isA<TimerArming>());
-    expect(app.viewModel.timer.face!.minutes, 5);
+    expect(app.viewModel.timer.face?.minutes, 5);
     final records = await app.records(tester);
     expect(records.single.outcome, SessionOutcome.completed);
   });
@@ -177,7 +177,7 @@ void main() {
     await app.start(tester);
     await app.startFocus(tester);
     await app.flip(tester, FlipDirection.left);
-    expect(app.viewModel.faceIn(app.viewModel.activeFace)!.minutes, 5);
+    expect(app.viewModel.faceIn(app.viewModel.activeFace)?.minutes, 5);
 
     await app.elapse(tester, const Duration(minutes: 25));
     await app.settle(tester);
@@ -185,7 +185,7 @@ void main() {
     await tester.pump();
 
     expect(app.viewModel.timer, isA<TimerArming>());
-    expect(app.viewModel.timer.face!.minutes, 5);
+    expect(app.viewModel.timer.face?.minutes, 5);
   });
 
   testFocusLock('replaced data unlocks and drops the session unlogged', (

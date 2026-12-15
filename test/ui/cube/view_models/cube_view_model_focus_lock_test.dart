@@ -111,12 +111,12 @@ void main() {
 
   testFocusLock('a confirmation answered after leaving the session does not '
       'leave it locked', (tester, app) async {
-    app.lock.lockDialog = Completer();
+    final dialog = app.lock.lockDialog = Completer();
     await app.start(tester);
     await app.startFocus(tester);
     await app.flip(tester, FlipDirection.down);
 
-    app.lock.lockDialog!.complete();
+    dialog.complete();
     await tester.pump();
 
     expect(app.lock.lockedUntil, isNull);

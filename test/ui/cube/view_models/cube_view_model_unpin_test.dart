@@ -58,7 +58,7 @@ void main() {
     await tester.pumpUntilCubeRests(app.viewModel);
     await tester.pumpUntilCubeRests(app.viewModel);
 
-    expect(app.viewModel.timer.face!.minutes, 5);
+    expect(app.viewModel.timer.face?.minutes, 5);
     final records = await app.records(tester);
     expect(records.single.outcome, SessionOutcome.interrupted);
     expect(app.viewModel.today.roundsToday, 0);
