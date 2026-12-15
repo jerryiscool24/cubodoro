@@ -53,6 +53,7 @@ void main() {
 
   final notLocked = find.text("This session isn't locked");
   final stillOn = find.text('Your focus session is still on');
+  final paused = find.text('Your focus session is paused');
 
   testWidgets('nothing about ending shows on the session itself', (
     tester,
@@ -60,6 +61,7 @@ void main() {
     await startFocus(tester);
 
     expect(stillOn, findsNothing);
+    expect(paused, findsNothing);
     expect(notLocked, findsNothing);
   });
 
@@ -92,7 +94,7 @@ void main() {
   ) async {
     await leaveFocus(tester);
 
-    expect(stillOn, findsOneWidget);
+    expect(paused, findsOneWidget);
     expect(
       find.text('Hold the cube for 3 seconds to end it, or flip back.'),
       findsOneWidget,
@@ -101,11 +103,14 @@ void main() {
     expect(find.text('Recap'), findsNothing);
   });
 
-  testWidgets('another face points to the Clock face', (tester) async {
+  testWidgets('a break face says it is paused and points to the Clock face', (
+    tester,
+  ) async {
     await startFocus(tester);
     await swipe(tester, const Offset(-120, 0));
 
-    expect(stillOn, findsOneWidget);
+    expect(stillOn, findsNothing);
+    expect(paused, findsOneWidget);
     expect(
       find.text('Flip back to it, or to the Clock face to end it.'),
       findsOneWidget,
@@ -131,7 +136,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(timer(tester), const TimerIdle());
-    expect(stillOn, findsNothing);
+    expect(paused, findsNothing);
     expect(find.text('Plan'), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
   });
@@ -149,8 +154,8 @@ void main() {
     await finger.up();
     await elapse(tester, const Duration(seconds: 2));
 
-    expect(timer(tester), isA<TimerRunning>());
-    expect(stillOn, findsOneWidget);
+    expect(timer(tester), isA<TimerPaused>());
+    expect(paused, findsOneWidget);
     expect(find.text('Auto cycle'), findsNothing);
   });
 

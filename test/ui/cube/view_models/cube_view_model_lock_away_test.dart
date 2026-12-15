@@ -56,7 +56,7 @@ void main() {
       expect(app.lock.locks, [focusEnd]);
       await app.flip(tester, FlipDirection.down);
 
-      expect(app.viewModel.timer, isA<TimerRunning>());
+      expect(app.viewModel.timer, isA<TimerPaused>());
       expect(app.viewModel.lockedFocus.isAway, isTrue);
     });
 

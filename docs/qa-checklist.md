@@ -150,6 +150,8 @@ to keep runs short._
 - [ ] A blocked app shows the dark Cubodoro shield: orange cube, "Focusing until" with the right
       time in the phone's 12 or 24-hour format, and **OK**, which closes the app
 - [ ] The shield lifts on a break face, the Clock face, a pause, an early end and a finish
+- [ ] On a break face or the Clock face the countdown waits; flipping back goes on with the same
+      time left, and the shield shows the new end time
 - [ ] App killed: the shield lifts by itself at the session's end, also with a 5-minute session
 - [ ] Phone locked or off across the end: the shield is gone soon after it is used again (note
       the delay), and always once Cubodoro is opened
@@ -196,6 +198,8 @@ Have a second phone ready to call this one. Edit a focus face to 5 minutes to ke
 - [ ] The lock lifts at the session's end, on a break face, on the Clock face and on pause
 - [ ] Phone with a PIN: note below whether it shows its lock screen as the lock lifts; after
       unlocking, the break is running with the right time left
+- [ ] On a break face or the Clock face the countdown waits; flipping back asks to pin again and
+      goes on with the same time left
 - [ ] The 3-second hold ends the session; a shorter one does not
 - [ ] After a decline "This session isn't locked" shows within about 10 seconds, and TalkBack reads
       it out; it does not show after unpinning, or once the prompt is accepted

@@ -27,10 +27,12 @@ import 'package:flutter/foundation.dart';
 /// It comes back as the session's own face lands again or it resumes.
 ///
 /// **The session.** Once the block has taken hold, flipping away no longer
-/// stops the session: it runs on with another face in front ([isAway]),
+/// stops the session: it goes on with another face in front ([isAway]),
 /// and a 3-second hold on the Clock face ends it ([holdStart],
-/// [endFocus]). A session whose lock failed, was left with the system's
-/// unpin gesture ([escaped]) or was turned off is a plain one again: a
+/// [endFocus]). It counts down only while other apps are blocked, so a
+/// landing that lifts the block pauses it until its own face lands again.
+/// A session whose lock failed, was left with the system's unpin gesture
+/// ([escaped]) or was turned off is a plain one again: a
 /// flip stops it, and if it is away already it ends as that flip would
 /// have ended it. It is not locked again unless the user turns Focus lock
 /// back on. While a lock asked for again is not confirmed yet, a flip stops
@@ -83,9 +85,9 @@ class LockedFocus extends ChangeNotifier {
   /// Whether it became one because its lock failed.
   bool _lockFailed = false;
 
-  /// Whether the Clock face or a break face landed since the session's own
-  /// face last did.
-  bool _lifted = false;
+  /// Whether the Clock face or a break face paused the session as it landed,
+  /// so the session's own face resumes it. Not for a pause of the user's.
+  bool _pausedAway = false;
 
   /// Whether the app is not in front.
   bool _inBackground = false;
@@ -158,13 +160,21 @@ class LockedFocus extends ChangeNotifier {
 
   /// The face in [slot] landed. Returns whether a locked session goes on
   /// regardless, so the landing must neither stop it nor arm the face.
+  ///
+  /// The Clock face or a break face pauses it, which lifts the block; its
+  /// own face resumes it. Another focus face changes nothing.
   bool landOn(FaceSlot slot) {
     final session = _held;
     if (session == null) return false;
     if (slot == session.face.slot) {
-      _lifted = false;
-    } else if (_faces.faceIn(slot)?.kind != FaceKind.focus) {
-      _lifted = true;
+      if (_pausedAway) _timer.togglePause();
+      _pausedAway = false;
+    } else if (_faces.faceIn(slot)?.kind != FaceKind.focus &&
+        !session.isPaused) {
+      _pausedAway = true;
+      _timer.togglePause();
+      // It ran out just as the face landed.
+      if (_session == null) return false;
     }
     _follow();
     notifyListeners();
@@ -181,7 +191,7 @@ class LockedFocus extends ChangeNotifier {
   }
 
   void _onTimerChanged() {
-    if (_session == null) _lifted = false;
+    if (_session == null) _pausedAway = false;
     if (_held == null) _hold.cancel();
     _follow();
   }
@@ -218,7 +228,6 @@ class LockedFocus extends ChangeNotifier {
   Session? get _wanted => switch (_startedSession) {
     final session?
         when setting.isOn &&
-            !_lifted &&
             session.startedAt != _plainSince &&
             session.face.kind == FaceKind.focus =>
       session,

@@ -188,7 +188,7 @@
   "@focusLockExplainBlock": {
     "description": "First point of the Focus lock explanation: what it does."
   },
-  "focusLockExplainLift": "The block lifts when you pause, when a break face or the Clock face lands, and when the session's time is up.",
+  "focusLockExplainLift": "The block lifts when the session's time is up. It also lifts when you pause, or flip to a break face or the Clock face, and the countdown waits until you come back.",
   "@focusLockExplainLift": {
     "description": "Second point of the Focus lock explanation: when other apps come back."
   },
@@ -256,15 +256,19 @@
   },
   "focusStillOn": "Your focus session is still on",
   "@focusStillOn": {
-    "description": "Heading of the card shown when the user flips away from a locked focus session, which goes on."
+    "description": "Heading of the card shown when the user flips from a locked focus session to another focus face: the session goes on counting down."
+  },
+  "focusPausedAway": "Your focus session is paused",
+  "@focusPausedAway": {
+    "description": "Heading of the card in place of focusStillOn when the session is paused, as it is while the Clock face or a break face is in front."
   },
   "focusHoldToEnd": "Hold the cube for 3 seconds to end it, or flip back.",
   "@focusHoldToEnd": {
-    "description": "Under focusStillOn on the Clock face: how to end the locked focus session early."
+    "description": "Under focusPausedAway on the Clock face: how to end the locked focus session early."
   },
   "focusFlipToEnd": "Flip back to it, or to the Clock face to end it.",
   "@focusFlipToEnd": {
-    "description": "Under focusStillOn on any other face: where to end the locked focus session early."
+    "description": "Under focusStillOn or focusPausedAway on any other face: where to end the locked focus session early."
   },
   "focusNotLocked": "This session isn't locked",
   "@focusNotLocked": {

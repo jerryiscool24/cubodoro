@@ -118,8 +118,9 @@ class TimerController extends ChangeNotifier {
   }
 
   /// Pauses a running session, or resumes a paused one with the time it
-  /// had left. Does nothing otherwise.
+  /// had left. Does nothing otherwise; one that just ran out finishes.
   void togglePause() {
+    _sync();
     final now = _clock.now();
     switch (_state) {
       case TimerRunning(:final session):

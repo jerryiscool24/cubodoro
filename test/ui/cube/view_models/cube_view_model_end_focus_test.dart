@@ -9,29 +9,30 @@ import '../../../helpers/helpers.dart';
 import 'focus_lock_harness.dart';
 
 /// Ending a locked focus session early (#62): a flip away no longer stops
-/// it; a 3-second hold on the Clock face does.
+/// it, only pauses it as the block lifts (`cube_view_model_lock_pause_test`);
+/// a 3-second hold on the Clock face does.
 void main() {
   const almost = Duration(milliseconds: 2900);
   const rest = Duration(milliseconds: 100);
 
-  testFocusLock('a flip to the Clock face leaves the session running', (
-    tester,
-    app,
-  ) async {
-    await app.leaveFocus(tester);
+  testFocusLock(
+    'a flip to the Clock face leaves the session on, to be ended there',
+    (tester, app) async {
+      await app.leaveFocus(tester);
 
-    expect(app.viewModel.timer, isA<TimerRunning>());
-    expect(app.viewModel.lockedFocus.isAway, isTrue);
-    expect(app.viewModel.lockedFocus.canEnd, isTrue);
-    expect(await app.records(tester), isEmpty);
-  });
+      expect(app.viewModel.timer, isA<TimerPaused>());
+      expect(app.viewModel.lockedFocus.isAway, isTrue);
+      expect(app.viewModel.lockedFocus.canEnd, isTrue);
+      expect(await app.records(tester), isEmpty);
+    },
+  );
 
   testFocusLock('a 3-second hold ends it as stopped', (tester, app) async {
     await app.leaveFocus(tester);
 
     app.viewModel.lockedFocus.holdStart();
     await app.elapse(tester, almost);
-    expect(app.viewModel.timer, isA<TimerRunning>());
+    expect(app.viewModel.timer, isA<TimerPaused>());
     expect(app.viewModel.lockedFocus.holdProgress.value, closeTo(0.967, 0.001));
     await app.elapse(tester, rest);
 
@@ -55,7 +56,7 @@ void main() {
       await app.elapse(tester, const Duration(seconds: 1));
     }
 
-    expect(app.viewModel.timer, isA<TimerRunning>());
+    expect(app.viewModel.timer, isA<TimerPaused>());
     expect(app.viewModel.lockedFocus.holdProgress.value, 0);
   });
 
@@ -80,7 +81,7 @@ void main() {
       await app.elapse(tester, const Duration(seconds: 2));
 
       expect(app.viewModel.lockedFocus.holdProgress.value, 0);
-      expect(app.viewModel.timer, isA<TimerRunning>());
+      expect(app.viewModel.timer, isA<TimerPaused>());
       app.viewModel.dragCancel();
       await tester.pumpUntilCubeRests(app.viewModel);
     });
@@ -114,22 +115,6 @@ void main() {
     expect(await app.records(tester), isEmpty);
   });
 
-  testFocusLock('a break face neither stops it nor starts a break', (
-    tester,
-    app,
-  ) async {
-    await app.start(tester);
-    await app.startFocus(tester);
-    final focus = app.viewModel.timer;
-
-    await app.flip(tester, FlipDirection.left);
-    await app.elapse(tester, const Duration(seconds: 5));
-
-    expect(app.viewModel.timer, focus);
-    expect(app.viewModel.lockedFocus.isAway, isTrue);
-    expect(app.viewModel.lockedFocus.canEnd, isFalse);
-  });
-
   testFocusLock('a paused locked session still takes a hold to end', (
     tester,
     app,
@@ -146,7 +131,7 @@ void main() {
     expect(app.viewModel.timer, const TimerIdle());
   });
 
-  testFocusLock('a tap on the Clock face does not pause it', (
+  testFocusLock('a tap on the Clock face does not resume it', (
     tester,
     app,
   ) async {
@@ -154,38 +139,21 @@ void main() {
 
     app.viewModel.togglePause();
 
-    expect(app.viewModel.timer, isA<TimerRunning>());
+    expect(app.viewModel.timer, isA<TimerPaused>());
   });
 
-  testFocusLock('it still finishes on time, and rolls to a break that '
-      'starts', (tester, app) async {
-    await app.leaveFocus(tester);
+  testFocusLock('behind another focus face it still finishes on time, and '
+      'rolls to a break that starts', (tester, app) async {
+    await app.start(tester);
+    await app.startFocus(tester);
+    await app.flipToAnotherFocusFace(tester);
 
-    await app.elapse(tester, const Duration(minutes: 25));
-    await app.settle(tester);
-    await tester.pumpUntilCubeRests(app.viewModel);
-    await tester.pumpUntilCubeRests(app.viewModel);
+    await app.finishFocus(tester);
 
     expect(app.viewModel.timer, isA<TimerArming>());
     expect(app.viewModel.timer.face?.minutes, 5);
     final records = await app.records(tester);
     expect(records.single.outcome, SessionOutcome.completed);
-  });
-
-  testFocusLock('finishing with the break face already in front starts that '
-      'break', (tester, app) async {
-    await app.start(tester);
-    await app.startFocus(tester);
-    await app.flip(tester, FlipDirection.left);
-    expect(app.viewModel.faceIn(app.viewModel.activeFace)?.minutes, 5);
-
-    await app.elapse(tester, const Duration(minutes: 25));
-    await app.settle(tester);
-    await tester.pumpUntilCubeRests(app.viewModel);
-    await tester.pump();
-
-    expect(app.viewModel.timer, isA<TimerArming>());
-    expect(app.viewModel.timer.face?.minutes, 5);
   });
 
   testFocusLock('replaced data unlocks and drops the session unlogged', (

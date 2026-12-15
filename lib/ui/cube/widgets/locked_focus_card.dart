@@ -1,3 +1,4 @@
+import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
@@ -46,8 +47,8 @@ class _NotLocked extends StatelessWidget {
   }
 }
 
-/// That the session is still on behind the face in front, and how to end
-/// it.
+/// That the session is still on behind the face in front, or paused by it,
+/// and how to end it.
 class _Away extends StatelessWidget {
   const new();
 
@@ -57,12 +58,15 @@ class _Away extends StatelessWidget {
     final isOnClock = context.select<CubeViewModel, bool>(
       (viewModel) => viewModel.faceIn(viewModel.activeFace) == null,
     );
+    final isPaused = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.timer is TimerPaused,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         IgnorePointer(
           child: _Message(
-            strings.focusStillOn,
+            isPaused ? strings.focusPausedAway : strings.focusStillOn,
             isOnClock ? strings.focusHoldToEnd : strings.focusFlipToEnd,
           ),
         ),
