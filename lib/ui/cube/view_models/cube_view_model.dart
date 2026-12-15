@@ -101,10 +101,8 @@ class CubeViewModel extends ChangeNotifier {
   LockedFocus get lockedFocus => _parts.lockedFocus;
 
   /// A landing stops any session and arms the face, unless a locked session
-  /// goes on ([LockedFocus.landOn]).
-  void _onLand(FaceSlot slot) {
-    if (!lockedFocus.landOn(slot)) _parts.timer.arm(faceIn(slot));
-  }
+  /// goes on ([LockedFocus.landed]).
+  void _onLand(FaceSlot _) => lockedFocus.landed();
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _parts.turner.orientation;
