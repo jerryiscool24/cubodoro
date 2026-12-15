@@ -41,6 +41,8 @@ MockSharedPreferencesAsync emptyPrefs() {
   when(() => prefs.getString(any())).thenAnswer((_) async => null);
   when(() => prefs.getBool(any())).thenAnswer((_) async => null);
   when(() => prefs.getInt(any())).thenAnswer((_) async => null);
+  when(() => prefs.clear(allowList: any(named: 'allowList')))
+      .thenAnswer((_) async {});
   return prefs;
 }
 

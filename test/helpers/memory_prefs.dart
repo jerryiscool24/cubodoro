@@ -4,7 +4,8 @@ import 'mocks.dart';
 
 /// Preferences that keep string, bool and int values in memory, so a test
 /// can write, then read back what was written (as across an app restart, by
-/// building a second repository over the same preferences).
+/// building a second repository over the same preferences), and forget it
+/// on `clear`.
 ///
 /// Starts empty, as on a fresh install, unless given [initial] values.
 MockSharedPreferencesAsync memoryPrefs([Map<String, Object>? initial]) {
@@ -32,5 +33,14 @@ MockSharedPreferencesAsync memoryPrefs([Map<String, Object>? initial]) {
     final [key as String, value as int] = invocation.positionalArguments;
     store[key] = value;
   });
+  when(() => prefs.clear(allowList: any(named: 'allowList')))
+      .thenAnswer((invocation) async {
+        final allowList = invocation.namedArguments[#allowList] as Set<String>?;
+        if (allowList == null) {
+          store.clear();
+        } else {
+          store.removeWhere((key, _) => allowList.contains(key));
+        }
+      });
   return prefs;
 }

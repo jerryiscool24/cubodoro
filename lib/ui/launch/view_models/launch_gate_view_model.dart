@@ -12,13 +12,20 @@ import 'package:flutter/foundation.dart';
 /// day never shows it again, even if the app was closed on it.
 class LaunchGateViewModel extends ChangeNotifier {
   /// Starts deciding at once from [_shownToday], leaving out the daily
-  /// quote if it is turned off in [_settings].
-  new({required this._shownToday, required this._settings}) {
+  /// quote if it is turned off in [_settings], and decides again from the
+  /// start each time [dataDeleted] fires, as on a fresh install.
+  new({
+    required this._shownToday,
+    required this._settings,
+    Stream<void>? dataDeleted,
+  }) {
+    _restarting = dataDeleted?.listen((_) => _restart());
     unawaited(_decide());
   }
 
   final ShownTodayRepository _shownToday;
   final SettingsRepository _settings;
+  StreamSubscription<void>? _restarting;
 
   List<DailyScreen> _due = const [];
   bool _decided = false;
@@ -39,6 +46,14 @@ class LaunchGateViewModel extends ChangeNotifier {
     _due = _due.sublist(1);
     _opened();
     notifyListeners();
+  }
+
+  /// Hides every screen while deciding again which are due.
+  void _restart() {
+    _due = const [];
+    _decided = false;
+    notifyListeners();
+    unawaited(_decide());
   }
 
   Future<void> _decide() async {
@@ -65,6 +80,7 @@ class LaunchGateViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_restarting?.cancel());
     super.dispose();
   }
 }

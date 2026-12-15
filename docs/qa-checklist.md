@@ -10,6 +10,8 @@ its feature exists.
 
 - [ ] Integration tests pass on iOS and Android (`flutter test integration_test -d <device-id>`;
   see "Integration tests" in CONTRIBUTING.md)
+- [ ] The `integration-offline` CI job passed on the release commit (the whole day on an
+  emulator with networking off)
 
 ## Release record
 
@@ -144,3 +146,30 @@ swipe up or down (or the rotor's Actions); TalkBack lists them under Actions in 
 | --- | --- | --- | --- |
 | iPhone / VoiceOver: | | | |
 | Android / TalkBack: | | | |
+
+## Offline
+
+_Checks added in P2-M3 (Recap and history), ticket #60. CI proves the day on an emulator; these
+prove it on real phones. Turn on airplane mode and turn Wi-Fi off (check that Control Centre or
+Quick Settings shows both off) before step 1, and keep them off to the end._
+
+1. Uninstall the app, install the release build while online, then go offline.
+2. Launch: the daily quote shows, then Today's intention. Plan two tasks.
+3. Run a focus session to the end, answer the check-in **Done**, and let the break run out.
+4. Finish the second task the same way: the recap opens on its own.
+5. Close the app from the app switcher, relaunch, and open **Recap** on the Clock face.
+6. In Settings, choose **Export** and save the file on the phone.
+
+- [ ] No screen shows an error, a spinner that never ends, or a missing font or image
+- [ ] The text is in Space Grotesk and Inter, as online (the fonts are bundled)
+- [ ] The recap shows 2 of 2 tasks done, 2 Pomodoros and 50 focus minutes, before and after
+      the relaunch
+- [ ] The session-end chime and vibration still play
+- [ ] Export writes the backup file with no network
+- [ ] iOS: Settings > Cellular lists the app's data use as zero (or the app is absent)
+- [ ] Android: Settings > Apps > Cubodoro > Mobile data & Wi-Fi shows no data used
+
+| Device | All checks pass | Notes | Signed off by |
+| --- | --- | --- | --- |
+| iPhone: | | | |
+| Android: | | | |

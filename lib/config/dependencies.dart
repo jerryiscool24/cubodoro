@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
+import 'package:cubodoro/data/repositories/data_wipe_repository.dart';
 import 'package:cubodoro/data/repositories/faces_repository.dart';
 import 'package:cubodoro/data/repositories/plan_repository.dart';
 import 'package:cubodoro/data/repositories/quote_repository.dart';
@@ -22,9 +25,12 @@ import 'package:cubodoro/ui/face_editor/view_models/face_editor_view_model.dart'
 import 'package:cubodoro/ui/intention/view_models/intention_view_model.dart';
 import 'package:cubodoro/ui/launch/view_models/launch_gate_view_model.dart';
 import 'package:cubodoro/ui/quote/view_models/quote_view_model.dart';
+import 'package:cubodoro/ui/recap/view_models/recap_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/backup_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/daily_quote_setting.dart';
+
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,9 +119,17 @@ List<SingleChildWidget> buildProviders({
       ),
       dispose: (_, backups) => backups.dispose(),
     ),
+    Provider<DataWipeRepository>(
+      create: (context) => DataWipeRepository(
+        database: context.read<DatabaseService>(),
+        prefs: context.read<SharedPreferencesAsync>(),
+      ),
+      dispose: (_, wipes) => wipes.dispose(),
+    ),
     Provider<BackupViewModel>(
       create: (context) => BackupViewModel(
         backupRepository: context.read<BackupRepository>(),
+        dataWipeRepository: context.read<DataWipeRepository>(),
         fileShare: context.read<FileShareService>(),
       ),
     ),
@@ -152,16 +166,29 @@ List<SingleChildWidget> buildProviders({
         return () => QuoteViewModel(quotes: quotes, fileShare: fileShare);
       },
     ),
+    Provider<CreateRecap>(
+      create: (context) {
+        final plans = context.read<PlanRepository>();
+        final sessions = context.read<SessionRepository>();
+        final clock = context.read<Clock>();
+        return () => RecapViewModel(
+          planRepository: plans,
+          sessionRepository: sessions,
+          clock: clock,
+        );
+      },
+    ),
     ChangeNotifierProvider<DailyQuoteSetting>(
       create: (context) => DailyQuoteSetting(
         settings: context.read<SettingsRepository>(),
-        dataReplaced: context.read<BackupRepository>().restored,
+        dataReplaced: _dataReplaced(context),
       ),
     ),
     ChangeNotifierProvider<LaunchGateViewModel>(
       create: (context) => LaunchGateViewModel(
         shownToday: context.read<ShownTodayRepository>(),
         settings: context.read<SettingsRepository>(),
+        dataDeleted: context.read<DataWipeRepository>().deleted,
       ),
     ),
     ChangeNotifierProvider<CubeViewModel>(
@@ -176,8 +203,29 @@ List<SingleChildWidget> buildProviders({
         planRepository: context.read<PlanRepository>(),
         taskRepository: context.read<TaskRepository>(),
         planChanged: context.read<TaskRepository>().changed,
-        dataReplaced: context.read<BackupRepository>().restored,
+        dataReplaced: _dataReplaced(context),
       ),
     ),
   ];
+}
+
+/// Fires each time all the app's data was replaced: after an import
+/// ([BackupRepository.replaced]) or a delete
+/// ([DataWipeRepository.deleted]), so whatever shows it loads it again.
+Stream<void> _dataReplaced(BuildContext context) {
+  final sources = [
+    context.read<BackupRepository>().replaced,
+    context.read<DataWipeRepository>().deleted,
+  ];
+  final subscriptions = <StreamSubscription<void>>[];
+  late final StreamController<void> replaced;
+  replaced = StreamController<void>(
+    onListen: () => subscriptions.addAll([
+      for (final source in sources) source.listen(replaced.add),
+    ]),
+    onCancel: () => Future.wait([
+      for (final subscription in subscriptions) subscription.cancel(),
+    ]),
+  );
+  return replaced.stream;
 }

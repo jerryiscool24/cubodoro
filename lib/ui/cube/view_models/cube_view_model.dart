@@ -20,6 +20,7 @@ import 'package:cubodoro/ui/check_in/view_models/check_in_view_model.dart';
 import 'package:cubodoro/ui/cube/cube_motion.dart';
 import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
+import 'package:cubodoro/ui/cube/view_models/cube_long_press.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_turner.dart';
 import 'package:cubodoro/ui/cube/view_models/daily_progress.dart';
 import 'package:cubodoro/ui/cube/view_models/session_endings.dart';
@@ -47,8 +48,10 @@ import 'package:flutter/foundation.dart';
 ///   the cube to ([autoCycle]), once the finish's hop is over;
 /// - a [CheckInViewModel] ([checkIn]) holds the question a finished
 ///   session asks about the current task;
+/// - a [CubeLongPress] decides what a long-press means ([longPress]);
 /// - [SessionEndings] logs each session that ends, then hops, checks in
-///   and rolls.
+///   and rolls, and asks for the recap ([recapRequested]) once the plan's
+///   last task is done.
 class CubeViewModel extends ChangeNotifier {
   /// Creates the view model and starts loading the faces and settings,
   /// loading them again each time [dataReplaced] fires (after an import).
@@ -102,6 +105,7 @@ class CubeViewModel extends ChangeNotifier {
       checkIn: _checkIn,
       tasks: taskRepository,
     );
+    _longPress = CubeLongPress(turner: _turner, faces: _faces, timer: _timer);
     _faces.addListener(notifyListeners);
     _timer.addListener(notifyListeners);
     _progress.addListener(notifyListeners);
@@ -117,7 +121,7 @@ class CubeViewModel extends ChangeNotifier {
   final CheckInViewModel _checkIn;
   late final SessionEndings _endings;
   late final StreamSubscription<void>? _reloading;
-  final _settingsRequested = StreamController<void>.broadcast();
+  late final CubeLongPress _longPress;
 
   /// Which way the cube currently rests.
   CubeOrientation get orientation => _turner.orientation;
@@ -179,9 +183,6 @@ class CubeViewModel extends ChangeNotifier {
   /// finish is over. Changes every frame of a finish.
   ValueListenable<double> get finishProgress => _turner.finishProgress;
 
-  /// Whether the cube is at rest with no finger on it and no editor open.
-  bool get _idle => _turner.isIdle && editing == null;
-
   /// A finger touched down on a cube of edge [cubeSize] logical px. Ignored,
   /// along with the rest of that drag, while the cube is snapping.
   ///
@@ -207,7 +208,7 @@ class CubeViewModel extends ChangeNotifier {
   /// Snaps the cube a quarter-turn in [direction] and lands on the new face,
   /// as a released swipe would. Ignored while the cube is snapping.
   void flip(FlipDirection direction) {
-    if (!_idle) return;
+    if (!_longPress.isAtRest) return;
     _timer.cancelArm();
     unawaited(_turner.flip(direction));
   }
@@ -234,33 +235,21 @@ class CubeViewModel extends ChangeNotifier {
   /// The duration face whose editor is open, or null when none is.
   FaceSlot? get editing => _faces.editing;
 
-  /// Whether a long-press would open the active face's editor: it is a
-  /// duration face, the cube is at rest, and no session is running or
-  /// paused on it.
-  bool get canEdit =>
-      _idle &&
-      faceIn(activeFace) != null &&
-      _timer.state is! TimerRunning &&
-      _timer.state is! TimerPaused;
+  /// Whether a long-press would open the active face's editor
+  /// ([CubeLongPress.canEdit]).
+  bool get canEdit => _longPress.canEdit;
 
   /// Whether the Clock face is in front and the cube is at rest, so no
   /// session runs: a long-press asks for the settings sheet, and the Plan
-  /// button shows.
-  bool get canOpenSettings => _idle && activeFace == FaceSlot.clock;
+  /// and Recap buttons show.
+  bool get isClockAtRest => _longPress.isClockAtRest;
 
   /// Fires each time a long-press asks for the settings sheet.
-  Stream<void> get settingsRequested => _settingsRequested.stream;
+  Stream<void> get settingsRequested => _longPress.settingsRequested;
 
-  /// The cube was long-pressed: on the Clock face asks for the settings
-  /// sheet ([canOpenSettings]); on a duration face opens its editor
-  /// ([canEdit], [CubeFaces.startEditing]). Does nothing otherwise.
-  void longPress() {
-    if (canOpenSettings) {
-      _settingsRequested.add(null);
-    } else if (canEdit) {
-      _faces.startEditing(activeFace);
-    }
-  }
+  /// The cube was long-pressed: asks for the settings sheet or opens the
+  /// active face's editor ([CubeLongPress.longPress]).
+  void longPress() => _longPress.longPress();
 
   /// The editor closed, with the face it [saved] or null if cancelled
   /// ([CubeFaces.finishEditing]): the cube shows the saved face.
@@ -282,6 +271,11 @@ class CubeViewModel extends ChangeNotifier {
   /// the break until answered; a break asks `Back to [task]?`.
   CheckInViewModel get checkIn => _checkIn;
 
+  /// Fires when the day's recap should open on its own: the check-in
+  /// marked the plan's last open task done and the cube has rolled to the
+  /// break ([SessionEndings.planFinished]).
+  Stream<void> get recapRequested => _endings.planFinished;
+
   @override
   void dispose() {
     _endings.dispose();
@@ -292,7 +286,7 @@ class CubeViewModel extends ChangeNotifier {
     _progress.dispose();
     _autoCycle.dispose();
     _checkIn.dispose();
-    unawaited(_settingsRequested.close());
+    _longPress.dispose();
     super.dispose();
   }
 }

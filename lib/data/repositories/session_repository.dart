@@ -1,4 +1,5 @@
 import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/repositories/session_log_result.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/domain/models/face_kind.dart';
 import 'package:cubodoro/domain/models/session_outcome.dart';
@@ -26,7 +27,7 @@ class SessionRepository {
   /// one record must never break the cube.
   Future<void> record(SessionRecord record) async {
     try {
-      await _database.addSessionRecord(record);
+      await _database.sessions.add(record);
     } on Object catch (error) {
       debugPrint('SessionRepository: could not record $record ($error)');
     }
@@ -34,9 +35,17 @@ class SessionRepository {
 
   /// Every record that ended on [day]'s local calendar date, in the order
   /// they ended.
-  Future<List<SessionRecord>> recordsOn(DateTime day) {
+  ///
+  /// Never throws: a storage failure is logged and comes back as
+  /// [SessionLogUnreadable].
+  Future<SessionLogResult> recordsOn(DateTime day) async {
     final (:from, :to) = _dayBounds(day);
-    return _database.sessionRecordsEnded(from: from, to: to);
+    try {
+      return SessionLogRead(await _database.sessions.ended(from: from, to: to));
+    } on Object catch (error) {
+      debugPrint('SessionRepository: could not read $day ($error)');
+      return SessionLogUnreadable(error);
+    }
   }
 
   /// The focus rounds completed today, by the [Clock].
@@ -45,7 +54,7 @@ class SessionRepository {
   Future<int> completedFocusRoundsToday() async {
     try {
       final (:from, :to) = _dayBounds(_clock.now());
-      return await _database.countSessionRecords(
+      return await _database.sessions.count(
         kind: FaceKind.focus,
         outcome: SessionOutcome.completed,
         from: from,

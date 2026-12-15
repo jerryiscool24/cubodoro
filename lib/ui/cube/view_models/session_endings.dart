@@ -35,6 +35,10 @@ import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 /// current. A completed break with a current task asks `Back to [task]?`,
 /// with no roll to hold; Switch task moves the next open task first in the
 /// order, wrapping to the first.
+///
+/// Done on the plan's last open task finishes the plan: [planFinished]
+/// fires once the cube has rolled to the break (or, with no roll, once the
+/// hop is over), unless a new session started meanwhile.
 class SessionEndings {
   /// Starts following [_timer].
   new({
@@ -60,6 +64,11 @@ class SessionEndings {
   final CheckInViewModel _checkIn;
   final TaskRepository? _tasks;
   late final StreamSubscription<Session> _stoppedLogging;
+  final _planFinished = StreamController<void>.broadcast();
+
+  /// Fires each time the check-in marks the plan's last open task done,
+  /// once the cube has settled after the finish.
+  Stream<void> get planFinished => _planFinished.stream;
 
   /// The last finished session seen, so each is acted on once.
   TimerFinished? _lastFinish;
@@ -122,6 +131,7 @@ class SessionEndings {
       breakFace = _autoCycle.breakAfterFocus(_faces.all);
     }
     final hopping = _turner.hop();
+    var finishedPlan = false;
     if (task == null) {
       unawaited(recording);
     } else {
@@ -129,25 +139,31 @@ class SessionEndings {
       await recording;
       if (_disposed || _newSessionStarted) return;
       if (isFocus) {
-        await _checkInAfterFocus(task, endedAt: session.endsAt);
+        finishedPlan = await _checkInAfterFocus(task, endedAt: session.endsAt);
       } else {
         await _checkInAfterBreak(task, endedAt: session.endsAt);
       }
     }
     await hopping;
-    if (_disposed || breakFace == null || _timer.state != finish) return;
-    await _turner.rollTo(breakFace);
+    if (_disposed || _timer.state != finish) return;
+    if (breakFace != null) await _turner.rollTo(breakFace);
+    if (finishedPlan && !_disposed) _planFinished.add(null);
   }
 
   /// Asks `Done with [task]?` of a focus session that ended at [endedAt];
-  /// Done marks [task] done.
-  Future<void> _checkInAfterFocus(
+  /// Done marks [task] done. True when that was the plan's last open task.
+  Future<bool> _checkInAfterFocus(
     Task task, {
     required DateTime endedAt,
   }) async {
-    if (await _movesOn(CheckInKind.afterFocus, task, endedAt: endedAt)) {
-      await _tasks?.saveTask(task.copyWith(status: TaskStatus.done));
+    if (!await _movesOn(CheckInKind.afterFocus, task, endedAt: endedAt)) {
+      return false;
     }
+    final finishesPlan = _progress.progress.plan.isLastOpen(task);
+    final tasks = _tasks;
+    if (tasks == null) return false;
+    final saved = await tasks.saveTask(task.copyWith(status: TaskStatus.done));
+    return finishesPlan && saved is TaskSaved;
   }
 
   /// Asks `Back to [task]?` of a break that ended at [endedAt]; Switch
@@ -184,5 +200,6 @@ class SessionEndings {
     _disposed = true;
     _timer.removeListener(_onTimerChanged);
     unawaited(_stoppedLogging.cancel());
+    unawaited(_planFinished.close());
   }
 }

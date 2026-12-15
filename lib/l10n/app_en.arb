@@ -236,6 +236,46 @@
   "@settingsImportFailed": {
     "description": "Message shown when the file picker failed to open or the picked file could not be read."
   },
+  "settingsDeleteAll": "Delete all data",
+  "@settingsDeleteAll": {
+    "description": "Settings button that deletes all the app's data and preferences, returning the app to a fresh install."
+  },
+  "settingsDeleteAllDetail": "Start again as on a new install",
+  "@settingsDeleteAllDetail": {
+    "description": "Explanation under the Delete all data button in settings."
+  },
+  "deleteAllFirstTitle": "Delete all data?",
+  "@deleteAllFirstTitle": {
+    "description": "Title of the first of two dialogs asking before all the app's data is deleted."
+  },
+  "deleteAllFirstBody": "Cubodoro will start again as if it had just been installed.",
+  "@deleteAllFirstBody": {
+    "description": "Body of the first of two dialogs asking before all the app's data is deleted."
+  },
+  "deleteAllCancel": "Cancel",
+  "@deleteAllCancel": {
+    "description": "Dialog button that keeps all the data and deletes nothing."
+  },
+  "deleteAllContinue": "Continue",
+  "@deleteAllContinue": {
+    "description": "Button of the first delete dialog that goes on to the second, final question."
+  },
+  "deleteAllSecondTitle": "Delete everything?",
+  "@deleteAllSecondTitle": {
+    "description": "Title of the second, final dialog asking before all the app's data is deleted."
+  },
+  "deleteAllSecondBody": "Your tasks, plans, session history, faces and settings will be gone for good. To keep a copy, cancel and use Export first.",
+  "@deleteAllSecondBody": {
+    "description": "Body of the second delete dialog: names what will be lost and suggests exporting first."
+  },
+  "deleteAllConfirm": "Delete",
+  "@deleteAllConfirm": {
+    "description": "Button of the second delete dialog that deletes all the app's data."
+  },
+  "settingsDeleteAllFailed": "Couldn't delete your data",
+  "@settingsDeleteAllFailed": {
+    "description": "Message shown when deleting all the data failed."
+  },
   "settingsDataOnDevice": "Deleting the app deletes your data",
   "@settingsDataOnDevice": {
     "description": "Note in the settings Data section: data lives only on this device, so the user should export before deleting the app."
@@ -444,5 +484,69 @@
   "checkInSwitchTask": "Switch task",
   "@checkInSwitchTask": {
     "description": "Check-in button after a break: makes the next open task of the plan current, wrapping to the first."
+  },
+  "recapButton": "Recap",
+  "@recapButton": {
+    "description": "Button on the Clock face that opens today's recap."
+  },
+  "recapButtonLabel": "Today's recap",
+  "@recapButtonLabel": {
+    "description": "Screen-reader label of the Recap button on the Clock face."
+  },
+  "recapTitle": "Today",
+  "@recapTitle": {
+    "description": "Heading of the day recap screen, which shows what the user got done today."
+  },
+  "recapClose": "Close",
+  "@recapClose": {
+    "description": "Tooltip and screen-reader label of the button that closes the day recap and returns to the cube."
+  },
+  "recapTasksFigure": "{done} of {planned}",
+  "@recapTasksFigure": {
+    "description": "The day recap's tasks figure, drawn large: tasks done of tasks planned today.",
+    "placeholders": {
+      "done": {"type": "int"},
+      "planned": {"type": "int"}
+    }
+  },
+  "recapTasksCaption": "tasks done",
+  "@recapTasksCaption": {
+    "description": "Caption under the day recap's tasks figure."
+  },
+  "recapTasksLabel": "{done} of {planned} {planned, plural, =1{task} other{tasks}} done",
+  "@recapTasksLabel": {
+    "description": "What a screen reader says for the day recap's tasks figure.",
+    "placeholders": {
+      "done": {"type": "int"},
+      "planned": {"type": "int"}
+    }
+  },
+  "recapPomodorosCaption": "{count, plural, =1{Pomodoro} other{Pomodoros}}",
+  "@recapPomodorosCaption": {
+    "description": "Caption under the day recap's figure of focus sessions completed today.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "recapPomodorosLabel": "{count} {count, plural, =1{Pomodoro} other{Pomodoros}} completed",
+  "@recapPomodorosLabel": {
+    "description": "What a screen reader says for the day recap's figure of focus sessions completed today.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "recapMinutesCaption": "focus {minutes, plural, =1{minute} other{minutes}}",
+  "@recapMinutesCaption": {
+    "description": "Caption under the day recap's figure of minutes focused today.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "recapMinutesLabel": "{minutes} focus {minutes, plural, =1{minute} other{minutes}}",
+  "@recapMinutesLabel": {
+    "description": "What a screen reader says for the day recap's figure of minutes focused today.",
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
   }
 }

@@ -150,7 +150,7 @@ void main() {
       final records = await SessionRepository(
         database: app.database,
         clock: FakeClock(testNow),
-      ).recordsOn(testNow);
+      ).recordsRead(testNow);
       expect(records, hasLength(3));
       for (final record in records) {
         expect(record.outcome, SessionOutcome.completed);

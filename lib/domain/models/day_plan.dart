@@ -28,6 +28,12 @@ final class DayPlan {
   /// Whether the plan already holds as many tasks as it can.
   bool get isFull => tasks.length >= Task.maxOrder;
 
+  /// Whether no task but [task] is still open, so marking [task] done
+  /// finishes the plan.
+  bool isLastOpen(Task task) => !tasks.any(
+    (other) => other.id != task.id && other.status == TaskStatus.open,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is DayPlan &&

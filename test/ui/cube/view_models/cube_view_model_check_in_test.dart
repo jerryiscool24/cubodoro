@@ -239,7 +239,7 @@ void main() {
     final [record] = await SessionRepository(
       database: deviceDatabase(prefs),
       clock: clock,
-    ).recordsOn(testNow);
+    ).recordsRead(testNow);
     expect(record.taskId, viewModel.checkIn.pending?.task.id);
   });
 
@@ -427,7 +427,7 @@ void main() {
       final records = await SessionRepository(
         database: deviceDatabase(prefs),
         clock: clock,
-      ).recordsOn(testNow);
+      ).recordsRead(testNow);
       final focus = records.lastWhere((record) => record.taskId != null);
       expect(focus.taskId, viewModel.checkIn.pending?.task.id);
       expect(viewModel.checkIn.pending?.task.title, 'Write report');

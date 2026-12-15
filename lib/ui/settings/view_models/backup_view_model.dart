@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:cubodoro/data/repositories/backup_repository.dart';
+import 'package:cubodoro/data/repositories/data_wipe_repository.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -30,14 +31,31 @@ enum ImportOutcome {
   importFailed,
 }
 
+/// How a [BackupViewModel.deleteAll] ended.
+enum DeleteOutcome {
+  /// All the app's data is gone, as on a fresh install.
+  deleted,
+
+  /// The user chose to keep their data; nothing changed.
+  cancelled,
+
+  /// The data could not be deleted.
+  failed,
+}
+
 /// The settings sheet's Data section: exports all the app's data through
-/// the share sheet and imports it from a file the user picks.
+/// the share sheet, imports it from a file the user picks, and deletes it.
 class BackupViewModel {
-  /// Creates the view model over the [_backupRepository] and the
-  /// [_fileShare] service.
-  const new({required this._backupRepository, required this._fileShare});
+  /// Creates the view model over the [_backupRepository], the
+  /// [_dataWipeRepository] and the [_fileShare] service.
+  const new({
+    required this._backupRepository,
+    required this._dataWipeRepository,
+    required this._fileShare,
+  });
 
   final BackupRepository _backupRepository;
+  final DataWipeRepository _dataWipeRepository;
   final FileShareService _fileShare;
 
   /// Writes every table to a dated backup file and offers it to the share
@@ -88,5 +106,17 @@ class BackupViewModel {
           RestoreResult.failed => ImportOutcome.importFailed,
         };
     }
+  }
+
+  /// Deletes all the app's data, as on a fresh install, once [confirm]
+  /// completes with true. Never throws.
+  Future<DeleteOutcome> deleteAll({
+    required Future<bool> Function() confirm,
+  }) async {
+    if (!await confirm()) return DeleteOutcome.cancelled;
+    return switch (await _dataWipeRepository.deleteAll()) {
+      AllDataDeleted() => DeleteOutcome.deleted,
+      DeleteAllFailed() => DeleteOutcome.failed,
+    };
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cubodoro/data/repositories/plan_repository.dart';
+import 'package:cubodoro/data/repositories/session_log_result.dart';
 import 'package:cubodoro/data/repositories/session_repository.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/clock.dart';
@@ -126,16 +127,13 @@ class DailyProgress extends ChangeNotifier {
         DayPlan.empty(localDateKey(now));
   }
 
-  /// Today's session log; an unreadable database reads as empty rather
-  /// than failing the cube.
-  Future<List<SessionRecord>> _recordsToday() async {
-    try {
-      return await _sessionRepository.recordsOn(_clock.now());
-    } on Object catch (error) {
-      debugPrint('DailyProgress: reading no sessions ($error)');
-      return const [];
-    }
-  }
+  /// Today's session log; an unreadable one reads as empty rather than
+  /// failing the cube.
+  Future<List<SessionRecord>> _recordsToday() async =>
+      switch (await _sessionRepository.recordsOn(_clock.now())) {
+        SessionLogRead(:final records) => records,
+        SessionLogUnreadable() => const [],
+      };
 
   @override
   void dispose() {

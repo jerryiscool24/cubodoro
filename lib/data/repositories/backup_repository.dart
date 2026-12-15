@@ -6,8 +6,8 @@ import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
 import 'package:flutter/foundation.dart';
 
-/// The single source of truth for backups: all the app's data as one JSON
-/// file.
+/// The single source of truth for backups of all the app's data as one
+/// JSON file: exporting them and restoring them.
 ///
 /// The file is one JSON object: `app` (always `cubodoro`), the
 /// `schemaVersion` of the database that wrote it, then one array of rows
@@ -23,7 +23,7 @@ class BackupRepository {
 
   final DatabaseService _database;
   final Clock _clock;
-  final _restored = StreamController<void>.broadcast();
+  final _replaced = StreamController<void>.broadcast();
 
   /// Every row of every table, as a backup file named after today's local
   /// date: `cubodoro-backup-YYYY-MM-DD.json`.
@@ -79,7 +79,7 @@ class BackupRepository {
   /// missing or wrongly typed field, a value out of range) is
   /// [RestoreResult.damaged], and a database that fails is
   /// [RestoreResult.failed]. Either way nothing changes. After a restore,
-  /// [restored] fires.
+  /// [replaced] fires.
   Future<RestoreResult> restore(Backup backup) async {
     try {
       await _database.replaceTables(
@@ -93,16 +93,16 @@ class BackupRepository {
       debugPrint('BackupRepository: restore failed ($error)');
       return RestoreResult.failed;
     }
-    _restored.add(null);
+    _replaced.add(null);
     return RestoreResult.restored;
   }
 
   /// Fires after each [restore] that replaced the app's data, so whatever
   /// shows it can load it again.
-  Stream<void> get restored => _restored.stream;
+  Stream<void> get replaced => _replaced.stream;
 
-  /// Stops [restored].
-  Future<void> dispose() => _restored.close();
+  /// Stops [replaced].
+  Future<void> dispose() => _replaced.close();
 }
 
 /// What a file picked for import holds ([BackupRepository.check]).

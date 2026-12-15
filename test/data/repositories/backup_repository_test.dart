@@ -291,7 +291,7 @@ void main() {
 
     test('tells whoever shows the data that it was replaced', () async {
       final restores = <void>[];
-      repository.restored.listen(restores.add);
+      repository.replaced.listen(restores.add);
 
       await importInto(repository, fileOf(walkBackup()));
       await pumpEventQueue();
@@ -313,7 +313,7 @@ void main() {
       () async {
         final check = repository.check(fileOf(walkBackup()));
         final restores = <void>[];
-        repository.restored.listen(restores.add);
+        repository.replaced.listen(restores.add);
         await database.close();
 
         expect(await repository.restore(check as Backup), RestoreResult.failed);
@@ -450,7 +450,7 @@ void main() {
           await seedFakeYear(database, storage);
           final before = jsonOf(await repository.exportFile());
           final restores = <void>[];
-          repository.restored.listen(restores.add);
+          repository.replaced.listen(restores.add);
 
           final check = repository.check(fileOf(backup()));
 
