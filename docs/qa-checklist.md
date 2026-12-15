@@ -111,6 +111,57 @@ permission prompts appear. Tip: edit nothing; use the 5-minute face to keep runs
 - [ ] Android 12+: allowing exact alarms after the first start makes the running session exact on return
 - [ ] Restarting the phone mid-session leaves no notification for that session
 
+## Focus lock on iPhone
+
+_Checks added in P2-M4 (Focus lock), ticket #64; run for #65. They need a signed build on a real
+iPhone (iOS 16+) with a passcode and the Family Controls entitlement: no shield has been seen on
+a simulator. Have a second phone ready to call and text this one. Edit a focus face to 5 minutes
+to keep runs short._
+
+1. Settings > **Focus lock**: read the explanation, tap **Turn on Focus lock** and confirm with
+   Face ID or Touch ID. The app picker opens: pick one whole category and tap **Done**.
+2. Start the 5-minute focus face and open a blocked app, Phone, Messages and an app of the
+   picked category. Have the second phone call and text this one.
+3. Settings > **Allowed apps**: add Phone and Messages, then repeat step 2.
+4. Flip to a break face, back, to the Clock face, back; pause and resume; then hold the Clock
+   face for 3 seconds. Open a blocked app after each.
+5. Start the 5-minute face, swipe the app away (kill it) and use other apps past its end.
+6. Repeat step 5, leaving the phone locked past the end; then with the phone switched off across
+   the end; then relaunch Cubodoro before the end instead.
+7. Kill a 5-minute session, relaunch, and start a 25-minute one: use the phone past the first
+   session's end.
+8. Start a session across midnight and kill the app.
+9. With Focus lock on, turn Cubodoro off in the phone's Screen Time settings: once while the app
+   is in the background, once while it is killed, and once during a session.
+
+- [ ] Nothing is asked before **Turn on Focus lock**; refusing, or cancelling the picker, leaves
+      Focus lock off
+- [ ] Phone and Messages **without** being picked: note below whether each opens (the app does
+      not promise it, as iOS gives it no way to)
+- [ ] Phone and Messages open once picked
+- [ ] An incoming call can be answered while other apps are blocked, picked or not
+- [ ] The emergency call screen can be reached from the lock screen during a session
+- [ ] Every app of a category picked whole stays open, and **Allowed apps** counts them
+- [ ] Picking more than 50 apps (or **All Apps & Categories**) says so and changes nothing; the
+      next pick starts from them
+- [ ] A blocked app shows the dark Cubodoro shield: orange cube, "Focusing until" with the right
+      time in the phone's 12 or 24-hour format, and **OK**, which closes the app
+- [ ] The shield lifts on a break face, the Clock face, a pause, an early end and a finish
+- [ ] App killed: the shield lifts by itself at the session's end, also with a 5-minute session
+- [ ] Phone locked or off across the end: the shield is gone soon after it is used again (note
+      the delay), and always once Cubodoro is opened
+- [ ] The first session's end does not lift the shield of the second (step 7)
+- [ ] Revoked access turns Focus lock off and empties **Allowed apps**: on return to the app, or
+      at the latest as the next session tries to lock
+- [ ] Turning Focus lock on again after a revoke asks again and the picker starts empty
+- [ ] Export holds no `focusLockAllowList`; Import keeps this phone's allowed apps; Delete all
+      data clears them
+- [ ] iOS 15, if a device is at hand: the app installs and runs, and Settings has no Focus lock
+
+| Device / iOS | Phone unpicked | Messages unpicked | Call answered | All checks pass | Signed off by |
+| --- | --- | --- | --- | --- | --- |
+| iPhone: | | | | | |
+
 ## Reduce Motion
 
 _Checks added as animations land (M1 onwards)._
