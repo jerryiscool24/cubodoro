@@ -7,7 +7,7 @@ import org.junit.Test
 /**
  * The Focus lock channel contract: the Kotlin names against the Dart file
  * that declares them (`lib/data/services/focus_lock_channel.dart`).
- * is sent under those names is tested in [FocusLockCallsTest].
+ * What is sent under those names is tested in [FocusLockCallsTest].
  */
 class FocusLockContractTest {
     @Test
