@@ -1,6 +1,6 @@
 # Focus lock rules module: design
 
-Status: waiting for approval. Size: a small change.
+Status: approved 2026-12-15. Size: a small change.
 
 ## Intent
 
@@ -122,7 +122,7 @@ calls `SessionLock.follow(toLock)` and notifies. It also follows `toLock` on tim
 changes, as now. If `pause` finds that the session just ran out, it lands the front face instead;
 only the timer can know that. It still owns `canEnd` and the finger's hold.
 
-`landOn` returns nothing now: landing the front face is an effect, so `CubeViewModel` passes every
+`landOn` becomes `landed()` and returns nothing: landing the front face is an effect, so `CubeViewModel` passes every
 landing on and no longer arms faces itself. The members widgets use are unchanged.
 
 **`SessionEndings`** drops `_escapedSince` and asks `LockedFocus.wasEscaped(session)`. On `escaped`
