@@ -18,7 +18,10 @@ import 'package:flutter/foundation.dart';
 /// Focus lock at work on the cube (#62). Owned by `CubeViewModel`.
 ///
 /// **The block.** With the [FocusLockSetting] on, other apps are blocked
-/// until the session's end while a focus session runs. The block lifts as
+/// until the session's end while a focus session runs. A focus face left
+/// arming as the app leaves the front starts its session there, so other
+/// apps are blocked at once; pinning ([FocusLockService.pinsApp]) has to
+/// wait for the user's return. The block lifts as
 /// the Clock face or a break face lands, and when the session pauses, ends
 /// or the setting goes off. It comes back as the session's own face lands
 /// again or it resumes.
@@ -81,6 +84,9 @@ class LockedFocus extends ChangeNotifier {
 
   /// Whether a lock may be in place.
   bool _engaged = false;
+
+  /// Whether the app is not in front.
+  bool _inBackground = false;
 
   /// Counts the calls to the platform, so an answer to an old one is told
   /// from the latest.
@@ -154,9 +160,13 @@ class LockedFocus extends ChangeNotifier {
   }
 
   /// The app moved to lifecycle [state]: leaving the front gives a hold
-  /// up; coming back tries a failed unlock again.
-  void appLifecycleChanged(AppLifecycleState state) =>
-      state == AppLifecycleState.resumed ? _follow() : holdCancel();
+  /// up, and locks for a face still arming if it can; coming back tries a
+  /// failed unlock again. Call it once the [TimerController] knows.
+  void appLifecycleChanged(AppLifecycleState state) {
+    _inBackground = state != AppLifecycleState.resumed;
+    if (_inBackground) holdCancel();
+    _follow();
+  }
 
   void _onTimerChanged() {
     if (_session == null) _lifted = false;
@@ -174,23 +184,33 @@ class LockedFocus extends ChangeNotifier {
     }
     _wasOn = isOn;
     _follow();
-    if (!isOn) _release();
+    if (!isOn) _release(_session);
   }
 
   void _onEvent(FocusLockEvent event) {
     if (event != FocusLockEvent.unpinned) return;
     if (_held case final session?) _escaped.add(session);
-    _release();
+    _release(_session);
   }
 
-  /// When the lock should end, or null when nothing should be locked.
-  DateTime? get _wanted => switch (_timer.state) {
-    TimerRunning(:final session)
+  /// The session running, or about to with the app not in front, where
+  /// nothing here hears of its start.
+  Session? get _startedSession => switch (_timer.state) {
+    TimerRunning(:final session) => session,
+    final TimerArming arming when _inBackground && !_service.pinsApp =>
+      arming.start(),
+    _ => null,
+  };
+
+  /// The session to lock until the end of, or null when nothing should be
+  /// locked.
+  Session? get _wanted => switch (_startedSession) {
+    final session?
         when setting.isOn &&
             !_lifted &&
             session.startedAt != _plainSince &&
             session.face.kind == FaceKind.focus =>
-      session.endsAt,
+      session,
     _ => null,
   };
 
@@ -199,13 +219,13 @@ class LockedFocus extends ChangeNotifier {
     final wanted = _wanted;
     if (wanted == null) {
       if (_engaged) unawaited(_unlock());
-    } else if (wanted != _until) {
+    } else if (wanted.endsAt != _until) {
       unawaited(_lock(wanted));
     }
   }
 
-  Future<void> _lock(DateTime until) async {
-    final session = _session;
+  Future<void> _lock(Session session) async {
+    final until = session.endsAt;
     final call = ++_calls;
     _engaged = true;
     _until = until;
@@ -218,12 +238,12 @@ class LockedFocus extends ChangeNotifier {
       // hold, as while the user was asked to confirm it.
       if (_disposed || _wanted == null) await _unlock();
       // A declined lock may fail only now that it is lifted.
-      final isSame = session?.startedAt == _session?.startedAt;
-      if (!_disposed && !result.isSuccess && isSame) _release();
+      final isSame = session.startedAt == _session?.startedAt;
+      if (!_disposed && !result.isSuccess && isSame) _release(session);
       return;
     }
-    if (!result.isSuccess) return _release();
-    _heldSince = session?.startedAt;
+    if (!result.isSuccess) return _release(session);
+    _heldSince = session.startedAt;
     notifyListeners();
   }
 
@@ -234,14 +254,13 @@ class LockedFocus extends ChangeNotifier {
     if (call == _calls && result.isSuccess) _engaged = false;
   }
 
-  /// Makes the session a plain one, which is not locked and a flip stops.
-  /// If another face is in front already, that face lands now as it would
-  /// have.
-  void _release() {
+  /// Makes [session] a plain one, which is not locked and a flip stops. If
+  /// it is under way with another face in front already, that face lands
+  /// now as it would have.
+  void _release(Session? session) {
     _heldSince = null;
-    final session = _session;
     _plainSince = session?.startedAt;
-    if (session != null && session.face.slot != _activeFace) {
+    if (_session case final session? when session.face.slot != _activeFace) {
       _timer.arm(_faces.faceIn(_activeFace));
     }
     _follow();

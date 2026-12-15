@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 final class IosFocusLock extends ChannelFocusLock
     implements AllowListFocusLock {
   /// Creates the service over the Focus lock channel.
-  new();
+  new() : super(pinsApp: false);
 
   static const _methods = MethodChannel(FocusLockChannel.methods);
 

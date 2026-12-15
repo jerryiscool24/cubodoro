@@ -27,7 +27,7 @@ void main() {
 
   setUp(() {
     calls = [];
-    service = ChannelFocusLock();
+    service = ChannelFocusLock(pinsApp: true);
   });
   tearDown(() {
     messenger

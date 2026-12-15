@@ -21,6 +21,14 @@ abstract interface class FocusLockService {
   /// here is called on a device that can't.
   Future<bool> isSupported();
 
+  /// Whether the lock pins the app to the screen (Android) rather than
+  /// blocking other apps (iOS).
+  ///
+  /// Pinning can only start with the app in front, and the user confirms it
+  /// each time. It hides calls and notifications, has a way out of its own
+  /// ([FocusLockEvent.unpinned]) and may lock the phone as it ends.
+  bool get pinsApp;
+
   /// Asks the user for the permission locking needs; the value is whether
   /// they gave it. True at once where none is needed or it was given
   /// before.

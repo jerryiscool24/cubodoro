@@ -10,7 +10,10 @@ import 'package:flutter/services.dart';
 /// Android and iOS share. A platform that needs more extends it.
 class ChannelFocusLock implements FocusLockService {
   /// Creates the service; the platform registers its side of the channel.
-  new();
+  new({required this.pinsApp});
+
+  @override
+  final bool pinsApp;
 
   static const _methods = MethodChannel(FocusLockChannel.methods);
   static const _events = EventChannel(FocusLockChannel.events);

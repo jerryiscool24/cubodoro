@@ -80,6 +80,7 @@ void main() {
         TargetPlatform.iOS => isA<IosFocusLock>(),
         _ => isA<NoopFocusLock>(),
       });
+      expect(focusLock.pinsApp, platform == TargetPlatform.android);
     });
   }
 

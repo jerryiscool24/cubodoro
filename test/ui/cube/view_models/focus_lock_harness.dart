@@ -22,6 +22,9 @@ class FocusLockHarness {
   /// The platform's lock.
   final lock = FakeFocusLock();
 
+  /// The device's notifications.
+  final notifications = FakeNotifications();
+
   /// The preferences that key the device's database.
   final MockSharedPreferencesAsync prefs = memoryPrefs();
 
@@ -47,7 +50,7 @@ class FocusLockHarness {
         facesRepository: FacesRepository(database: deviceDatabase(prefs)),
         haptics: FakeHaptics(),
         clock: clock,
-        notifications: FakeNotifications(),
+        notifications: notifications,
         alerts: FakeAlerts(),
         settingsRepository: settings,
         sessionRepository: _sessions,

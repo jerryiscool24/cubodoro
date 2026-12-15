@@ -15,6 +15,9 @@ base class FakeFocusLock implements FocusLockService {
   /// Whether the device can lock.
   bool supported;
 
+  @override
+  bool pinsApp = false;
+
   /// Whether the user gives the permission.
   bool grants;
 

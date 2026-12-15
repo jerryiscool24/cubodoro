@@ -14,7 +14,7 @@ FocusLockService platformFocusLock() => switch (defaultTargetPlatform) {
 
 /// Android pins the app to the screen (#63): `AndroidFocusLock`, in the
 /// Kotlin `focuslock` package, answers the channel.
-FocusLockService _android() => ChannelFocusLock();
+FocusLockService _android() => ChannelFocusLock(pinsApp: true);
 
 /// iOS shields other apps with Screen Time (#64).
 FocusLockService _iOS() => IosFocusLock();

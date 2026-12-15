@@ -11,6 +11,9 @@ final class NoopFocusLock implements FocusLockService {
   Future<bool> isSupported() async => false;
 
   @override
+  bool get pinsApp => false;
+
+  @override
   Future<ServiceResult<bool>> requestPermission() async =>
       const ServiceSuccess(false);
 

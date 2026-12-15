@@ -133,6 +133,9 @@ to keep runs short._
 8. Start a session across midnight and kill the app.
 9. With Focus lock on, turn Cubodoro off in the phone's Screen Time settings: once while the app
    is in the background, once while it is killed, and once during a session.
+10. Flip to the 5-minute focus face and lock the phone within 1.5 s, while it is still arming.
+    Unlock after a minute and open a blocked app without opening Cubodoro; then wait past the end
+    with the phone locked.
 
 - [ ] Nothing is asked before **Turn on Focus lock**; refusing, or cancelling the picker, leaves
       Focus lock off
@@ -153,6 +156,7 @@ to keep runs short._
 - [ ] The first session's end does not lift the shield of the second (step 7)
 - [ ] Revoked access turns Focus lock off and empties **Allowed apps**: on return to the app, or
       at the latest as the next session tries to lock
+- [ ] Leaving while the face arms still blocks apps, and the end notification arrives (step 10)
 - [ ] Turning Focus lock on again after a revoke asks again and the picker starts empty
 - [ ] Export holds no `focusLockAllowList`; Import keeps this phone's allowed apps; Delete all
       data clears them
@@ -183,6 +187,8 @@ Have a second phone ready to call this one. Edit a focus face to 5 minutes to ke
    (`adb shell run-as dev.cubodoro.cubodoro kill -9 <pid>`, debug build); wait past the session's
    end and wake the phone.
 9. **Screen off at the end.** Lock, turn the screen off and wait past the session's end.
+10. **Left while arming.** Flip to the 5-minute focus face and lock the phone within 1.5 s. Return
+    after a minute; then repeat, waiting past the session's end.
 
 - [ ] Nothing is pinned before **Got it**, and the prompt comes at each focus start
 - [ ] While locked, Home, Recents and the shade do nothing, and notifications stay hidden
@@ -197,6 +203,8 @@ Have a second phone ready to call this one. Edit a focus face to 5 minutes to ke
 - [ ] Unpinning always works; the session runs on, and the recap counts one escape and no
       Pomodoro, even if the session then runs to its end
 - [ ] A killed session never leaves the app pinned once it is open again, and counts no escape
+- [ ] Left while arming: the prompt comes on return (Android can't pin the app before that), with
+      the right time left; past the end, the notification arrives and no prompt comes
 - [ ] Session ended with the screen off while locked: note below whether the end notification
       sounds (Android mutes notifications while an app is pinned)
 
