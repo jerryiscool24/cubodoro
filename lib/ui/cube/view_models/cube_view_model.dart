@@ -104,6 +104,7 @@ class CubeViewModel extends ChangeNotifier {
       clock: clock,
     )..addListener(notifyListeners);
     _endings = SessionEndings(
+      lockedFocus: lockedFocus,
       timer: _timer,
       progress: _progress,
       autoCycle: _autoCycle,
@@ -130,8 +131,7 @@ class CubeViewModel extends ChangeNotifier {
   late final StreamSubscription<void>? _reloading;
   late final CubeLongPress _longPress;
 
-  /// Focus lock: its setting, the locked session and the hold that ends it.
-  /// Changes to it notify this view model's listeners too.
+  /// Focus lock. Changes to it notify this view model's listeners too.
   late final LockedFocus lockedFocus;
 
   /// A landing stops any session and arms the face, unless a locked session

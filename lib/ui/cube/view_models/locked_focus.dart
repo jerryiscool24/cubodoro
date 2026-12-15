@@ -27,8 +27,10 @@ import 'package:flutter/foundation.dart';
 /// stops the session: it runs on with another face in front ([isAway]),
 /// and a 3-second hold on the Clock face ends it ([holdStart],
 /// [endFocus]). A session whose lock failed, was left with the system's
-/// unpin gesture or was turned off is a plain one again: a flip stops it,
-/// and if it is away already it ends as that flip would have ended it.
+/// unpin gesture ([escaped]) or was turned off is a plain one again: a
+/// flip stops it, and if it is away already it ends as that flip would
+/// have ended it. It is not locked again unless the user turns Focus lock
+/// back on.
 ///
 /// Nothing here may leave the user locked out: a lock that takes hold too
 /// late is lifted, a failed unlock is tried again on every change and
@@ -56,12 +58,18 @@ class LockedFocus extends ChangeNotifier {
   final TimerController _timer;
   final CubeTurner _turner;
   final CubeFaces _faces;
+
+  /// Sync, so an escape is logged before the stop it may lead to.
+  final _escaped = StreamController<Session>.broadcast(sync: true);
   late final HoldToEnd _hold;
   StreamSubscription<FocusLockEvent>? _events;
 
   /// When the session whose block took hold started, which tells it from
   /// any other.
   DateTime? _heldSince;
+
+  /// When the session that became a plain one started, if any.
+  DateTime? _plainSince;
 
   /// Whether the Clock face or a break face landed since the session's own
   /// face last did.
@@ -104,6 +112,10 @@ class LockedFocus extends ChangeNotifier {
   /// Whether a hold would end a locked session: it [isAway] and the Clock
   /// face is in front, at rest.
   bool get canEnd => isAway && _activeFace == FaceSlot.clock && _turner.isIdle;
+
+  /// Fires with each locked session the user left with the system's unpin
+  /// gesture, before it goes on (or ends) as a plain one.
+  Stream<Session> get escaped => _escaped.stream;
 
   /// How far through the hold the finger is ([HoldToEnd.progress]).
   ValueListenable<double> get holdProgress => _hold.progress;
@@ -157,6 +169,7 @@ class LockedFocus extends ChangeNotifier {
       _events ??= _service.events.listen(_onEvent);
       // A killed session may have left its lock in place.
       _engaged = true;
+      _plainSince = null;
     }
     _wasOn = isOn;
     _follow();
@@ -164,13 +177,18 @@ class LockedFocus extends ChangeNotifier {
   }
 
   void _onEvent(FocusLockEvent event) {
-    if (event == FocusLockEvent.unpinned) _release();
+    if (event != FocusLockEvent.unpinned) return;
+    if (_held case final session?) _escaped.add(session);
+    _release();
   }
 
   /// When the lock should end, or null when nothing should be locked.
   DateTime? get _wanted => switch (_timer.state) {
     TimerRunning(:final session)
-        when setting.isOn && !_lifted && session.face.kind == FaceKind.focus =>
+        when setting.isOn &&
+            !_lifted &&
+            session.startedAt != _plainSince &&
+            session.face.kind == FaceKind.focus =>
       session.endsAt,
     _ => null,
   };
@@ -192,6 +210,10 @@ class LockedFocus extends ChangeNotifier {
     _until = until;
     final result = await _service.lock(until: until);
     if (call != _calls) {
+      // Declined, then paused: resuming must not ask again.
+      if (!result.isSuccess && session?.startedAt == _session?.startedAt) {
+        _plainSince = session?.startedAt;
+      }
       // Left meanwhile, so the unlock may have come before the lock took
       // hold, as while the user was asked to confirm it.
       if (_disposed || _wanted == null) await _unlock();
@@ -214,6 +236,7 @@ class LockedFocus extends ChangeNotifier {
   void _release() {
     _heldSince = null;
     final session = _session;
+    _plainSince = session?.startedAt;
     if (session != null && session.face.slot != _activeFace) {
       _timer.arm(_faces.faceIn(_activeFace));
     }
@@ -226,6 +249,7 @@ class LockedFocus extends ChangeNotifier {
     _timer.removeListener(_onTimerChanged);
     setting.removeListener(_onSettingChanged);
     unawaited(_events?.cancel());
+    unawaited(_escaped.close());
     if (_engaged) unawaited(_unlock());
     _hold.dispose();
     setting.dispose();

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show AppLifecycleState;
 
 import 'package:cubodoro/data/services/focus_lock_service.dart';
@@ -203,6 +204,41 @@ void main() {
 
     expect(app.viewModel.timer, const TimerIdle());
     expect(app.viewModel.lockedFocus.isAway, isFalse);
+  });
+
+  testFocusLock('a declined lock is not an escape, and is not asked for again '
+      'on resume', (tester, app) async {
+    app.lock.lockFails = true;
+    await app.start(tester);
+    await app.startFocus(tester);
+
+    app.viewModel
+      ..togglePause()
+      ..togglePause();
+    await tester.pump();
+    expect(app.lock.locks, hasLength(1));
+    await app.flip(tester, FlipDirection.down);
+
+    final records = await app.records(tester);
+    expect(records.single.outcome, SessionOutcome.stopped);
+  });
+
+  testFocusLock('a decline that only answers once the session is paused is '
+      'not asked for again either', (tester, app) async {
+    app.lock
+      ..lockFails = true
+      ..lockDialog = Completer();
+    await app.start(tester);
+    await app.startFocus(tester);
+
+    app.viewModel.togglePause();
+    app.lock.lockDialog!.complete();
+    await tester.pump();
+    app.viewModel.togglePause();
+    await tester.pump();
+
+    expect(app.viewModel.timer, isA<TimerRunning>());
+    expect(app.lock.locks, hasLength(1));
   });
 
   testFocusLock('an unpinned session is a plain session that a flip stops', (

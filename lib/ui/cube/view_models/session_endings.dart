@@ -17,13 +17,17 @@ import 'package:cubodoro/ui/cube/view_models/auto_cycle.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_turner.dart';
 import 'package:cubodoro/ui/cube/view_models/daily_progress.dart';
+import 'package:cubodoro/ui/cube/view_models/locked_focus.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 
 /// What happens when a session ends. Owned by `CubeViewModel`, whose
 /// collaborators it drives.
 ///
 /// Every session that ends is logged through [DailyProgress]: stopped when
-/// the [TimerController] stops it, completed when it runs to its end. A
+/// the [TimerController] stops it, completed when it runs to its end, and
+/// interrupted as soon as the user escapes its Focus lock
+/// ([LockedFocus.escaped]). An escaped session may run on, and then ends
+/// like any other except that it is not logged again. A
 /// completed focus session is logged against the plan's current task. A
 /// completed session hops the cube; a completed focus session then rolls
 /// it to the break face [AutoCycle] picks, once the hop is over.
@@ -42,6 +46,7 @@ import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 class SessionEndings {
   /// Starts following [_timer].
   new({
+    required LockedFocus lockedFocus,
     required this._timer,
     required this._progress,
     required this._autoCycle,
@@ -53,6 +58,7 @@ class SessionEndings {
   }) {
     _timer.addListener(_onTimerChanged);
     _stoppedLogging = _timer.stopped.listen(_onStopped);
+    _escapedLogging = lockedFocus.escaped.listen(_onEscaped);
   }
 
   final TimerController _timer;
@@ -64,6 +70,7 @@ class SessionEndings {
   final CheckInViewModel _checkIn;
   final TaskRepository? _tasks;
   late final StreamSubscription<Session> _stoppedLogging;
+  late final StreamSubscription<Session> _escapedLogging;
   final _planFinished = StreamController<void>.broadcast();
 
   /// Fires each time the check-in marks the plan's last open task done,
@@ -72,6 +79,10 @@ class SessionEndings {
 
   /// The last finished session seen, so each is acted on once.
   TimerFinished? _lastFinish;
+
+  /// When the last session the user escaped started: its record is
+  /// written already.
+  DateTime? _escapedSince;
 
   bool _disposed = false;
 
@@ -98,15 +109,34 @@ class SessionEndings {
   };
 
   /// Logs [session] as stopped when the timer stopped it.
-  void _onStopped(Session session) => unawaited(
-    _progress.record(
+  void _onStopped(Session session) =>
+      unawaited(_log(session, SessionOutcome.stopped, endedAt: _clock.now()));
+
+  /// Logs [session] as interrupted when the user escaped its lock: now
+  /// rather than at its end, as the app may be closed before then.
+  void _onEscaped(Session session) {
+    unawaited(_log(session, SessionOutcome.interrupted, endedAt: _clock.now()));
+    _escapedSince = session.startedAt;
+  }
+
+  /// Logs that [session] ended with [outcome], unless it was logged when
+  /// the user escaped it.
+  Future<void> _log(
+    Session session,
+    SessionOutcome outcome, {
+    required DateTime endedAt,
+    int? taskId,
+  }) async {
+    if (session.startedAt == _escapedSince) return;
+    await _progress.record(
       SessionRecord.of(
         session,
-        outcome: SessionOutcome.stopped,
-        endedAt: _clock.now(),
+        outcome: outcome,
+        endedAt: endedAt,
+        taskId: taskId,
       ),
-    ),
-  );
+    );
+  }
 
   /// Logs the session as completed and hops the cube while the ring bursts
   /// and refills. Either kind checks in on the current task, if any. A
@@ -118,13 +148,11 @@ class SessionEndings {
     final session = finish.session;
     final isFocus = finish.face.kind == FaceKind.focus;
     final task = _progress.currentTask;
-    final recording = _progress.record(
-      SessionRecord.of(
-        session,
-        outcome: SessionOutcome.completed,
-        endedAt: session.endsAt,
-        taskId: isFocus ? task?.id : null,
-      ),
+    final recording = _log(
+      session,
+      SessionOutcome.completed,
+      endedAt: session.endsAt,
+      taskId: isFocus ? task?.id : null,
     );
     FaceSlot? breakFace;
     if (isFocus) {
@@ -211,6 +239,7 @@ class SessionEndings {
     _disposed = true;
     _timer.removeListener(_onTimerChanged);
     unawaited(_stoppedLogging.cancel());
+    unawaited(_escapedLogging.cancel());
     unawaited(_planFinished.close());
   }
 }
