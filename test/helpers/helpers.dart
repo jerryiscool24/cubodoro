@@ -6,6 +6,7 @@ export 'device_database.dart';
 export 'fake_alerts.dart';
 export 'fake_clock.dart';
 export 'fake_file_share_service.dart';
+export 'fake_focus_lock.dart';
 export 'fake_haptics.dart';
 export 'fake_notifications.dart';
 export 'memory_prefs.dart';
