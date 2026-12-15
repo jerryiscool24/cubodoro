@@ -39,17 +39,32 @@ void main() {
       );
     });
 
-    test('buttons have a 12 to 14 px radius', () {
+    double radius(ButtonStyle style) {
+      final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+      return (shape.borderRadius as BorderRadius).topLeft.x;
+    }
+
+    test('filled buttons are 16 px round, the others 12', () {
+      expect(radius(theme.filledButtonTheme.style!), 16);
       for (final style in [
-        theme.filledButtonTheme.style!,
         theme.textButtonTheme.style!,
         theme.outlinedButtonTheme.style!,
         theme.segmentedButtonTheme.style!,
       ]) {
-        final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
-        final radius = (shape.borderRadius as BorderRadius).topLeft.x;
-        expect(radius, inInclusiveRange(12, 14));
+        expect(radius(style), 12);
       }
+    });
+
+    test('filled buttons are 56 tall, outlined and text ones 48', () {
+      expect(
+        theme.filledButtonTheme.style!.minimumSize!.resolve({})!.height,
+        56,
+      );
+      expect(
+        theme.outlinedButtonTheme.style!.minimumSize!.resolve({})!.height,
+        48,
+      );
+      expect(theme.textButtonTheme.style!.minimumSize!.resolve({})!.height, 48);
     });
 
     test('every button is at least 44 x 44', () {

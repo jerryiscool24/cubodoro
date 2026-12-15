@@ -69,8 +69,27 @@ abstract final class AppTheme {
   /// The corner radius of a card or sheet.
   static const double cardRadius = 16;
 
-  /// The corner radius of a button.
+  /// The corner radius of a secondary or destructive button.
   static const double buttonRadius = 12;
+
+  /// The corner radius of a primary button.
+  static const double primaryButtonRadius = 16;
+
+  /// The least height of a primary button; large text grows it.
+  static const double primaryButtonHeight = 56;
+
+  /// The least height of a secondary or destructive button; large text
+  /// grows it.
+  static const double secondaryButtonHeight = 48;
+
+  /// The label size of a primary button.
+  static const double primaryButtonLabelSize = 17;
+
+  /// The label weight of a primary button.
+  static const FontWeight primaryButtonLabelWeight = FontWeight.w600;
+
+  /// The width of a secondary button's outline.
+  static const double secondaryButtonBorderWidth = 1;
 
   /// Perspective entry of the cube's `Matrix4`: how strongly nearer parts of
   /// the cube look bigger.
