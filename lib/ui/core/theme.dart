@@ -25,10 +25,39 @@ abstract final class AppTheme {
   static const Color completedRoundColor = accent;
 
   /// Text and icons on the [ground] and on [sheet]s.
-  static const Color ink = Color(0xFFF2F3F5);
+  static const Color ink = Color(0xFFF2F2F3);
 
-  /// Secondary text and icons: captions, hints, unselected controls.
-  static const Color mutedInk = Color(0xFF9EA2AA);
+  /// Text a step under [ink]: body copy that supports a heading.
+  static const Color textSoft = Color(0xFFC9CCD2);
+
+  /// Text a step under [textSoft]: descriptions and secondary labels.
+  static const Color textMuted = Color(0xFFB4B8C0);
+
+  /// Captions, hints, footnotes and unselected controls. The quietest tone
+  /// that still reads at 4.5:1 on the [ground] and on [sheet]s.
+  static const Color textQuiet = Color(0xFF9A9EA8);
+
+  /// Placeholders, disabled text and decoration only: about 4:1 on the
+  /// [ground], below the text minimum. Use [textQuiet] for text people need
+  /// to read.
+  static const Color textFaint = Color(0xFF6E737D);
+
+  /// A lighter tomato for highlights on the [ground].
+  static const Color accentSoft = Color(0xFFFF8A65);
+
+  /// Text and icons on an [accent] or [dangerFill] fill, 4.5:1 or more on
+  /// both.
+  static const Color onAccent = Color(0xFF1A0A05);
+
+  /// Outlines that must show, such as a secondary button's border: a step
+  /// up from the [hairline].
+  static const Color lineStrong = Color(0xFF3A3D44);
+
+  /// Danger as text and icons on the [ground].
+  static const Color danger = Color(0xFFFF6B6B);
+
+  /// Danger as a fill, with [onAccent] text on it.
+  static const Color dangerFill = Color(0xFFE5484D);
 
   /// The font family of headings and numbers in the UI, bundled in
   /// `assets/fonts/space_grotesk`.
@@ -50,6 +79,9 @@ abstract final class AppTheme {
   /// How dark a cube face gets, as the opacity of a black overlay, as it
   /// turns edge-on during a drag. A face straight on is not darkened.
   static const double cubeEdgeShade = 0.55;
+
+  /// The colour a cube face darkens towards as it turns edge-on.
+  static const Color cubeEdgeShadeColor = Colors.black;
 
   /// The cube's edge as a fraction of the screen's shorter side, so it fills
   /// a phone and scales up on tablets.

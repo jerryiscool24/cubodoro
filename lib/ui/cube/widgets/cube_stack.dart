@@ -123,7 +123,7 @@ class _Shade extends StatelessWidget {
     decoration: shade <= 0
         ? const BoxDecoration()
         : BoxDecoration(
-            color: Colors.black.withValues(alpha: shade),
+            color: AppTheme.cubeEdgeShadeColor.withValues(alpha: shade),
             borderRadius: AppTheme.faceRadius(size),
           ),
     child: child,

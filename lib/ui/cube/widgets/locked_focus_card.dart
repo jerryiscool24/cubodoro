@@ -106,7 +106,7 @@ class _Message extends StatelessWidget {
             ),
             Text(
               detail,
-              style: textTheme.bodyMedium?.copyWith(color: AppTheme.mutedInk),
+              style: textTheme.bodyMedium?.copyWith(color: AppTheme.textQuiet),
               textAlign: TextAlign.center,
             ),
           ],

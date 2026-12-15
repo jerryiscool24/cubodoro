@@ -83,6 +83,52 @@ void main() {
     });
   });
 
+  group('AppTheme palette follows the design canvas', () {
+    test('text and accent tokens', () {
+      expect(AppTheme.ink, const Color(0xFFF2F2F3));
+      expect(AppTheme.textSoft, const Color(0xFFC9CCD2));
+      expect(AppTheme.textMuted, const Color(0xFFB4B8C0));
+      expect(AppTheme.textQuiet, const Color(0xFF9A9EA8));
+      expect(AppTheme.textFaint, const Color(0xFF6E737D));
+      expect(AppTheme.accentSoft, const Color(0xFFFF8A65));
+      expect(AppTheme.onAccent, const Color(0xFF1A0A05));
+      expect(AppTheme.lineStrong, const Color(0xFF3A3D44));
+    });
+
+    test('danger is one tone for text and another for fills', () {
+      expect(AppTheme.danger, const Color(0xFFFF6B6B));
+      expect(AppTheme.dangerFill, const Color(0xFFE5484D));
+    });
+
+    test('reading text keeps 4.5:1 on the ground and on sheets', () {
+      for (final text in [
+        AppTheme.ink,
+        AppTheme.textSoft,
+        AppTheme.textMuted,
+        AppTheme.textQuiet,
+      ]) {
+        for (final surface in [AppTheme.ground, AppTheme.sheet]) {
+          expect(_contrast(text, surface), greaterThanOrEqualTo(4.5));
+        }
+      }
+    });
+
+    test('text on tomato and on danger fills keeps 4.5:1', () {
+      expect(_contrast(AppTheme.onAccent, AppTheme.accent), greaterThan(4.5));
+      expect(
+        _contrast(AppTheme.onAccent, AppTheme.dangerFill),
+        greaterThan(4.5),
+      );
+    });
+
+    test('the Material scheme follows the tokens', () {
+      final scheme = AppTheme.theme.colorScheme;
+      expect(scheme.onPrimary, AppTheme.onAccent);
+      expect(scheme.onSurfaceVariant, AppTheme.textQuiet);
+      expect(scheme.error, AppTheme.danger);
+    });
+  });
+
   group('AppTheme timings match the PRD', () {
     test('cube motion', () {
       expect(AppTheme.snapDuration, const Duration(milliseconds: 450));
@@ -116,4 +162,12 @@ void main() {
       expect(AppTheme.flingVelocity, 800);
     });
   });
+}
+
+double _luminance(Color c) => c.computeLuminance();
+
+double _contrast(Color a, Color b) {
+  final hi = _luminance(a) > _luminance(b) ? a : b;
+  final lo = identical(hi, a) ? b : a;
+  return (_luminance(hi) + 0.05) / (_luminance(lo) + 0.05);
 }

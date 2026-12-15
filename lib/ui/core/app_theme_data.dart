@@ -30,16 +30,18 @@ ColorScheme _colorScheme() =>
       brightness: Brightness.dark,
     ).copyWith(
       primary: AppTheme.accent,
-      onPrimary: AppTheme.ground,
+      onPrimary: AppTheme.onAccent,
+      error: AppTheme.danger,
+      onError: AppTheme.onAccent,
       surface: AppTheme.sheet,
       onSurface: AppTheme.ink,
-      onSurfaceVariant: AppTheme.mutedInk,
+      onSurfaceVariant: AppTheme.textQuiet,
       surfaceContainerLowest: AppTheme.ground,
       surfaceContainerLow: AppTheme.sheet,
       surfaceContainer: AppTheme.sheet,
       surfaceContainerHigh: AppTheme.sheet,
       surfaceContainerHighest: AppTheme.sheet,
-      outline: AppTheme.mutedInk,
+      outline: AppTheme.textQuiet,
       outlineVariant: AppTheme.hairline,
     );
 

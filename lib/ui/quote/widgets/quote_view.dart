@@ -216,7 +216,9 @@ class _QuoteCard extends StatelessWidget {
               const SizedBox(height: AppTheme.sheetPadding),
               Text(
                 strings.quoteAuthor(quote.author),
-                style: textTheme.bodyMedium?.copyWith(color: AppTheme.mutedInk),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppTheme.textQuiet,
+                ),
               ),
             ],
           ),
