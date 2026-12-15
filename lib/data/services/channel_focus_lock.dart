@@ -50,7 +50,7 @@ class ChannelFocusLock implements FocusLockService {
   late final Stream<FocusLockEvent> _received = _events
       .receiveBroadcastStream()
       .transform(
-        StreamTransformer<dynamic, FocusLockEvent>.fromHandlers(
+        StreamTransformer<Object?, FocusLockEvent>.fromHandlers(
           handleData: (name, sink) {
             switch (name) {
               case FocusLockChannel.unpinned:
