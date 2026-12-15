@@ -241,6 +241,24 @@ void main() {
     expect(app.lock.locks, hasLength(1));
   });
 
+  testFocusLock('a locked session whose next lock is declined is a plain one, '
+      'so the flip away that shows it ends it', (tester, app) async {
+    await leaveFocus(tester, app);
+    app.lock
+      ..lockFails = true
+      ..lockDialog = Completer();
+    await app.flip(tester, FlipDirection.up);
+
+    await app.flip(tester, FlipDirection.down);
+    app.lock.lockDialog!.complete();
+    await tester.pump();
+
+    expect(app.viewModel.timer, const TimerIdle());
+    expect(app.viewModel.lockedFocus.isAway, isFalse);
+    final records = await app.records(tester);
+    expect(records.single.outcome, SessionOutcome.stopped);
+  });
+
   testFocusLock('an unpinned session is a plain session that a flip stops', (
     tester,
     app,

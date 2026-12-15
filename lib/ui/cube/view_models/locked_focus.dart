@@ -210,13 +210,12 @@ class LockedFocus extends ChangeNotifier {
     _until = until;
     final result = await _service.lock(until: until);
     if (call != _calls) {
-      // Declined, then paused: resuming must not ask again.
-      if (!result.isSuccess && session?.startedAt == _session?.startedAt) {
-        _plainSince = session?.startedAt;
-      }
       // Left meanwhile, so the unlock may have come before the lock took
       // hold, as while the user was asked to confirm it.
       if (_disposed || _wanted == null) await _unlock();
+      // A declined lock may fail only now that it is lifted.
+      final isSame = session?.startedAt == _session?.startedAt;
+      if (!_disposed && !result.isSuccess && isSame) _release();
       return;
     }
     if (!result.isSuccess) return _release();
@@ -231,8 +230,9 @@ class LockedFocus extends ChangeNotifier {
     if (call == _calls && result.isSuccess) _engaged = false;
   }
 
-  /// Makes the session a plain one, which a flip stops. If another face is
-  /// in front already, that face lands now as it would have.
+  /// Makes the session a plain one, which is not locked and a flip stops.
+  /// If another face is in front already, that face lands now as it would
+  /// have.
   void _release() {
     _heldSince = null;
     final session = _session;
@@ -240,6 +240,7 @@ class LockedFocus extends ChangeNotifier {
     if (session != null && session.face.slot != _activeFace) {
       _timer.arm(_faces.faceIn(_activeFace));
     }
+    _follow();
     notifyListeners();
   }
 
