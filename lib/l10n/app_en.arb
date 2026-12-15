@@ -228,6 +228,32 @@
   "@focusLockRefused": {
     "description": "Shown on the Focus lock explanation after the user refused the system permission."
   },
+  "focusLockExplainAllowed": "It can block Phone and Messages too. Next, choose the apps that stay open: add Phone, Messages and anything else you need.",
+  "@focusLockExplainAllowed": {
+    "description": "Point of the Focus lock explanation on iPhone, before the system's app picker opens. The app can't allow Phone and Messages itself, so never say it does."
+  },
+  "allowedApps": "Allowed apps",
+  "@allowedApps": {
+    "description": "Title of the settings row, on iPhone, that opens the system's app picker for the apps Focus lock lets through."
+  },
+  "allowedAppsDetail": "{count, plural, =0{No apps stay open.} =1{1 app stays open.} other{{count} apps stay open.}} Add Phone, Messages and anything else you need.",
+  "@allowedAppsDetail": {
+    "description": "Under allowedApps: how many apps the user picked, and a reminder of the ones that matter. The app can't tell which apps they are.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "allowedAppsTooMany": "You picked more than {max} apps, the most your phone can allow, so nothing changed. Try again and take some out.",
+  "@allowedAppsTooMany": {
+    "description": "Shown after the user picked more allowed apps than the system takes.",
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "allowedAppsFailed": "Your phone's list of apps didn't open, so nothing changed. Try again.",
+  "@allowedAppsFailed": {
+    "description": "Shown when the system's app picker failed to open."
+  },
   "focusStillOn": "Your focus session is still on",
   "@focusStillOn": {
     "description": "Heading of the card shown when the user flips away from a locked focus session, which goes on."

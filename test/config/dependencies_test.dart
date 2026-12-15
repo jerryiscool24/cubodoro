@@ -5,6 +5,7 @@ import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/channel_focus_lock.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/focus_lock_service.dart';
+import 'package:cubodoro/data/services/ios_focus_lock.dart';
 import 'package:cubodoro/data/services/noop_focus_lock.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/system_alerts.dart';
@@ -57,7 +58,7 @@ void main() {
   });
 
   for (final platform in TargetPlatform.values) {
-    testWidgets('the composition root picks the Focus lock of '
+    testWidgets('the composition root provides the Focus lock of '
         '${platform.name}', (tester) async {
       debugDefaultTargetPlatformOverride = platform;
       late FocusLockService focusLock;
@@ -76,6 +77,7 @@ void main() {
 
       expect(focusLock, switch (platform) {
         TargetPlatform.android => isA<ChannelFocusLock>(),
+        TargetPlatform.iOS => isA<IosFocusLock>(),
         _ => isA<NoopFocusLock>(),
       });
     });

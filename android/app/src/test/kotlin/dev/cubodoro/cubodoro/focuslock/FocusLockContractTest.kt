@@ -13,7 +13,7 @@ class FocusLockContractTest {
     @Test
     fun `every name is the one Dart declares`() {
         assertEquals(
-            declaredInDart(),
+            declaredInDart() - iosOnly,
             mapOf(
                 "methods" to FocusLockChannel.METHODS,
                 "events" to FocusLockChannel.EVENTS,
@@ -27,6 +27,9 @@ class FocusLockContractTest {
             ),
         )
     }
+
+    /** The allow list's names, which Android has no use for. */
+    private val iosOnly = setOf("pickAllowedApps", "allowApps", "selection", "count")
 
     /** Each constant of the Dart contract, by name. Gradle runs tests in `android/app`. */
     private fun declaredInDart(): Map<String, String> {

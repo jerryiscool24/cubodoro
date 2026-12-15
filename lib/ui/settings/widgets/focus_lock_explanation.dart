@@ -2,6 +2,7 @@ import 'package:cubodoro/l10n/app_localizations.dart';
 import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/focus_lock_setting.dart';
+import 'package:cubodoro/ui/settings/widgets/allow_list_problem_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,8 +10,9 @@ import 'package:provider/provider.dart';
 /// What Focus lock does and how to get out of it, on one screen, before any
 /// permission is asked.
 ///
-/// Its button asks for the permission and, once given, closes the screen
-/// with Focus lock on. A refusal is said here and leaves it off.
+/// Its button asks for the permission and, once given, for the apps to let
+/// through where the platform has such a list, then closes the screen with
+/// Focus lock on. A refusal is said here and leaves it off.
 class FocusLockExplanation extends StatelessWidget {
   /// Creates the explanation.
   const new({super.key});
@@ -43,7 +45,7 @@ class FocusLockExplanation extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _Points(),
+              _Points(hasAllowList: setting.allowList != null),
               gap,
               Text(
                 _pins
@@ -52,6 +54,8 @@ class FocusLockExplanation extends StatelessWidget {
               ),
               gap,
               _Refusal(setting),
+              if (setting.allowList case final allowList?)
+                AllowListProblemText(allowList),
               FilledButton(
                 onPressed: () => _turnOn(context, setting),
                 child: Text(strings.focusLockTurnOn),
@@ -75,9 +79,11 @@ class FocusLockExplanation extends StatelessWidget {
 /// out of its own and may lock the phone as it ends.
 bool get _pins => defaultTargetPlatform == TargetPlatform.android;
 
-/// What Focus lock does, when it lifts and the ways out.
+/// What Focus lock does, what stays open, when it lifts and the ways out.
 class _Points extends StatelessWidget {
-  const new();
+  const new({required this.hasAllowList});
+
+  final bool hasAllowList;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +91,8 @@ class _Points extends StatelessWidget {
     return Column(
       children: [
         _Point(Icons.block, strings.focusLockExplainBlock),
+        if (hasAllowList)
+          _Point(Icons.call_outlined, strings.focusLockExplainAllowed),
         _Point(Icons.lock_open, strings.focusLockExplainLift),
         _Point(Icons.touch_app_outlined, strings.focusLockExplainEnd),
         if (_pins) ...[

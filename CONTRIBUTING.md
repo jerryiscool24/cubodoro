@@ -122,6 +122,19 @@ internet. To try it locally, start an emulator (API 30+) and run the script befo
 generated year of heavy daily use stays under 5 MB, and opening the database plus reading
 today's recap takes under 50 ms.
 
+### iOS native tests
+
+Focus lock on iOS lives in `ios/Runner/FocusLock/`, two app extensions (`ios/FocusLockShield/`,
+`ios/FocusLockMonitor/`) and what they share (`ios/FocusLockShared/`). `ios/RunnerTests/` holds
+its tests, among them the Swift side of the channel contract. CI has no macOS job, so run them
+on a Mac after changing either side of the channel:
+
+```sh
+flutter build ios --simulator --debug
+cd ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RunnerTests
+```
+
 ## Releases
 
 Bump `version:` in `pubspec.yaml` (semantic versioning, `1.0.0+1`), add a `CHANGELOG.md` entry,

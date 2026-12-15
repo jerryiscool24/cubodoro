@@ -1,6 +1,7 @@
 import 'package:cubodoro/data/database/app_database.dart';
 import 'package:cubodoro/data/database/backup_tables.dart';
 import 'package:cubodoro/data/database/damaged_backup_exception.dart';
+import 'package:cubodoro/data/database/device_settings.dart';
 import 'package:cubodoro/data/database/migrations.dart';
 import 'package:cubodoro/data/database/phase1_migration.dart';
 import 'package:cubodoro/data/database/session_queries.dart';
@@ -122,15 +123,20 @@ class DatabaseService {
     for (final table in backupTables) table.name,
   ];
 
-  /// Every row of every table, each table in primary-key order.
+  /// Every row of every table, each table in primary-key order, but for the
+  /// settings that belong to this device ([deviceSettingKeys]).
   Future<TableRows> exportTables() async {
     final db = await _db;
     // One transaction, so the tables agree with each other.
-    return await db.transaction(
+    final tables = await db.transaction(
       () async => {
         for (final table in backupTables) table.name: await table.export(db),
       },
     );
+    tables[db.settings.actualTableName]?.removeWhere(
+      (row) => deviceSettingKeys.contains(row['key']),
+    );
+    return tables;
   }
 
   /// Replaces every row of every table with [tables], rows as
@@ -143,9 +149,11 @@ class DatabaseService {
   /// Then one transaction swaps them in; any other error is this database
   /// failing.
   ///
-  /// This device's Phase 1 migration marker is kept, so the migration never
-  /// runs again over imported data. Throws an [ArgumentError] for a
-  /// [version] this build cannot read (see [canRestore]).
+  /// This device's own settings ([deviceSettingKeys]) are kept, and any in
+  /// [tables] left out. Its Phase 1 migration marker is kept too, so the
+  /// migration never runs again over imported data. Throws an
+  /// [ArgumentError] for a [version] this build cannot read (see
+  /// [canRestore]).
   Future<void> replaceTables(TableRows tables, {required int version}) async {
     final db = await _db;
     if (!canRestore(version)) {
@@ -160,6 +168,9 @@ class DatabaseService {
       final migrated = await (db.select(
         db.settings,
       )..where((s) => s.key.equals(phase1MigratedKey))).getSingleOrNull();
+      final ownSettings = db.select(db.settings)
+        ..where((s) => s.key.isIn(deviceSettingKeys));
+      final own = await ownSettings.get();
       // Children first, so no foreign key is left dangling.
       for (final table in backupTables.reversed) {
         await table.deleteAll(db);
@@ -171,6 +182,9 @@ class DatabaseService {
         if (migrated != null) {
           batch.insert(db.settings, migrated, mode: InsertMode.insertOrIgnore);
         }
+        batch
+          ..deleteWhere(db.settings, (s) => s.key.isIn(deviceSettingKeys))
+          ..insertAll(db.settings, own);
       });
     });
   }
