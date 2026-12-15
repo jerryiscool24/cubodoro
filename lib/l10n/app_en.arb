@@ -266,6 +266,14 @@
   "@focusFlipToEnd": {
     "description": "Under focusStillOn on any other face: where to end the locked focus session early."
   },
+  "focusNotLocked": "This session isn't locked",
+  "@focusNotLocked": {
+    "description": "Heading of the note shown during a focus session when Focus lock is on but the lock didn't take hold, as when the user declined the phone's prompt. A screen reader reads it out."
+  },
+  "focusNotLockedDetail": "Focus lock didn't start, so other apps stay open. Your session goes on.",
+  "@focusNotLockedDetail": {
+    "description": "Under focusNotLocked: what that means. The session is not affected."
+  },
   "endFocusAction": "End focus session",
   "@endFocusAction": {
     "description": "Screen-reader action on the Clock face that ends a locked focus session early, in place of the 3-second hold."

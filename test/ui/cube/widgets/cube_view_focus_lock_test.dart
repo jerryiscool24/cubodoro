@@ -41,7 +41,7 @@ void main() {
     expectFrontFace('25');
     await elapse(tester, TimerArming.duration);
     await tester.pump();
-    expect(lock.lockedUntil, isNotNull);
+    expect(lock.lockedUntil, lock.lockFails ? isNull : isNotNull);
   }
 
   /// Runs a locked focus session, then flips to the Clock face.
@@ -51,6 +51,7 @@ void main() {
     expectFrontFace(clockLabel);
   }
 
+  final notLocked = find.text("This session isn't locked");
   final stillOn = find.text('Your focus session is still on');
 
   testWidgets('nothing about ending shows on the session itself', (
@@ -59,6 +60,31 @@ void main() {
     await startFocus(tester);
 
     expect(stillOn, findsNothing);
+    expect(notLocked, findsNothing);
+  });
+
+  testWidgets('a lock that failed is said and read out, and the session goes '
+      'on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    lock.lockFails = true;
+    await startFocus(tester);
+
+    expect(notLocked, findsOneWidget);
+    expect(
+      find.semantics.byPredicate((node) {
+        final data = node.getSemanticsData();
+        return data.flagsCollection.isLiveRegion &&
+            data.label.startsWith("This session isn't locked");
+      }),
+      findsOne,
+    );
+    expect(timer(tester), isA<TimerRunning>());
+    // The cube under it still takes a tap.
+    await tester.tap(find.byType(CubeView));
+    await tester.pump(const Duration(seconds: 1));
+    expect(timer(tester), isA<TimerPaused>());
+    expect(notLocked, findsNothing);
+    semantics.dispose();
   });
 
   testWidgets('the Clock face says how to end it, with no Plan or Recap', (

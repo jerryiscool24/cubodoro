@@ -4,8 +4,9 @@ import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Shown while a locked focus session goes on with another face in front:
-/// says so and how to end it. Nothing otherwise.
+/// What the user should know about Focus lock during a focus session, if
+/// anything: how to end a locked one that goes on with another face in
+/// front, or that the session isn't locked though it should be.
 ///
 /// On the Clock face a bar fills while the cube is held, and Settings,
 /// which a long-press no longer opens, stays a tap away so Focus lock can
@@ -17,62 +18,90 @@ class LockedFocusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (isAway, isOnClock) = context.select<CubeViewModel, (bool, bool)>(
-      (viewModel) => (
-        viewModel.lockedFocus.isAway,
-        viewModel.faceIn(viewModel.activeFace) == null,
-      ),
+    final (isAway, isNotLocked) = context.select<CubeViewModel, (bool, bool)>(
+      (viewModel) =>
+          (viewModel.lockedFocus.isAway, viewModel.lockedFocus.isNotLocked),
     );
-    if (!isAway) return const SizedBox.shrink();
-    final strings = AppLocalizations.of(context);
+    if (!isAway && !isNotLocked) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.all(AppTheme.sheetPadding),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppTheme.checkInMaxWidth),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IgnorePointer(
-              child: _Message(
-                isOnClock ? strings.focusHoldToEnd : strings.focusFlipToEnd,
-              ),
-            ),
-            if (isOnClock) ...[
-              const IgnorePointer(child: _HoldBar()),
-              TextButton(
-                onPressed: context.read<CubeViewModel>().openSettings,
-                child: Text(strings.settingsTitle),
-              ),
-            ],
-          ],
-        ),
+        child: isAway ? const _Away() : const _NotLocked(),
       ),
     );
   }
 }
 
-/// That the session is still on, and [how] to end it.
-class _Message extends StatelessWidget {
-  const new(this.how);
+/// That the session isn't locked, though it goes on.
+class _NotLocked extends StatelessWidget {
+  const new();
 
-  final String how;
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return IgnorePointer(
+      child: _Message(strings.focusNotLocked, strings.focusNotLockedDetail),
+    );
+  }
+}
+
+/// That the session is still on behind the face in front, and how to end
+/// it.
+class _Away extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final isOnClock = context.select<CubeViewModel, bool>(
+      (viewModel) => viewModel.faceIn(viewModel.activeFace) == null,
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IgnorePointer(
+          child: _Message(
+            strings.focusStillOn,
+            isOnClock ? strings.focusHoldToEnd : strings.focusFlipToEnd,
+          ),
+        ),
+        if (isOnClock) ...[
+          const IgnorePointer(child: _HoldBar()),
+          TextButton(
+            onPressed: context.read<CubeViewModel>().openSettings,
+            child: Text(strings.settingsTitle),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A [title] over its [detail], read out to a screen reader as it appears.
+class _Message extends StatelessWidget {
+  const new(this.title, this.detail);
+
+  final String title;
+  final String detail;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: MergeSemantics(
+    // Merged outside, so the node that is announced is the one with the text.
+    return MergeSemantics(
+      child: Semantics(
+        liveRegion: true,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              AppLocalizations.of(context).focusStillOn,
+              title,
               style: textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             Text(
-              how,
+              detail,
               style: textTheme.bodyMedium?.copyWith(color: AppTheme.mutedInk),
               textAlign: TextAlign.center,
             ),

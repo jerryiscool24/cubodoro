@@ -24,7 +24,8 @@ import 'package:provider/provider.dart';
 /// recap. A [CheckInCard] shows at the bottom while a check-in waits for
 /// an answer; once it marks the plan's last task done, the day recap
 /// opens on its own. A [LockedFocusCard] shows there while a locked focus
-/// session goes on behind another face. [CubeSemantics] offers the same
+/// session goes on behind another face, or a focus session runs without
+/// the lock it should have. [CubeSemantics] offers the same
 /// commands to a screen reader.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.

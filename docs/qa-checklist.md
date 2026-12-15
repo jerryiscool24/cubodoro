@@ -197,6 +197,8 @@ Have a second phone ready to call this one. Edit a focus face to 5 minutes to ke
 - [ ] Phone with a PIN: note below whether it shows its lock screen as the lock lifts; after
       unlocking, the break is running with the right time left
 - [ ] The 3-second hold ends the session; a shorter one does not
+- [ ] After a decline "This session isn't locked" shows within about 10 seconds, and TalkBack reads
+      it out; it does not show after unpinning, or once the prompt is accepted
 - [ ] After a decline the session runs, is not asked about again, a flip stops it, and the recap
       counts no escape
 - [ ] A prompt answered after the session does not leave the app pinned

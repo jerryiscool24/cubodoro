@@ -11,6 +11,7 @@ import 'package:cubodoro/domain/timer/timer_state.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_faces.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_turner.dart';
 import 'package:cubodoro/ui/cube/view_models/hold_to_end.dart';
+import 'package:cubodoro/ui/cube/view_models/session_lock.dart';
 import 'package:cubodoro/ui/cube/view_models/timer_controller.dart';
 import 'package:cubodoro/ui/settings/view_models/focus_lock_setting.dart';
 import 'package:flutter/foundation.dart';
@@ -21,10 +22,9 @@ import 'package:flutter/foundation.dart';
 /// until the session's end while a focus session runs. A focus face left
 /// arming as the app leaves the front starts its session there, so other
 /// apps are blocked at once; pinning ([FocusLockService.pinsApp]) has to
-/// wait for the user's return. The block lifts as
-/// the Clock face or a break face lands, and when the session pauses, ends
-/// or the setting goes off. It comes back as the session's own face lands
-/// again or it resumes.
+/// wait for the user's return. The block lifts as the Clock face or a break
+/// face lands, and when the session pauses, ends or the setting goes off.
+/// It comes back as the session's own face lands again or it resumes.
 ///
 /// **The session.** Once the block has taken hold, flipping away no longer
 /// stops the session: it runs on with another face in front ([isAway]),
@@ -34,11 +34,12 @@ import 'package:flutter/foundation.dart';
 /// flip stops it, and if it is away already it ends as that flip would
 /// have ended it. It is not locked again unless the user turns Focus lock
 /// back on. While a lock asked for again is not confirmed yet, a flip stops
-/// the session too.
+/// the session too. A session that should be locked and isn't goes on, but
+/// says so ([isNotLocked]).
 ///
 /// Nothing here may leave the user locked out: a lock that takes hold too
 /// late is lifted, a failed unlock is tried again on every change and
-/// resume, and a relaunch lifts what a killed session left.
+/// resume ([SessionLock]), and a relaunch lifts what a killed session left.
 class LockedFocus extends ChangeNotifier {
   /// Loads the [setting] from [settings] and starts following it and the
   /// [_timer].
@@ -51,7 +52,10 @@ class LockedFocus extends ChangeNotifier {
     required Clock clock,
   }) : setting = FocusLockSetting(settings: settings, service: _service) {
     _hold = HoldToEnd(clock: clock, onHeld: endFocus);
-    _timer.addListener(_onTimerChanged);
+    _lock = SessionLock(service: _service, clock: clock, onAnswer: _onAnswer);
+    _timer
+      ..addListener(_onTimerChanged)
+      ..remaining.addListener(_checkOverdue);
     setting.addListener(_onSettingChanged);
   }
 
@@ -66,33 +70,27 @@ class LockedFocus extends ChangeNotifier {
   /// Sync, so an escape is logged before the stop it may lead to.
   final _escaped = StreamController<Session>.broadcast(sync: true);
   late final HoldToEnd _hold;
+  late final SessionLock _lock;
   StreamSubscription<FocusLockEvent>? _events;
 
   /// When the session whose block took hold started, which tells it from
-  /// any other. Null again while a new lock for it is not confirmed.
+  /// any other.
   DateTime? _heldSince;
 
   /// When the session that became a plain one started, if any.
   DateTime? _plainSince;
 
+  /// Whether it became one because its lock failed.
+  bool _lockFailed = false;
+
   /// Whether the Clock face or a break face landed since the session's own
   /// face last did.
   bool _lifted = false;
 
-  /// The end of the last lock asked for, or null since the last unlock.
-  DateTime? _until;
-
-  /// Whether a lock may be in place.
-  bool _engaged = false;
-
   /// Whether the app is not in front.
   bool _inBackground = false;
 
-  /// Counts the calls to the platform, so an answer to an old one is told
-  /// from the latest.
-  int _calls = 0;
   bool _wasOn = false;
-  bool _disposed = false;
 
   FaceSlot get _activeFace => _turner.orientation.activeFace;
 
@@ -102,9 +100,14 @@ class LockedFocus extends ChangeNotifier {
     TimerIdle() || TimerArming() || TimerFinished() => null,
   };
 
-  /// The session, if it takes a hold to end.
+  /// The session, if it takes a hold to end. While it is being locked again
+  /// nothing holds it: the user may have declined, which Android can't tell
+  /// from a prompt still open.
   Session? get _held => switch (_session) {
-    final session? when setting.isOn && session.startedAt == _heldSince =>
+    final session?
+        when setting.isOn &&
+            session.startedAt == _heldSince &&
+            !_lock.isPending =>
       session,
     _ => null,
   };
@@ -119,6 +122,15 @@ class LockedFocus extends ChangeNotifier {
   /// Whether a hold would end a locked session: it [isAway] and the Clock
   /// face is in front, at rest.
   bool get canEnd => isAway && _activeFace == FaceSlot.clock && _turner.isIdle;
+
+  /// Whether a focus session runs unlocked though Focus lock is on: its
+  /// lock failed, or has gone unconfirmed for [SessionLock.confirmGrace].
+  /// Not after a lock the app lifted or the user left ([escaped]).
+  bool get isNotLocked => switch (_timer.state) {
+    TimerRunning(:final session) when setting.isOn =>
+      _lock.isOverdue || (_lockFailed && session.startedAt == _plainSince),
+    _ => false,
+  };
 
   /// Fires with each locked session the user left with the system's unpin
   /// gesture, before it goes on (or ends) as a plain one.
@@ -178,8 +190,7 @@ class LockedFocus extends ChangeNotifier {
     final isOn = setting.isOn;
     if (isOn && !_wasOn) {
       _events ??= _service.events.listen(_onEvent);
-      // A killed session may have left its lock in place.
-      _engaged = true;
+      _lock.expectLeftover();
       _plainSince = null;
     }
     _wasOn = isOn;
@@ -215,51 +226,29 @@ class LockedFocus extends ChangeNotifier {
   };
 
   /// Brings the platform's lock in step with [_wanted].
-  void _follow() {
-    final wanted = _wanted;
-    if (wanted == null) {
-      if (_engaged) unawaited(_unlock());
-    } else if (wanted.endsAt != _until) {
-      unawaited(_lock(wanted));
-    }
-  }
+  void _follow() => _lock.follow(_wanted);
 
-  Future<void> _lock(Session session) async {
-    final until = session.endsAt;
-    final call = ++_calls;
-    _engaged = true;
-    _until = until;
-    // An earlier lock was lifted, so nothing holds the session until this
-    // one has: Android can't tell a declined prompt from one still open.
-    _heldSince = null;
-    final result = await _service.lock(until: until);
-    if (call != _calls) {
-      // Left meanwhile, so the unlock may have come before the lock took
-      // hold, as while the user was asked to confirm it.
-      if (_disposed || _wanted == null) await _unlock();
-      // A declined lock may fail only now that it is lifted.
-      final isSame = session.startedAt == _session?.startedAt;
-      if (!_disposed && !result.isSuccess && isSame) _release(session);
-      return;
-    }
-    if (!result.isSuccess) return _release(session);
+  /// The lock of [session] took hold, or failed if it [holds] false.
+  void _onAnswer(Session session, {required bool holds}) {
+    final current = _session ?? _startedSession;
+    if (current?.startedAt != session.startedAt) return;
+    if (!holds) return _release(session, lockFailed: true);
     _heldSince = session.startedAt;
     notifyListeners();
   }
 
-  Future<void> _unlock() async {
-    final call = ++_calls;
-    _until = null;
-    final result = await _service.unlock();
-    if (call == _calls && result.isSuccess) _engaged = false;
+  /// Once a second while a session runs: tells once its lock is overdue.
+  void _checkOverdue() {
+    if (_lock.checkOverdue()) notifyListeners();
   }
 
   /// Makes [session] a plain one, which is not locked and a flip stops. If
   /// it is under way with another face in front already, that face lands
   /// now as it would have.
-  void _release(Session? session) {
+  void _release(Session? session, {bool lockFailed = false}) {
     _heldSince = null;
     _plainSince = session?.startedAt;
+    _lockFailed = lockFailed;
     if (_session case final session? when session.face.slot != _activeFace) {
       _timer.arm(_faces.faceIn(_activeFace));
     }
@@ -269,12 +258,13 @@ class LockedFocus extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
-    _timer.removeListener(_onTimerChanged);
+    _timer
+      ..removeListener(_onTimerChanged)
+      ..remaining.removeListener(_checkOverdue);
     setting.removeListener(_onSettingChanged);
     unawaited(_events?.cancel());
     unawaited(_escaped.close());
-    if (_engaged) unawaited(_unlock());
+    _lock.dispose();
     _hold.dispose();
     setting.dispose();
     super.dispose();
