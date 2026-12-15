@@ -7,6 +7,7 @@ import 'package:cubodoro/ui/cube/widgets/cube_gestures.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_semantics.dart';
 import 'package:cubodoro/ui/cube/widgets/cube_stack.dart';
 import 'package:cubodoro/ui/cube/widgets/forward_device_state.dart';
+import 'package:cubodoro/ui/cube/widgets/locked_focus_card.dart';
 import 'package:cubodoro/ui/cube/widgets/show_on_request.dart';
 import 'package:cubodoro/ui/face_editor/widgets/face_editor_flip.dart';
 import 'package:cubodoro/ui/intention/widgets/intention_view.dart';
@@ -22,8 +23,10 @@ import 'package:provider/provider.dart';
 /// button reopens Today's intention and a Recap button opens the day
 /// recap. A [CheckInCard] shows at the bottom while a check-in waits for
 /// an answer; once it marks the plan's last task done, the day recap
-/// opens on its own. [CubeSemantics] offers the same commands to a screen
-/// reader.
+/// opens on its own. A [LockedFocusCard] shows there while a locked focus
+/// session goes on behind another face, or a focus session runs without
+/// the lock it should have. [CubeSemantics] offers the same
+/// commands to a screen reader.
 class CubeView extends StatelessWidget {
   /// Creates the cube screen.
   const new({super.key});
@@ -43,6 +46,10 @@ class CubeView extends StatelessWidget {
                 _SizedCube(),
                 Align(alignment: Alignment.topLeft, child: _RecapButton()),
                 Align(alignment: Alignment.topRight, child: _PlanButton()),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: LockedFocusCard(),
+                ),
                 Align(alignment: Alignment.bottomCenter, child: CheckInCard()),
               ],
             ),

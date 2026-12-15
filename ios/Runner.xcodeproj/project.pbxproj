@@ -7,15 +7,40 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07245C29194CBFCFCD6364CA /* ShieldText.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB89DC287D163FE0B2DDE536 /* ShieldText.swift */; };
+		07C6E833217A8FB9197D0DF0 /* FocusLockContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AEBD629704BC64BC9648366 /* FocusLockContract.swift */; };
+		0B98703759017F4E60E9F302 /* FocusLockSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0FC9512DB554D8D804C85E4 /* FocusLockSafetyTests.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
-		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		1829C38DCAC0096D4D6CC2AE /* FocusLockStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394A5943161559E9D808E315 /* FocusLockStore.swift */; };
+		244F334F429936F45A42553B /* AllowListCoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87FD3E02CD474A0AC84EB1E1 /* AllowListCoding.swift */; };
+		36C6FD0F930D00A8CC448775 /* RevocationWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = D477E0F38BC4745615716677 /* RevocationWatch.swift */; };
+		3968CCF79C0D59F572017792 /* FocusLockEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D980308A56D99645671C9E7 /* FocusLockEnd.swift */; };
+		3A9CA8C1A8017E212C0C1E4E /* FocusLockStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394A5943161559E9D808E315 /* FocusLockStore.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		446EACC07E12988ED518D22D /* FocusLockStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394A5943161559E9D808E315 /* FocusLockStore.swift */; };
+		4B7459C7857318794939DCAE /* FocusLockEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D980308A56D99645671C9E7 /* FocusLockEnd.swift */; };
+		5E7DF25342D58606762F7937 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 95CAE551AD80873CA0818CA5 /* PrivacyInfo.xcprivacy */; };
+		64F9F73E9D47824EA964A820 /* FocusLockContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CAA578712112B03A89FE7B /* FocusLockContractTests.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		80E5539C5E6FCD4E98A483E9 /* FocusLocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67EFD626788E227CD56BC3D /* FocusLocking.swift */; };
+		8C5A68045EFA30FD38A44212 /* ShieldText.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB89DC287D163FE0B2DDE536 /* ShieldText.swift */; };
+		8CA8A81A57AE955C23C1FB50 /* MonitoringWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B5B2EBDDFC7A74274AB9C8 /* MonitoringWindow.swift */; };
+		93C21FC9207CCD5BD5676511 /* ShieldExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22B92A906917F4DFB293968 /* ShieldExtension.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A1001904241A6F441A5881A8 /* FocusLockHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A61426B16148BC99D986DF1 /* FocusLockHandler.swift */; };
+		CBDDF40240E2AD207DBABB20 /* FocusLockShield.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 4DA87B1D156515AC6B77864F /* FocusLockShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CCC7C18E35891E536834F579 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 95CAE551AD80873CA0818CA5 /* PrivacyInfo.xcprivacy */; };
+		CF207C1C7A815BD8DCC70ECF /* MonitorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F98AF5B4C725548DB25B26 /* MonitorExtension.swift */; };
+		D2DA8189F093DDCB7452BBD1 /* AllowListPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D176C13D9D838BE567603A37 /* AllowListPicker.swift */; };
+		DBC9844734B8C9E35347FEE1 /* ScreenTimeLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 141ADC179E311E92945708A6 /* ScreenTimeLock.swift */; };
+		EA8A415CB967E7B39135ED40 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 95CAE551AD80873CA0818CA5 /* PrivacyInfo.xcprivacy */; };
+		F5C3925EBD0729D0D5CBAF09 /* ScreenTimeLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB1F6FCC9E18374F233028C1 /* ScreenTimeLockTests.swift */; };
+		FB314A625F0434807F8B1030 /* FocusLockEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D980308A56D99645671C9E7 /* FocusLockEnd.swift */; };
+		FBC92719D5A11AAF1B07F33D /* FocusLockMonitor.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = A7D5E2986728AD3282EDB57E /* FocusLockMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -25,6 +50,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
+		};
+		A276755CC79E5D6F0CE44C67 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 976A9864F0D5AF2D753F512D;
+			remoteInfo = FocusLockMonitor;
+		};
+		EA4CB733ED0A8F076D64184A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA50A8234975F69EBE1FA174;
+			remoteInfo = FocusLockShield;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -39,19 +78,44 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EBD3C412316139940772D857 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FBC92719D5A11AAF1B07F33D /* FocusLockMonitor.appex in Embed App Extensions */,
+				CBDDF40240E2AD207DBABB20 /* FocusLockShield.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		141ADC179E311E92945708A6 /* ScreenTimeLock.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTimeLock.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
-		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
+		1A61426B16148BC99D986DF1 /* FocusLockHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLockHandler.swift; sourceTree = "<group>"; };
+		2D980308A56D99645671C9E7 /* FocusLockEnd.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLockEnd.swift; sourceTree = "<group>"; };
+		2DB8855FC464E2D687DB63D1 /* FocusLockShield.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FocusLockShield.entitlements; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		376EF04E897BD47B9FDD6B2C /* FocusLockMonitor.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FocusLockMonitor.entitlements; sourceTree = "<group>"; };
+		38CAA578712112B03A89FE7B /* FocusLockContractTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLockContractTests.swift; sourceTree = "<group>"; };
+		394A5943161559E9D808E315 /* FocusLockStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLockStore.swift; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3D74E0D9EB359FEE1ECFF292 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4AEBD629704BC64BC9648366 /* FocusLockContract.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLockContract.swift; sourceTree = "<group>"; };
+		4DA87B1D156515AC6B77864F /* FocusLockShield.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FocusLockShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5613792E59946FB99F33523A /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		87FD3E02CD474A0AC84EB1E1 /* AllowListCoding.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AllowListCoding.swift; sourceTree = "<group>"; };
+		9236E32F42B59E25935EA7DE /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		95CAE551AD80873CA0818CA5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,9 +123,33 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5B5B2EBDDFC7A74274AB9C8 /* MonitoringWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MonitoringWindow.swift; sourceTree = "<group>"; };
+		A7D5E2986728AD3282EDB57E /* FocusLockMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FocusLockMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7F98AF5B4C725548DB25B26 /* MonitorExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MonitorExtension.swift; sourceTree = "<group>"; };
+		C22B92A906917F4DFB293968 /* ShieldExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldExtension.swift; sourceTree = "<group>"; };
+		D176C13D9D838BE567603A37 /* AllowListPicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AllowListPicker.swift; sourceTree = "<group>"; };
+		D477E0F38BC4745615716677 /* RevocationWatch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RevocationWatch.swift; sourceTree = "<group>"; };
+		DB1F6FCC9E18374F233028C1 /* ScreenTimeLockTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTimeLockTests.swift; sourceTree = "<group>"; };
+		E0FC9512DB554D8D804C85E4 /* FocusLockSafetyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLockSafetyTests.swift; sourceTree = "<group>"; };
+		E67EFD626788E227CD56BC3D /* FocusLocking.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLocking.swift; sourceTree = "<group>"; };
+		FB89DC287D163FE0B2DDE536 /* ShieldText.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldText.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		3154E879C9201228524C0FC2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		72B09C63544D4246C129CF6A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -76,9 +164,33 @@
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
-				331C807B294A618700263BE5 /* RunnerTests.swift */,
+				38CAA578712112B03A89FE7B /* FocusLockContractTests.swift */,
+				E0FC9512DB554D8D804C85E4 /* FocusLockSafetyTests.swift */,
+				DB1F6FCC9E18374F233028C1 /* ScreenTimeLockTests.swift */,
 			);
 			path = RunnerTests;
+			sourceTree = "<group>";
+		};
+		5F1ACF6492245F937BEF3C50 /* FocusLockMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				B7F98AF5B4C725548DB25B26 /* MonitorExtension.swift */,
+				3D74E0D9EB359FEE1ECFF292 /* Info.plist */,
+				376EF04E897BD47B9FDD6B2C /* FocusLockMonitor.entitlements */,
+			);
+			name = FocusLockMonitor;
+			path = FocusLockMonitor;
+			sourceTree = "<group>";
+		};
+		72C1B29EE3FEAF7A1111C18F /* FocusLockShared */ = {
+			isa = PBXGroup;
+			children = (
+				2D980308A56D99645671C9E7 /* FocusLockEnd.swift */,
+				394A5943161559E9D808E315 /* FocusLockStore.swift */,
+				95CAE551AD80873CA0818CA5 /* PrivacyInfo.xcprivacy */,
+			);
+			name = FocusLockShared;
+			path = FocusLockShared;
 			sourceTree = "<group>";
 		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
@@ -100,6 +212,9 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
+				72C1B29EE3FEAF7A1111C18F /* FocusLockShared */,
+				5F1ACF6492245F937BEF3C50 /* FocusLockMonitor */,
+				C8BF4871C0C2580E57329F22 /* FocusLockShield */,
 			);
 			sourceTree = "<group>";
 		};
@@ -108,6 +223,8 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				A7D5E2986728AD3282EDB57E /* FocusLockMonitor.appex */,
+				4DA87B1D156515AC6B77864F /* FocusLockShield.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -124,8 +241,38 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				DF03B02D0320A89476A4360E /* FocusLock */,
+				5613792E59946FB99F33523A /* Runner.entitlements */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		C8BF4871C0C2580E57329F22 /* FocusLockShield */ = {
+			isa = PBXGroup;
+			children = (
+				C22B92A906917F4DFB293968 /* ShieldExtension.swift */,
+				FB89DC287D163FE0B2DDE536 /* ShieldText.swift */,
+				9236E32F42B59E25935EA7DE /* Info.plist */,
+				2DB8855FC464E2D687DB63D1 /* FocusLockShield.entitlements */,
+			);
+			name = FocusLockShield;
+			path = FocusLockShield;
+			sourceTree = "<group>";
+		};
+		DF03B02D0320A89476A4360E /* FocusLock */ = {
+			isa = PBXGroup;
+			children = (
+				87FD3E02CD474A0AC84EB1E1 /* AllowListCoding.swift */,
+				D176C13D9D838BE567603A37 /* AllowListPicker.swift */,
+				4AEBD629704BC64BC9648366 /* FocusLockContract.swift */,
+				1A61426B16148BC99D986DF1 /* FocusLockHandler.swift */,
+				E67EFD626788E227CD56BC3D /* FocusLocking.swift */,
+				A5B5B2EBDDFC7A74274AB9C8 /* MonitoringWindow.swift */,
+				D477E0F38BC4745615716677 /* RevocationWatch.swift */,
+				141ADC179E311E92945708A6 /* ScreenTimeLock.swift */,
+			);
+			name = FocusLock;
+			path = FocusLock;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -148,6 +295,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		976A9864F0D5AF2D753F512D /* FocusLockMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2BFAD2C76189E3722BE3980 /* Build configuration list for PBXNativeTarget "FocusLockMonitor" */;
+			buildPhases = (
+				4D1537D3326A48BBB98A09A7 /* Sources */,
+				72B09C63544D4246C129CF6A /* Frameworks */,
+				020EB9393258D9C3955D3650 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FocusLockMonitor;
+			productName = FocusLockMonitor;
+			productReference = A7D5E2986728AD3282EDB57E /* FocusLockMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -157,11 +321,14 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				EBD3C412316139940772D857 /* Embed App Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0F474A6E71A6FC7AA598D944 /* PBXTargetDependency */,
+				FC825E2D4CA23B3A90FF791B /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -170,6 +337,23 @@
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AA50A8234975F69EBE1FA174 /* FocusLockShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C85FA109E355AD85BE92CF5D /* Build configuration list for PBXNativeTarget "FocusLockShield" */;
+			buildPhases = (
+				5938B1E427FD259B23973143 /* Sources */,
+				3154E879C9201228524C0FC2 /* Frameworks */,
+				BE5680E6DBC71D955E5F3D39 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FocusLockShield;
+			productName = FocusLockShield;
+			productReference = 4DA87B1D156515AC6B77864F /* FocusLockShield.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -201,7 +385,7 @@
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
-				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -209,11 +393,21 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				976A9864F0D5AF2D753F512D /* FocusLockMonitor */,
+				AA50A8234975F69EBE1FA174 /* FocusLockShield */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		020EB9393258D9C3955D3650 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CCC7C18E35891E536834F579 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807F294A63A400263BE5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -229,6 +423,15 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				5E7DF25342D58606762F7937 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE5680E6DBC71D955E5F3D39 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EA8A415CB967E7B39135ED40 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -273,7 +476,31 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
+				64F9F73E9D47824EA964A820 /* FocusLockContractTests.swift in Sources */,
+				0B98703759017F4E60E9F302 /* FocusLockSafetyTests.swift in Sources */,
+				8C5A68045EFA30FD38A44212 /* ShieldText.swift in Sources */,
+				F5C3925EBD0729D0D5CBAF09 /* ScreenTimeLockTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D1537D3326A48BBB98A09A7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF207C1C7A815BD8DCC70ECF /* MonitorExtension.swift in Sources */,
+				4B7459C7857318794939DCAE /* FocusLockEnd.swift in Sources */,
+				446EACC07E12988ED518D22D /* FocusLockStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5938B1E427FD259B23973143 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93C21FC9207CCD5BD5676511 /* ShieldExtension.swift in Sources */,
+				07245C29194CBFCFCD6364CA /* ShieldText.swift in Sources */,
+				3968CCF79C0D59F572017792 /* FocusLockEnd.swift in Sources */,
+				3A9CA8C1A8017E212C0C1E4E /* FocusLockStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -284,16 +511,38 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				FB314A625F0434807F8B1030 /* FocusLockEnd.swift in Sources */,
+				1829C38DCAC0096D4D6CC2AE /* FocusLockStore.swift in Sources */,
+				244F334F429936F45A42553B /* AllowListCoding.swift in Sources */,
+				D2DA8189F093DDCB7452BBD1 /* AllowListPicker.swift in Sources */,
+				07C6E833217A8FB9197D0DF0 /* FocusLockContract.swift in Sources */,
+				A1001904241A6F441A5881A8 /* FocusLockHandler.swift in Sources */,
+				80E5539C5E6FCD4E98A483E9 /* FocusLocking.swift in Sources */,
+				8CA8A81A57AE955C23C1FB50 /* MonitoringWindow.swift in Sources */,
+				36C6FD0F930D00A8CC448775 /* RevocationWatch.swift in Sources */,
+				DBC9844734B8C9E35347FEE1 /* ScreenTimeLock.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0F474A6E71A6FC7AA598D944 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = FocusLockMonitor;
+			target = 976A9864F0D5AF2D753F512D /* FocusLockMonitor */;
+			targetProxy = A276755CC79E5D6F0CE44C67 /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		FC825E2D4CA23B3A90FF791B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = FocusLockShield;
+			target = AA50A8234975F69EBE1FA174 /* FocusLockShield */;
+			targetProxy = EA4CB733ED0A8F076D64184A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -376,6 +625,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -437,6 +687,61 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = Profile;
+		};
+		76F149A27C4663E6C39CC0EB /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FocusLockMonitor/FocusLockMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FocusLockMonitor/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cubodoro.cubodoro.FocusLockMonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		821C45B5672AA231AB79B5B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FocusLockShield/FocusLockShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FocusLockShield/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cubodoro.cubodoro.FocusLockShield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -557,6 +862,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -579,6 +885,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
@@ -591,6 +898,117 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		99A635FE9B5487460AB3452A /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FocusLockShield/FocusLockShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FocusLockShield/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cubodoro.cubodoro.FocusLockShield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
+		A11215EF11AA69EAA703D564 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FocusLockMonitor/FocusLockMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FocusLockMonitor/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cubodoro.cubodoro.FocusLockMonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D1340B0F954360F6DB3EEDB0 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FocusLockMonitor/FocusLockMonitor.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FocusLockMonitor/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cubodoro.cubodoro.FocusLockMonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
+		D563275AD6E95B368545DABE /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FocusLockShield/FocusLockShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FocusLockShield/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cubodoro.cubodoro.FocusLockShield;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -627,10 +1045,30 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C85FA109E355AD85BE92CF5D /* Build configuration list for PBXNativeTarget "FocusLockShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D563275AD6E95B368545DABE /* Release */,
+				821C45B5672AA231AB79B5B7 /* Debug */,
+				99A635FE9B5487460AB3452A /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D2BFAD2C76189E3722BE3980 /* Build configuration list for PBXNativeTarget "FocusLockMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76F149A27C4663E6C39CC0EB /* Release */,
+				A11215EF11AA69EAA703D564 /* Debug */,
+				D1340B0F954360F6DB3EEDB0 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
+		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
 		};

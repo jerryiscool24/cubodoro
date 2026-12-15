@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cubodoro/config/platform_focus_lock.dart';
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/backup_repository.dart';
 import 'package:cubodoro/data/repositories/data_wipe_repository.dart';
@@ -13,6 +14,7 @@ import 'package:cubodoro/data/repositories/task_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
 import 'package:cubodoro/data/services/file_share_service.dart';
+import 'package:cubodoro/data/services/focus_lock_service.dart';
 import 'package:cubodoro/data/services/haptics.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/system_alerts.dart';
@@ -44,7 +46,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// [clock] defaults to the system clock, [haptics] to the device's haptic
 /// feedback, [prefs] to the device's key-value storage, [notifications] to
 /// the device's local notifications, [alerts] to its speaker and
-/// vibration and [fileShare] to its share sheet; tests pass fakes.
+/// vibration, [fileShare] to its share sheet and [focusLock] to the
+/// platform's lock ([platformFocusLock]); tests pass fakes.
 /// [database] defaults to the database file on
 /// the device, which migrates the Phase 1 values in the preferences on its
 /// first use; tests pass an in-memory one. The database is closed with the
@@ -57,6 +60,7 @@ List<SingleChildWidget> buildProviders({
   Notifications? notifications,
   Alerts? alerts,
   FileShareService? fileShare,
+  FocusLockService? focusLock,
 }) {
   return [
     Provider<Clock>.value(value: clock),
@@ -81,6 +85,7 @@ List<SingleChildWidget> buildProviders({
     Provider<FileShareService>(
       create: (_) => fileShare ?? SystemFileShareService(),
     ),
+    Provider<FocusLockService>(create: (_) => focusLock ?? platformFocusLock()),
     Provider<FacesRepository>(
       create: (context) =>
           FacesRepository(database: context.read<DatabaseService>()),
@@ -200,6 +205,7 @@ List<SingleChildWidget> buildProviders({
         alerts: context.read<Alerts>(),
         settingsRepository: context.read<SettingsRepository>(),
         sessionRepository: context.read<SessionRepository>(),
+        focusLock: context.read<FocusLockService>(),
         planRepository: context.read<PlanRepository>(),
         taskRepository: context.read<TaskRepository>(),
         planChanged: context.read<TaskRepository>().changed,

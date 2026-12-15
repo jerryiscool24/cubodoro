@@ -16,5 +16,15 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    registerFocusLock(with: engineBridge.applicationRegistrar.messenger())
+  }
+
+  /// Screen Time can be asked for and shielded by the app itself from iOS 16.
+  private func registerFocusLock(with messenger: FlutterBinaryMessenger) {
+    if #available(iOS 16.0, *) {
+      FocusLockHandler(lock: ScreenTimeLock()).register(with: messenger)
+    } else {
+      FocusLockHandler(lock: nil).register(with: messenger)
+    }
   }
 }

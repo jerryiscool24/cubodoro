@@ -54,6 +54,17 @@ Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`. Mark bre
   `loadAppFonts()` (from `test/helpers/`) so text renders in the bundled Space Grotesk and Inter;
   other tests use the test font.
 
+### Kotlin unit tests
+
+The Android side of Focus lock (`android/app/src/main/kotlin/.../focuslock/`) has JUnit tests that
+run on the JVM, with no device. One checks its channel names against the Dart contract,
+`lib/data/services/focus_lock_channel.dart`. The first command creates the gitignored `gradlew`:
+
+```sh
+flutter build apk --debug --config-only
+cd android && ./gradlew :app:testDebugUnitTest
+```
+
 ### Database
 
 All app data lives in one local drift (SQLite) database behind `DatabaseService`
@@ -110,6 +121,19 @@ internet. To try it locally, start an emulator (API 30+) and run the script befo
 `test/data/database/storage_budget_test.dart` checks the storage budget in `flutter test`: a
 generated year of heavy daily use stays under 5 MB, and opening the database plus reading
 today's recap takes under 50 ms.
+
+### iOS native tests
+
+Focus lock on iOS lives in `ios/Runner/FocusLock/`, two app extensions (`ios/FocusLockShield/`,
+`ios/FocusLockMonitor/`) and what they share (`ios/FocusLockShared/`). `ios/RunnerTests/` holds
+its tests, among them the Swift side of the channel contract. CI has no macOS job, so run them
+on a Mac after changing either side of the channel:
+
+```sh
+flutter build ios --simulator --debug
+cd ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:RunnerTests
+```
 
 ## Releases
 

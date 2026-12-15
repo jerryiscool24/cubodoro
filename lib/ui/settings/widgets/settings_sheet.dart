@@ -3,13 +3,15 @@ import 'package:cubodoro/ui/core/theme.dart';
 import 'package:cubodoro/ui/cube/view_models/cube_view_model.dart';
 import 'package:cubodoro/ui/settings/view_models/daily_quote_setting.dart';
 import 'package:cubodoro/ui/settings/widgets/data_section.dart';
+import 'package:cubodoro/ui/settings/widgets/focus_lock_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// The app settings: the auto cycle toggle and the daily goal, read from
 /// and written through [CubeViewModel], so a change applies to the cube at
 /// once and is stored; the daily quote toggle, through
-/// [DailyQuoteSetting]; and the data's Export, Import and Delete all data.
+/// [DailyQuoteSetting]; Focus lock, where the device can lock; and the
+/// data's Export, Import and Delete all data.
 ///
 /// Its text scales with the system text size, scrolling when it no longer
 /// fits, and every control is at least 44 x 44 (48 x 48 on Android).
@@ -47,6 +49,7 @@ class SettingsSheet extends StatelessWidget {
             const _AutoCycleTile(),
             const _DailyGoalTile(),
             const _DailyQuoteTile(),
+            const FocusLockSection(),
             const DataSection(),
           ],
         ),

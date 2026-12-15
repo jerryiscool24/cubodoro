@@ -118,8 +118,9 @@ class TimerController extends ChangeNotifier {
   }
 
   /// Pauses a running session, or resumes a paused one with the time it
-  /// had left. Does nothing otherwise.
+  /// had left. Does nothing otherwise; one that just ran out finishes.
   void togglePause() {
+    _sync();
     final now = _clock.now();
     switch (_state) {
       case TimerRunning(:final session):
@@ -129,6 +130,14 @@ class TimerController extends ChangeNotifier {
       case TimerIdle() || TimerArming() || TimerFinished():
         return;
     }
+  }
+
+  /// Drops a running or paused session as if it never was: [stopped] does
+  /// not fire.
+  void discard() {
+    if (_state is! TimerRunning && _state is! TimerPaused) return;
+    unawaited(_notifications.cancelSessionEnd());
+    _set(const TimerIdle(), now: _clock.now());
   }
 
   /// The app moved to lifecycle [state].

@@ -25,18 +25,21 @@ class CubeLongPress {
   /// Whether the cube is at rest with no finger on it and no editor open.
   bool get isAtRest => _turner.isIdle && _faces.editing == null;
 
+  /// Whether a session is running or paused, on whichever face.
+  bool get _inSession =>
+      _timer.state is TimerRunning || _timer.state is TimerPaused;
+
   /// Whether a long-press would open the active face's editor: it is a
   /// duration face, the cube is at rest, and no session is running or
-  /// paused on it.
+  /// paused.
   bool get canEdit =>
-      isAtRest &&
-      _faces.faceIn(_activeFace) != null &&
-      _timer.state is! TimerRunning &&
-      _timer.state is! TimerPaused;
+      isAtRest && _faces.faceIn(_activeFace) != null && !_inSession;
 
-  /// Whether the Clock face is in front and the cube is at rest, so no
-  /// session runs.
-  bool get isClockAtRest => isAtRest && _activeFace == FaceSlot.clock;
+  /// Whether the Clock face is in front, the cube is at rest and no
+  /// session runs. A locked session runs on with the Clock face in front
+  /// (`LockedFocus`), where a long-press is the start of ending it.
+  bool get isClockAtRest =>
+      isAtRest && _activeFace == FaceSlot.clock && !_inSession;
 
   /// Fires each time a long-press asks for the settings sheet.
   Stream<void> get settingsRequested => _settingsRequested.stream;
@@ -50,6 +53,13 @@ class CubeLongPress {
     } else if (canEdit) {
       _faces.startEditing(_activeFace);
     }
+  }
+
+  /// Asks for the settings sheet if the Clock face is in front and the
+  /// cube at rest, even while a locked session runs on, so Focus lock can
+  /// always be turned off.
+  void openSettings() {
+    if (isAtRest && _activeFace == FaceSlot.clock) _settingsRequested.add(null);
   }
 
   /// Stops [settingsRequested].

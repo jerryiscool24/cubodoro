@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Forwards long-presses, drags and taps on [child], a cube of edge
-/// [size], to [CubeViewModel].
+/// [size], to [CubeViewModel], and when a finger is down on it, which ends
+/// a locked focus session once held long enough.
 class CubeGestures extends StatelessWidget {
   /// Creates the gestures for a cube of edge [size] drawn by [child].
   const new({required this.size, required this.child, super.key});
@@ -20,7 +21,8 @@ class CubeGestures extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<CubeViewModel>();
-    return RawGestureDetector(
+    final lockedFocus = viewModel.lockedFocus;
+    final gestures = RawGestureDetector(
       behavior: HitTestBehavior.opaque,
       // CubeSemantics offers these gestures to a screen reader.
       excludeFromSemantics: true,
@@ -44,6 +46,12 @@ class CubeGestures extends StatelessWidget {
             ),
       },
       child: child,
+    );
+    return Listener(
+      onPointerDown: (_) => lockedFocus.holdStart(),
+      onPointerUp: (_) => lockedFocus.holdCancel(),
+      onPointerCancel: (_) => lockedFocus.holdCancel(),
+      child: gestures,
     );
   }
 }

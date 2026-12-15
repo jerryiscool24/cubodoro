@@ -1,5 +1,6 @@
 import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
+import 'package:cubodoro/domain/models/allow_list.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -68,6 +69,34 @@ void main() {
       await database.close();
 
       expect(await repository.loadDailyGoal(), 8);
+    });
+  });
+
+  group('allow list', () {
+    const list = AllowList(selection: 'b64', count: 3);
+
+    test('is none until the user picked one', () async {
+      expect(await repository.loadAllowList(), isNull);
+    });
+
+    test('is kept after a restart, and gone once cleared', () async {
+      await repository.saveAllowList(list);
+      expect(await restarted().loadAllowList(), list);
+
+      await repository.saveAllowList(null);
+      expect(await restarted().loadAllowList(), isNull);
+    });
+
+    test('is none when it is unreadable or the database fails', () async {
+      await database.putSetting('focusLockAllowList', '{"count":3}');
+      expect(await repository.loadAllowList(), isNull);
+
+      await database.putSetting('focusLockAllowList', 'b64');
+      expect(await repository.loadAllowList(), isNull);
+
+      await repository.saveAllowList(list);
+      await database.close();
+      expect(await repository.loadAllowList(), isNull);
     });
   });
 }

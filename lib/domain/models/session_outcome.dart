@@ -11,8 +11,7 @@ enum SessionOutcome {
   /// The user skipped the session (for example a break).
   skipped,
 
-  /// Something outside the user's control ended the session early, such as
-  /// the system ending Focus lock. Not in the PRD's list: added with the
-  /// first schema so Focus lock needs no schema change.
+  /// The user escaped the session's Focus lock with the system's unpin
+  /// gesture. The session may have run on, but it is no round.
   interrupted,
 }

@@ -6,8 +6,8 @@ import 'package:cubodoro/domain/models/task.dart';
 import 'package:meta/meta.dart';
 
 /// What one local day came to: tasks done of tasks planned, Pomodoros
-/// completed and focus minutes, all worked out from the day's plan and the
-/// session log. Pure: it reads nothing and stores nothing.
+/// completed, focus minutes and Focus lock escapes, all worked out from the
+/// day's plan and the session log. Pure: it reads nothing and stores nothing.
 @immutable
 final class DayRecap {
   /// Creates a recap with the given figures.
@@ -16,28 +16,30 @@ final class DayRecap {
     required this.tasksPlanned,
     required this.pomodoros,
     required this.focusMinutes,
+    this.escapes = 0,
   });
 
   /// The recap of [day]'s local calendar date from its [plan] and the
   /// session [records].
   ///
-  /// Only completed focus sessions count, each on the local date it ended
-  /// on. Focus minutes are the sum of their planned durations, in whole
-  /// minutes: rounds migrated from Phase 1 were planned for no time, so
-  /// they add Pomodoros but no minutes. A [plan] of another day counts as
-  /// nothing planned.
+  /// Only completed focus sessions count as Pomodoros, and interrupted ones
+  /// as escapes, each on the local date it ended on. Focus minutes are the
+  /// sum of the Pomodoros' planned durations, in whole minutes: rounds
+  /// migrated from Phase 1 were planned for no time, so they add Pomodoros
+  /// but no minutes. A [plan] of another day counts as nothing planned.
   factory of({
     required DayPlan plan,
     required List<SessionRecord> records,
     required DateTime day,
   }) {
     final date = localDateKey(day);
-    final rounds = records.where(
+    Iterable<SessionRecord> focusThat(SessionOutcome outcome) => records.where(
       (record) =>
           record.kind == FaceKind.focus &&
-          record.outcome == SessionOutcome.completed &&
+          record.outcome == outcome &&
           localDateKey(record.endedAt.toLocal()) == date,
     );
+    final rounds = focusThat(SessionOutcome.completed);
     final focused = rounds.fold(
       Duration.zero,
       (sum, record) => sum + record.planned,
@@ -48,6 +50,7 @@ final class DayRecap {
       tasksPlanned: tasks.length,
       pomodoros: rounds.length,
       focusMinutes: focused.inMinutes,
+      escapes: focusThat(SessionOutcome.interrupted).length,
     );
   }
 
@@ -63,6 +66,9 @@ final class DayRecap {
   /// The planned minutes of the focus sessions completed that day.
   final int focusMinutes;
 
+  /// How many times the user left a locked focus session that day.
+  final int escapes;
+
   /// Whether anything was planned that day.
   bool get isPlanned => tasksPlanned > 0;
 
@@ -72,11 +78,13 @@ final class DayRecap {
     int? tasksPlanned,
     int? pomodoros,
     int? focusMinutes,
+    int? escapes,
   }) => DayRecap(
     tasksDone: tasksDone ?? this.tasksDone,
     tasksPlanned: tasksPlanned ?? this.tasksPlanned,
     pomodoros: pomodoros ?? this.pomodoros,
     focusMinutes: focusMinutes ?? this.focusMinutes,
+    escapes: escapes ?? this.escapes,
   );
 
   @override
@@ -85,14 +93,15 @@ final class DayRecap {
       other.tasksDone == tasksDone &&
       other.tasksPlanned == tasksPlanned &&
       other.pomodoros == pomodoros &&
-      other.focusMinutes == focusMinutes;
+      other.focusMinutes == focusMinutes &&
+      other.escapes == escapes;
 
   @override
   int get hashCode =>
-      Object.hash(tasksDone, tasksPlanned, pomodoros, focusMinutes);
+      Object.hash(tasksDone, tasksPlanned, pomodoros, focusMinutes, escapes);
 
   @override
   String toString() =>
       'DayRecap($tasksDone of $tasksPlanned tasks, $pomodoros Pomodoros, '
-      '$focusMinutes min)';
+      '$focusMinutes min, $escapes escapes)';
 }

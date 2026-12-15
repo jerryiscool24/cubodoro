@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:cubodoro/data/database/database_service.dart';
+import 'package:cubodoro/data/database/device_settings.dart';
+import 'package:cubodoro/domain/models/allow_list.dart';
 import 'package:cubodoro/domain/models/daily_goal.dart';
 import 'package:cubodoro/domain/quotes/quote_schedule.dart';
 import 'package:flutter/foundation.dart';
@@ -95,6 +99,56 @@ class SettingsRepository {
   /// Stores whether the daily quote shows.
   Future<void> saveDailyQuote(bool on) =>
       _database.putSetting(dailyQuoteKey, '$on');
+
+  // Focus lock (#62): whether other apps are blocked during focus.
+
+  /// The setting key holding whether Focus lock is on.
+  static const focusLockKey = 'focusLock';
+
+  /// Whether other apps are blocked while a focus face runs.
+  ///
+  /// Off by default. An unreadable database falls back to the default, so
+  /// nothing is ever blocked by mistake.
+  Future<bool> loadFocusLock() async {
+    try {
+      return await _database.setting(focusLockKey) == 'true';
+    } on Object catch (error) {
+      debugPrint('SettingsRepository: falling back to Focus lock off ($error)');
+      return false;
+    }
+  }
+
+  /// Stores whether Focus lock is on.
+  Future<void> saveFocusLock(bool on) =>
+      _database.putSetting(focusLockKey, '$on');
+
+  /// The setting key holding the apps Focus lock lets through (iOS). It
+  /// stays on this device: a backup leaves it out.
+  static const String allowListKey = allowListSettingKey;
+
+  /// The apps the user lets through Focus lock; null if they never picked
+  /// any, or if the list is unreadable, so they are asked again.
+  Future<AllowList?> loadAllowList() async {
+    try {
+      final stored = await _database.setting(allowListKey);
+      return switch (jsonDecode(stored ?? 'null')) {
+        {'selection': final String selection, 'count': final int count} =>
+          AllowList(selection: selection, count: count),
+        _ => null,
+      };
+    } on Object catch (error) {
+      debugPrint('SettingsRepository: falling back to no allow list ($error)');
+      return null;
+    }
+  }
+
+  /// Stores the apps Focus lock lets through, or that none were picked.
+  Future<void> saveAllowList(AllowList? list) => _database.putSetting(
+    allowListKey,
+    jsonEncode(
+      list == null ? null : {'selection': list.selection, 'count': list.count},
+    ),
+  );
 
   /// The install's quote schedule; null before the first quote, or if any
   /// part of it is missing or unreadable (a new schedule starts then).

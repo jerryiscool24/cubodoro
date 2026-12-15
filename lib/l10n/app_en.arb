@@ -172,6 +172,116 @@
   "@settingsMoreRounds": {
     "description": "Tooltip of the settings button that raises the daily goal by one round."
   },
+  "focusLock": "Focus lock",
+  "@focusLock": {
+    "description": "Title of the settings switch that blocks other apps during focus, and of the screen that explains it."
+  },
+  "focusLockDetail": "Block other apps while a focus face runs",
+  "@focusLockDetail": {
+    "description": "Explanation under the Focus lock switch in settings."
+  },
+  "focusLockClose": "Close",
+  "@focusLockClose": {
+    "description": "Tooltip of the button that closes the Focus lock explanation without turning it on."
+  },
+  "focusLockExplainBlock": "Other apps are blocked while a focus face runs, so you stay with your session.",
+  "@focusLockExplainBlock": {
+    "description": "First point of the Focus lock explanation: what it does."
+  },
+  "focusLockExplainLift": "The block lifts when the session's time is up. It also lifts when you pause, or flip to a break face or the Clock face, and the countdown waits until you come back.",
+  "@focusLockExplainLift": {
+    "description": "Second point of the Focus lock explanation: when other apps come back."
+  },
+  "focusLockExplainEnd": "To end a focus session early, flip to the Clock face and hold it for 3 seconds.",
+  "@focusLockExplainEnd": {
+    "description": "Third point of the Focus lock explanation: how to stop early."
+  },
+  "focusLockExplainOff": "You can turn Focus lock off here at any time.",
+  "@focusLockExplainOff": {
+    "description": "Fourth point of the Focus lock explanation: it is always optional."
+  },
+  "focusLockExplainPermission": "Your phone may ask you to allow this next.",
+  "@focusLockExplainPermission": {
+    "description": "Note above the button that turns Focus lock on and asks for the system permission."
+  },
+  "focusLockExplainPinPrompt": "Your phone asks you to confirm each time a focus face starts: tap Got it to lock, or No thanks to focus without the lock.",
+  "@focusLockExplainPinPrompt": {
+    "description": "Android only, in place of focusLockExplainPermission. Got it and No thanks are the buttons of Android's own app pinning prompt."
+  },
+  "focusLockExplainPinCalls": "Calls and notifications are hidden while the app is locked. To answer a call, unpin the app first.",
+  "@focusLockExplainPinCalls": {
+    "description": "Point of the Focus lock explanation, Android only: what app pinning hides."
+  },
+  "focusLockExplainPinUnpin": "You can unpin at any time with your phone's own gesture, shown when the lock starts. That session is marked interrupted.",
+  "@focusLockExplainPinUnpin": {
+    "description": "Point of the Focus lock explanation, Android only: the system's way out, and what it does to the session."
+  },
+  "focusLockExplainPinLockScreen": "If your phone has a PIN, it may show its lock screen each time the lock lifts, such as when a break starts.",
+  "@focusLockExplainPinLockScreen": {
+    "description": "Point of the Focus lock explanation, Android only: the phone may lock as the app unpins."
+  },
+  "focusLockTurnOn": "Turn on Focus lock",
+  "@focusLockTurnOn": {
+    "description": "Button of the Focus lock explanation that asks for the permission and turns it on."
+  },
+  "focusLockRefused": "Focus lock is still off, because your phone didn't allow it. You can try again.",
+  "@focusLockRefused": {
+    "description": "Shown on the Focus lock explanation after the user refused the system permission."
+  },
+  "focusLockExplainAllowed": "It can block Phone and Messages too. Next, choose the apps that stay open: add Phone, Messages and anything else you need.",
+  "@focusLockExplainAllowed": {
+    "description": "Point of the Focus lock explanation on iPhone, before the system's app picker opens. The app can't allow Phone and Messages itself, so never say it does."
+  },
+  "allowedApps": "Allowed apps",
+  "@allowedApps": {
+    "description": "Title of the settings row, on iPhone, that opens the system's app picker for the apps Focus lock lets through."
+  },
+  "allowedAppsDetail": "{count, plural, =0{No apps stay open.} =1{1 app stays open.} other{{count} apps stay open.}} Add Phone, Messages and anything else you need.",
+  "@allowedAppsDetail": {
+    "description": "Under allowedApps: how many apps the user picked, and a reminder of the ones that matter. The app can't tell which apps they are.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "allowedAppsTooMany": "You picked more than {max} apps, the most your phone can allow, so nothing changed. Try again and take some out.",
+  "@allowedAppsTooMany": {
+    "description": "Shown after the user picked more allowed apps than the system takes.",
+    "placeholders": {
+      "max": {"type": "int"}
+    }
+  },
+  "allowedAppsFailed": "Your phone's list of apps didn't open, so nothing changed. Try again.",
+  "@allowedAppsFailed": {
+    "description": "Shown when the system's app picker failed to open."
+  },
+  "focusStillOn": "Your focus session is still on",
+  "@focusStillOn": {
+    "description": "Heading of the card shown when the user flips from a locked focus session to another focus face: the session goes on counting down."
+  },
+  "focusPausedAway": "Your focus session is paused",
+  "@focusPausedAway": {
+    "description": "Heading of the card in place of focusStillOn when the session is paused, as it is while the Clock face or a break face is in front."
+  },
+  "focusHoldToEnd": "Hold the cube for 3 seconds to end it, or flip back.",
+  "@focusHoldToEnd": {
+    "description": "Under focusPausedAway on the Clock face: how to end the locked focus session early."
+  },
+  "focusFlipToEnd": "Flip back to it, or to the Clock face to end it.",
+  "@focusFlipToEnd": {
+    "description": "Under focusStillOn or focusPausedAway on any other face: where to end the locked focus session early."
+  },
+  "focusNotLocked": "This session isn't locked",
+  "@focusNotLocked": {
+    "description": "Heading of the note shown during a focus session when Focus lock is on but the lock didn't take hold, as when the user declined the phone's prompt. A screen reader reads it out."
+  },
+  "focusNotLockedDetail": "Focus lock didn't start, so other apps stay open. Your session goes on.",
+  "@focusNotLockedDetail": {
+    "description": "Under focusNotLocked: what that means. The session is not affected."
+  },
+  "endFocusAction": "End focus session",
+  "@endFocusAction": {
+    "description": "Screen-reader action on the Clock face that ends a locked focus session early, in place of the 3-second hold."
+  },
   "settingsData": "Data",
   "@settingsData": {
     "description": "Heading of the settings section about the user's data: export and where it is kept."
@@ -547,6 +657,20 @@
     "description": "What a screen reader says for the day recap's figure of minutes focused today.",
     "placeholders": {
       "minutes": {"type": "int"}
+    }
+  },
+  "recapEscapesCaption": "Focus lock {count, plural, =1{escape} other{escapes}}",
+  "@recapEscapesCaption": {
+    "description": "Caption under the day recap's figure of times the user left a locked focus session today. Shown only above 0.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "recapEscapesLabel": "{count} {count, plural, =1{escape} other{escapes}} from Focus lock",
+  "@recapEscapesLabel": {
+    "description": "What a screen reader says for the day recap's figure of times the user left a locked focus session today.",
+    "placeholders": {
+      "count": {"type": "int"}
     }
   }
 }
