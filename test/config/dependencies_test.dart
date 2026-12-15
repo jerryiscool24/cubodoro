@@ -3,10 +3,13 @@ import 'package:cubodoro/data/database/database_service.dart';
 import 'package:cubodoro/data/repositories/settings_repository.dart';
 import 'package:cubodoro/data/services/alerts.dart';
 import 'package:cubodoro/data/services/clock.dart';
+import 'package:cubodoro/data/services/focus_lock_service.dart';
+import 'package:cubodoro/data/services/noop_focus_lock.dart';
 import 'package:cubodoro/data/services/notifications.dart';
 import 'package:cubodoro/data/services/system_alerts.dart';
 import 'package:cubodoro/data/services/system_clock.dart';
 import 'package:cubodoro/data/services/system_notifications.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +54,28 @@ void main() {
     expect(notifications, isA<SystemNotifications>());
     expect(alerts, isA<SystemAlerts>());
   });
+
+  for (final platform in TargetPlatform.values) {
+    testWidgets('the composition root has no Focus lock on ${platform.name} '
+        'yet', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      late FocusLockService focusLock;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: buildProviders(),
+          child: Builder(
+            builder: (context) {
+              focusLock = context.read<FocusLockService>();
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      debugDefaultTargetPlatformOverride = null;
+
+      expect(focusLock, isA<NoopFocusLock>());
+    });
+  }
 
   testWidgets('the composition root stores settings in the database it is '
       'given, and closes it with the app', (tester) async {

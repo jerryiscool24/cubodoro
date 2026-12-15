@@ -172,6 +172,62 @@
   "@settingsMoreRounds": {
     "description": "Tooltip of the settings button that raises the daily goal by one round."
   },
+  "focusLock": "Focus lock",
+  "@focusLock": {
+    "description": "Title of the settings switch that blocks other apps during focus, and of the screen that explains it."
+  },
+  "focusLockDetail": "Block other apps while a focus face runs",
+  "@focusLockDetail": {
+    "description": "Explanation under the Focus lock switch in settings."
+  },
+  "focusLockClose": "Close",
+  "@focusLockClose": {
+    "description": "Tooltip of the button that closes the Focus lock explanation without turning it on."
+  },
+  "focusLockExplainBlock": "Other apps are blocked while a focus face runs, so you stay with your session.",
+  "@focusLockExplainBlock": {
+    "description": "First point of the Focus lock explanation: what it does."
+  },
+  "focusLockExplainLift": "The block lifts when you pause, when a break face or the Clock face lands, and when the session's time is up.",
+  "@focusLockExplainLift": {
+    "description": "Second point of the Focus lock explanation: when other apps come back."
+  },
+  "focusLockExplainEnd": "To end a focus session early, flip to the Clock face and hold it for 3 seconds.",
+  "@focusLockExplainEnd": {
+    "description": "Third point of the Focus lock explanation: how to stop early."
+  },
+  "focusLockExplainOff": "You can turn Focus lock off here at any time.",
+  "@focusLockExplainOff": {
+    "description": "Fourth point of the Focus lock explanation: it is always optional."
+  },
+  "focusLockExplainPermission": "Your phone may ask you to allow this next.",
+  "@focusLockExplainPermission": {
+    "description": "Note above the button that turns Focus lock on and asks for the system permission."
+  },
+  "focusLockTurnOn": "Turn on Focus lock",
+  "@focusLockTurnOn": {
+    "description": "Button of the Focus lock explanation that asks for the permission and turns it on."
+  },
+  "focusLockRefused": "Focus lock is still off, because your phone didn't allow it. You can try again.",
+  "@focusLockRefused": {
+    "description": "Shown on the Focus lock explanation after the user refused the system permission."
+  },
+  "focusStillOn": "Your focus session is still on",
+  "@focusStillOn": {
+    "description": "Heading of the card shown when the user flips away from a locked focus session, which goes on."
+  },
+  "focusHoldToEnd": "Hold the cube for 3 seconds to end it, or flip back.",
+  "@focusHoldToEnd": {
+    "description": "Under focusStillOn on the Clock face: how to end the locked focus session early."
+  },
+  "focusFlipToEnd": "Flip back to it, or to the Clock face to end it.",
+  "@focusFlipToEnd": {
+    "description": "Under focusStillOn on any other face: where to end the locked focus session early."
+  },
+  "endFocusAction": "End focus session",
+  "@endFocusAction": {
+    "description": "Screen-reader action on the Clock face that ends a locked focus session early, in place of the 3-second hold."
+  },
   "settingsData": "Data",
   "@settingsData": {
     "description": "Heading of the settings section about the user's data: export and where it is kept."

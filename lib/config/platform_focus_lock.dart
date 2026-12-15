@@ -1,0 +1,17 @@
+import 'package:cubodoro/data/services/focus_lock_service.dart';
+import 'package:cubodoro/data/services/noop_focus_lock.dart';
+import 'package:flutter/foundation.dart';
+
+/// The [FocusLockService] of the platform the app runs on: the one place
+/// each platform's lock is plugged in. Until it is, the setting is hidden.
+FocusLockService platformFocusLock() => switch (defaultTargetPlatform) {
+  TargetPlatform.android => _android(),
+  TargetPlatform.iOS => _iOS(),
+  _ => const NoopFocusLock(),
+};
+
+/// Android pins the app: `AndroidFocusLock` goes here (#63).
+FocusLockService _android() => const NoopFocusLock();
+
+/// iOS shields other apps with Screen Time: `IosFocusLock` goes here (#64).
+FocusLockService _iOS() => const NoopFocusLock();
